@@ -7,11 +7,12 @@ import '../atualizacao/atualizador.dart';
 import '../backup/backup.dart';
 import '../backup/formato_backup.dart';
 import '../dados/banco.dart';
-import '../dados/pesos.dart';
+import '../dados/medidas.dart';
 import '../saude/health_connect.dart';
 import '../util/formato.dart';
 import 'codigo_barras_tela.dart';
 import 'health_connect_tela.dart';
+import 'medidas_tela.dart';
 import 'privacidade_tela.dart';
 import 'progresso_graficos.dart';
 
@@ -26,7 +27,7 @@ class PesoTela extends StatefulWidget {
 }
 
 class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
-  late final pesos = Pesos(widget.db);
+  late final pesos = RepositorioMedidas(widget.db);
   late final hc = ServicoHealthConnect(widget.db);
   late final backup = Backup(widget.db);
   final atualizador = Atualizador();
@@ -184,12 +185,7 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
   }
 
   Future<void> _editar(Medida? m) async {
-    final salvou = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => _FolhaPeso(pesos: pesos, medida: m),
-    );
-    if (salvou == true) _sincronizar();
+    if (await abrirFolhaMedida(context, widget.db, medida: m, tipo: 'peso')) _sincronizar();
   }
 
   Future<void> _exportar() async {
@@ -347,119 +343,6 @@ class _CartaoHealthConnect extends StatelessWidget {
           ],
         ),
       ),
-      ),
-    );
-  }
-}
-
-/// Folha para registrar (medida == null) ou editar/descartar um peso.
-class _FolhaPeso extends StatefulWidget {
-  const _FolhaPeso({required this.pesos, required this.medida});
-  final Pesos pesos;
-  final Medida? medida;
-
-  @override
-  State<_FolhaPeso> createState() => _FolhaPesoState();
-}
-
-class _FolhaPesoState extends State<_FolhaPeso> {
-  late final _valor = TextEditingController(
-      text: widget.medida == null ? '' : decimal(widget.medida!.valor));
-  late DateTime _instante = widget.medida?.instante.toLocal() ?? DateTime.now();
-  String? _erro;
-
-  bool get _importado => widget.medida != null && widget.medida!.origem != 'usuario';
-
-  @override
-  void dispose() {
-    _valor.dispose();
-    super.dispose();
-  }
-
-  Future<void> _escolherData() async {
-    final d = await showDatePicker(
-      context: context,
-      initialDate: _instante,
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
-    );
-    if (d == null || !mounted) return;
-    final h = await showTimePicker(
-        context: context, initialTime: TimeOfDay.fromDateTime(_instante));
-    setState(() => _instante =
-        DateTime(d.year, d.month, d.day, h?.hour ?? _instante.hour, h?.minute ?? _instante.minute));
-  }
-
-  Future<void> _salvar() async {
-    final kg = lerDecimal(_valor.text);
-    if (kg == null || kg < Pesos.faixaKg.min || kg > Pesos.faixaKg.max) {
-      setState(() => _erro = 'Digite um peso entre 20 e 400 kg.');
-      return;
-    }
-    final m = widget.medida;
-    m == null
-        ? await widget.pesos.registrar(kg, _instante)
-        : await widget.pesos.editar(m, kg, _instante);
-    if (mounted) Navigator.pop(context, true);
-  }
-
-  Future<void> _excluir() async {
-    await widget.pesos.excluir(widget.medida!);
-    if (mounted) Navigator.pop(context, true);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final novo = widget.medida == null;
-    return Padding(
-      // Sobe junto com o teclado.
-      padding: EdgeInsets.fromLTRB(
-          16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(novo ? 'Registrar peso' : (_importado ? 'Peso importado' : 'Editar peso'),
-              style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 16),
-          if (_importado)
-            Text('${decimal(widget.medida!.valor)} kg, gravado por '
-                '${widget.medida!.origemApp ?? 'outro app'}. Descartar tira o '
-                'peso só do Escalada; no Health Connect ele continua.')
-          else ...[
-            TextField(
-              controller: _valor,
-              autofocus: novo,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(
-                  labelText: 'Peso', suffixText: 'kg', errorText: _erro),
-              onSubmitted: (_) => _salvar(),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: _escolherData,
-              icon: const Icon(TablerIcons.calendar),
-              label: Text(dataHora(_instante)),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
-            ),
-          ],
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              if (!novo)
-                TextButton(
-                  onPressed: _excluir,
-                  style: TextButton.styleFrom(
-                      foregroundColor: Theme.of(context).colorScheme.error,
-                      minimumSize: const Size(64, 48)),
-                  child: Text(_importado ? 'Descartar' : 'Excluir'),
-                ),
-              const Spacer(),
-              if (!_importado)
-                FilledButton(onPressed: _salvar, child: const Text('Salvar')),
-            ],
-          ),
-        ],
       ),
     );
   }

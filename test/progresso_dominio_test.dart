@@ -34,6 +34,14 @@ void main() {
     expect(variacao(serie, t, '2026-12-10', 7), 84 - 81); // referência: 03/12
   });
 
+  test('medida: último do período e variação desde o primeiro do período', () {
+    final r = [(dia: '2026-10-01', valor: 90.0), (dia: '2026-12-01', valor: 86.0), (dia: '2026-12-20', valor: 84.5)];
+    expect(resumoMedida(r, '2026-12-01', '2026-12-28'), (ultimo: 84.5, dia: '2026-12-20', variacao: -1.5));
+    expect(resumoMedida(r, null, '2026-12-28')!.variacao, -5.5);
+    expect(resumoMedida(r, '2026-12-21', '2026-12-28'), isNull);
+    expect(resumoMedida(r.take(1).toList(), null, '2026-12-28')!.variacao, 0);
+  });
+
   test('aderência: dentro, fora e sem registro; dias antes da meta não contam', () {
     const metas = [Meta(vigenteDesde: '2026-12-02', kcal: 2000, proteinaG: 150, carboidratoG: 200, gorduraG: 60)];
     final e = estadosDieta(

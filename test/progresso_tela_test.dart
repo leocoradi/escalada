@@ -2,10 +2,11 @@ import 'package:drift/native.dart';
 import 'package:escalada/dados/banco.dart';
 import 'package:escalada/dados/habitos.dart';
 import 'package:escalada/dados/metas.dart';
-import 'package:escalada/dados/pesos.dart';
+import 'package:escalada/dados/medidas.dart';
 import 'package:escalada/dominio/nutricao.dart';
 import 'package:escalada/tema.dart';
 import 'package:escalada/telas/habitos_tela.dart';
+import 'package:escalada/telas/medidas_tela.dart';
 import 'package:escalada/telas/progresso_graficos.dart';
 import 'package:escalada/util/ids.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,7 +43,7 @@ void main() {
     db = Banco(NativeDatabase.memory());
     final agora = DateTime.now();
     await tester.runAsync(() async {
-      final pesos = Pesos(db);
+      final pesos = RepositorioMedidas(db);
       for (final (dias, kg) in [(9, 82.0), (6, 81.5), (3, 81.0), (1, 80.5)]) {
         await pesos.registrar(kg, agora.subtract(Duration(days: dias)));
       }
@@ -82,6 +83,27 @@ void main() {
     await montar(tester, HabitoDetalheTela(db: db, habitoId: id));
     expect(find.text('Por dia'), findsOneWidget);
     expect(find.textContaining('Linha tracejada: meta de 2.000 ml.'), findsOneWidget);
+    await fechar(tester);
+  });
+
+  testWidgets('medida: registrar cintura, ver no gráfico e recusar valor fora da faixa', (tester) async {
+    db = Banco(NativeDatabase.memory());
+    await montar(tester, MedidaTela(db: db, tipo: 'cintura'));
+    expect(find.text('Nenhum registro ainda. Use o botão abaixo.'), findsOneWidget);
+
+    await tester.tap(find.text('Registrar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Registrar cintura'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '5');
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Digite um valor entre 30 e 250 cm.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '84,5');
+    await tester.tap(find.text('Salvar'));
+    await espera(tester);
+    expect(find.text('84,5 cm'), findsOneWidget);
+    expect(find.textContaining('Último: 84,5 cm'), findsOneWidget);
     await fechar(tester);
   });
 }

@@ -20,6 +20,12 @@ class RepositorioProgresso {
           (instante: m.instante, dia: m.dataLocal, kg: m.valor, importado: m.origem == 'health_connect'),
       ];
 
+  /// Medidas além do peso, em ordem de instante.
+  Future<List<Medida>> medidas() => (db.select(db.medidas)
+        ..where((m) => m.tipo.equals('peso').not() & m.excluidoEm.isNull())
+        ..orderBy([(m) => OrderingTerm.asc(m.instante)]))
+      .get();
+
   /// Séries de cada exercício nas sessões finalizadas, com os músculos
   /// primários e o nome do exercício.
   Future<({List<SeriesNaSessao> series, Map<String, String> nomes})> treinos() async {

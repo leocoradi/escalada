@@ -17,7 +17,7 @@ import 'package:escalada/dados/catalogo.dart';
 import 'package:escalada/dados/diario.dart';
 import 'package:escalada/dados/metas.dart';
 import 'package:escalada/dados/alimentos.dart';
-import 'package:escalada/dados/pesos.dart';
+import 'package:escalada/dados/medidas.dart';
 import 'package:escalada/dados/treinos.dart';
 import 'package:escalada/dominio/calculo_meta.dart';
 import 'package:escalada/dominio/nutricao.dart';
@@ -51,7 +51,7 @@ Future<void> _carregarFontes() async {
 Future<void> _semear(Banco db, DateTime hoje) async {
   await Catalogo(db).garantir((caminho) => File(caminho).readAsString());
 
-  final pesos = Pesos(db);
+  final pesos = RepositorioMedidas(db);
   for (final (dias, kg) in [(28, 82.4), (21, 81.9), (14, 81.6), (7, 81.0), (1, 80.7)]) {
     await pesos.registrar(kg, hoje.subtract(Duration(days: dias)).add(const Duration(hours: 7)));
   }

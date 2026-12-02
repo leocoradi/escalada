@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../dados/banco.dart';
 import '../dados/diario.dart';
 import '../dados/habitos.dart';
+import '../dados/medidas.dart';
 import '../dados/metas.dart';
 import '../dados/progresso.dart';
 import '../dominio/habitos.dart';
@@ -16,9 +17,11 @@ import '../dominio/treino.dart';
 import '../util/formato.dart';
 import '../util/ids.dart';
 import 'habitos_tela.dart';
+import 'medidas_tela.dart';
 
 typedef _Dados = ({
   List<RegistroPeso> pesos,
+  List<Medida> medidas,
   Map<String, double> kcal,
   List<Meta> metas,
   List<SeriesNaSessao> series,
@@ -47,6 +50,7 @@ class _GraficosProgressoState extends State<GraficosProgresso> {
     final t = await _repo.treinos();
     return (
       pesos: await _repo.pesos(),
+      medidas: await _repo.medidas(),
       kcal: await Diario(widget.db).kcalPorDia(),
       metas: await RepositorioMetas(widget.db).observar().first,
       series: t.series,
@@ -69,6 +73,8 @@ class _GraficosProgressoState extends State<GraficosProgresso> {
             if (d != null) ...[
               const SizedBox(height: 12),
               _peso(context, d),
+              const SizedBox(height: 12),
+              _medidas(context, d),
               const SizedBox(height: 12),
               _dieta(context, d),
               ..._treino(context, d),
@@ -95,7 +101,7 @@ class _GraficosProgressoState extends State<GraficosProgresso> {
       if (v7 == null && v28 == null)
         'A tendência aparece a partir do 3º registro, com uma semana de histórico.'
       else
-        'Tendência: ${[if (v7 != null) '${_sinal(v7)} kg em 7 dias', if (v28 != null) '${_sinal(v28)} kg em 28 dias'].join(', ')}.',
+        'Tendência: ${[if (v7 != null) '${sinalDecimal(v7)} kg em 7 dias', if (v28 != null) '${sinalDecimal(v28)} kg em 28 dias'].join(', ')}.',
     ].join(' ');
     final kgs = [for (final i in idx) pontos[i].kg];
     final ponto = FlDotCirclePainter(radius: 3.5, color: cores.onSurface, strokeWidth: 0);
@@ -141,6 +147,45 @@ class _GraficosProgressoState extends State<GraficosProgresso> {
         for (final i in idx.reversed)
           [_dia(pontos[i].dia), decimal(pontos[i].kg), tend[i] == null ? '—' : decimal(tend[i]!), pontos[i].importado ? 'Health Connect' : 'app'],
       ],
+    );
+  }
+
+  /// Medidas além do peso (doc 09): último valor e variação no período; o
+  /// toque abre o gráfico da medida.
+  Widget _medidas(BuildContext context, _Dados d) {
+    final de = _periodo.inicio(hoje);
+    final porTipo = <String, List<({String dia, double valor})>>{};
+    for (final m in d.medidas) {
+      porTipo.putIfAbsent(m.tipo, () => []).add((dia: m.dataLocal, valor: m.valor));
+    }
+    final tipos = [for (final t in tiposMedida.keys) if (porTipo.containsKey(t)) t];
+    String texto(String tipo) {
+      final u = tiposMedida[tipo]!.unidade;
+      final r = resumoMedida(porTipo[tipo]!, de, hoje);
+      return r == null ? 'Sem registro no período' : '${decimal(r.ultimo)} $u em ${_dia(r.dia)} · ${sinalDecimal(r.variacao)} $u';
+    }
+
+    return CartaoGrafico(
+      titulo: 'Medidas',
+      resumo: tipos.isEmpty
+          ? 'Nenhuma medida além do peso. Registre % de gordura, cintura e outras.'
+          : 'Último valor no período e variação desde o primeiro registro do período.',
+      extra: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final t in tipos)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(tiposMedida[t]!.rotulo),
+            subtitle: Text(texto(t)),
+            trailing: const Icon(TablerIcons.chevron_right),
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => MedidaTela(db: widget.db, tipo: t))),
+          ),
+        TextButton.icon(
+          onPressed: () => abrirFolhaMedida(context, widget.db),
+          icon: const Icon(TablerIcons.plus),
+          label: const Text('Registrar medida'),
+        ),
+      ]),
     );
   }
 
@@ -252,27 +297,7 @@ class _GraficosProgressoState extends State<GraficosProgresso> {
                 'Última sessão: ${decimal(rm.last.umRm)} kg em ${_dia(rm.last.dia)}. Fórmula de Epley.',
         grafico: rm.isEmpty
             ? null
-            : LineChart(
-                duration: _duracao(context),
-                LineChartData(
-                  minX: _eixoX(rm.first.dia, rm.last.dia).minX,
-                  maxX: _eixoX(rm.first.dia, rm.last.dia).maxX,
-                  minY: (rm.map((x) => x.umRm).reduce(math.min) * .95).floorToDouble(),
-                  maxY: (rm.map((x) => x.umRm).reduce(math.max) * 1.05).ceilToDouble(),
-                  lineTouchData: const LineTouchData(enabled: false),
-                  gridData: _grade(context),
-                  borderData: FlBorderData(show: false),
-                  titlesData: _titulos(context, unidade: 'kg', rotuloX: (v) => _dia(_diaDoNumero(v)), intervaloX: _intervalo(rm.first.dia, rm.last.dia)),
-                  lineBarsData: [
-                    LineChartBarData(
-                      spots: [for (final x in rm) FlSpot(_numero(x.dia), x.umRm)],
-                      barWidth: 2.5,
-                      color: cores.primary,
-                      dotData: FlDotData(getDotPainter: (_, _, _, _) => FlDotCirclePainter(radius: 3.5, color: cores.primary, strokeWidth: 0)),
-                    ),
-                  ],
-                ),
-              ),
+            : linhaProgresso(context, [for (final x in rm) (x.dia, x.umRm)], unidade: 'kg', folga: .05),
         colunas: const ['Dia', '1RM (kg)'],
         linhas: [for (final x in rm.reversed) [_dia(x.dia), decimal(x.umRm)]],
       ),
@@ -529,6 +554,39 @@ Widget barrasProgresso(
   );
 }
 
+/// Linha com marcador em cada ponto, eixo x de datas. [folga] é a fração
+/// acrescentada acima e abaixo da faixa dos valores.
+Widget linhaProgresso(BuildContext context, List<(String dia, double valor)> pontos,
+    {required String unidade, double folga = .05}) {
+  final cor = Theme.of(context).colorScheme.primary;
+  final valores = [for (final (_, v) in pontos) v];
+  final menor = valores.reduce(math.min), maior = valores.reduce(math.max);
+  final margem = math.max(1.0, (maior - menor) * folga + maior * folga / 2);
+  final x = _eixoX(pontos.first.$1, pontos.last.$1);
+  return LineChart(
+    duration: _duracao(context),
+    LineChartData(
+      minX: x.minX,
+      maxX: x.maxX,
+      minY: (menor - margem).floorToDouble(),
+      maxY: (maior + margem).ceilToDouble(),
+      lineTouchData: const LineTouchData(enabled: false),
+      gridData: _grade(context),
+      borderData: FlBorderData(show: false),
+      titlesData: _titulos(context,
+          unidade: unidade, rotuloX: (v) => _dia(_diaDoNumero(v)), intervaloX: _intervalo(pontos.first.$1, pontos.last.$1)),
+      lineBarsData: [
+        LineChartBarData(
+          spots: [for (final (d, v) in pontos) FlSpot(_numero(d), v)],
+          barWidth: 2.5,
+          color: cor,
+          dotData: FlDotData(getDotPainter: (_, _, _, _) => FlDotCirclePainter(radius: 3.5, color: cor, strokeWidth: 0)),
+        ),
+      ],
+    ),
+  );
+}
+
 Duration _duracao(BuildContext context) =>
     MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 150);
 
@@ -589,8 +647,6 @@ String _diaDoNumero(double v) =>
 
 /// "2026-12-02" → "2/12".
 String _dia(String d) => '${int.parse(d.substring(8))}/${int.parse(d.substring(5, 7))}';
-
-String _sinal(double v) => '${v < 0 ? '−' : '+'}${decimal(v.abs())}';
 
 String _numeroCurto(double v) => v == v.roundToDouble() ? formatarInteiro(v) : decimal(v);
 

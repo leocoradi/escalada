@@ -5,22 +5,36 @@ import 'package:drift/native.dart';
 import 'package:escalada/backup/backup.dart';
 import 'package:escalada/dados/alimentos.dart';
 import 'package:escalada/dados/banco.dart';
-import 'package:escalada/dados/pesos.dart';
+import 'package:escalada/dados/medidas.dart';
 import 'package:escalada/externo/open_food_facts.dart';
 import 'package:escalada/saude/health_connect.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   late Banco db;
-  late Pesos pesos;
+  late RepositorioMedidas pesos;
 
   setUp(() {
     db = Banco(NativeDatabase.memory());
-    pesos = Pesos(db);
+    pesos = RepositorioMedidas(db);
   });
   tearDown(() => db.close());
 
   Future<List<VinculosHcData>> vinculos() => db.select(db.vinculosHc).get();
+
+  test('medidas: % de gordura vai para o Health Connect, cintura não; faixa por tipo', () async {
+    await pesos.registrar(18.5, DateTime(2026, 12, 2, 7), tipo: 'gordura_pct');
+    await pesos.registrar(84, DateTime(2026, 12, 2, 7), tipo: 'cintura');
+    expect((await pesos.observar('gordura_pct').first).single.unidade, '%');
+    expect((await pesos.observar('cintura').first).single.unidade, 'cm');
+    expect(await pesos.observarTodas().first, hasLength(2));
+    final v = await vinculos();
+    expect(v.single.registroId, (await pesos.observar('gordura_pct').first).single.id);
+
+    expect(() => pesos.registrar(1, DateTime(2026, 12, 2), tipo: 'gordura_pct'), throwsArgumentError);
+    expect(() => pesos.registrar(84, DateTime(2026, 12, 2), tipo: 'pescoco'), throwsArgumentError);
+    expect(() => pesos.registrar(10, DateTime(2026, 12, 2)), throwsArgumentError); // peso abaixo de 20 kg
+  });
 
   test('registrar, editar e excluir mantêm um único vínculo pendente', () async {
     await pesos.registrar(82.4, DateTime(2026, 12, 2, 7, 30));
@@ -62,7 +76,7 @@ void main() {
   test('importação ignora o próprio app, repetidos e valores inválidos', () {
     LidoHc p(String id, String origem, double kg) =>
         LidoHc(hcId: id, origem: origem, nomeOrigem: origem, valor: kg, inicio: DateTime(2026));
-    final r = paraImportar(min: Pesos.faixaKg.min, max: Pesos.faixaKg.max, [
+    final r = paraImportar(min: RepositorioMedidas.faixaKg.min, max: RepositorioMedidas.faixaKg.max, [
       p('1', 'com.balanca', 80), // novo
       p('2', pacoteDoApp, 81), // gravado pelo Escalada
       p('3', 'com.balanca', 82), // já importado antes

@@ -55,6 +55,17 @@ double? variacao(List<PontoPeso> pontos, List<double?> tend, String hoje, int di
   return atual == null || antes == null ? null : atual - antes;
 }
 
+// Medidas ----------------------------------------------------------------
+
+/// Último valor no período e variação desde o primeiro registro do período
+/// (doc 09, "Medidas"). [registros] em ordem de instante; null sem registro.
+({double ultimo, String dia, double variacao})? resumoMedida(
+    List<({String dia, double valor})> registros, String? de, String ate) {
+  final l = registros.where((r) => noPeriodo(r.dia, de, ate)).toList();
+  if (l.isEmpty) return null;
+  return (ultimo: l.last.valor, dia: l.last.dia, variacao: l.last.valor - l.first.valor);
+}
+
 // Aderência à dieta (doc 07) ---------------------------------------------
 
 enum EstadoDieta { dentro, fora, semRegistro }
