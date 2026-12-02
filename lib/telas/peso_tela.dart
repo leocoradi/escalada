@@ -82,6 +82,8 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
       await tarefa();
     } on BackupInvalido catch (e) {
       _avisar(e.mensagem);
+    } on FalhaAtualizacao catch (e) {
+      _avisar(e.mensagem);
     } catch (e) {
       _avisar('Erro: $e');
     } finally {

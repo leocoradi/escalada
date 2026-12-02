@@ -52,6 +52,14 @@ VersaoNova? versaoMaisNova(Map<String, Object?> release, int buildInstalado) {
   return null;
 }
 
+/// Erro da atualização com mensagem pronta para a tela.
+class FalhaAtualizacao implements Exception {
+  const FalhaAtualizacao(this.mensagem);
+  final String mensagem;
+  @override
+  String toString() => mensagem;
+}
+
 /// Procura, baixa e abre o instalador da versão nova publicada no GitHub.
 ///
 /// O repositório é público: a consulta e o download não levam credencial nem
@@ -80,19 +88,27 @@ class Atualizador {
 
   /// Baixa o APK, confere o SHA-256 e abre o instalador do Android.
   Future<void> instalar(VersaoNova v) async {
-    if (v.tamanho > _tamanhoMaximo) throw const HttpException('APK grande demais.');
+    if (v.tamanho > _tamanhoMaximo) throw const FalhaAtualizacao('APK grande demais.');
     final (status, bytes) = await _get(Uri.parse(v.urlApk), const {});
-    if (status != 200) throw HttpException('Download falhou ($status).');
+    if (status != 200) throw FalhaAtualizacao('Download falhou ($status). Tente de novo.');
     if (v.sha256 != null) {
       final h = await Sha256().hash(bytes);
       final hex = h.bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
-      if (hex != v.sha256) throw const HttpException('APK baixado não confere. Tente de novo.');
+      if (hex != v.sha256) throw const FalhaAtualizacao('APK baixado não confere. Tente de novo.');
     }
     final pasta = Directory('${(await getTemporaryDirectory()).path}/atualizacao');
     await pasta.create(recursive: true);
     final arquivo = File('${pasta.path}/escalada.apk');
     await arquivo.writeAsBytes(bytes, flush: true);
-    await _canal.invokeMethod<void>('instalar', {'caminho': arquivo.path});
+    try {
+      await _canal.invokeMethod<void>('instalar', {'caminho': arquivo.path});
+    } on PlatformException catch (e) {
+      if (e.code != 'ASSINATURA') rethrow;
+      throw const FalhaAtualizacao(
+          'A versão nova foi assinada com outra chave e o Android não instala por cima. '
+          'Faça backup, desinstale o app, instale o APK da página de releases e restaure '
+          '(doc 15, seção 4).');
+    }
   }
 
   /// GET com tempo limite e limite de tamanho; segue redirecionamentos.
