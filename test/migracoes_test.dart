@@ -1,10 +1,11 @@
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull;
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:escalada/dados/banco.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'generated_migrations/schema.dart';
 import 'generated_migrations/schema_v1.dart' as v1;
+import 'generated_migrations/schema_v2.dart' as v2;
 
 /// Cada versão do esquema migra para a atual e o resultado bate com o
 /// snapshot em drift_schemas/ (gere com `dart run drift_dev schema dump`).
@@ -14,7 +15,7 @@ void main() {
 
   setUpAll(() => verificador = SchemaVerifier(GeneratedHelper()));
 
-  test('v1 → v2 cria alimentos e porções e mantém os pesos', () async {
+  test('v1 → v3 cria as tabelas novas e mantém os pesos', () async {
     final esquema = await verificador.schemaAt(1);
     final antigo = v1.DatabaseAtV1(esquema.newConnection());
     await antigo.customStatement(
@@ -25,10 +26,28 @@ void main() {
     await antigo.close();
 
     final db = Banco(esquema.newConnection());
-    await verificador.migrateAndValidate(db, 2);
+    await verificador.migrateAndValidate(db, 3);
     final pesos = await db.select(db.medidas).get();
     expect(pesos.single.valor, 82.4);
     expect(await db.select(db.alimentos).get(), isEmpty);
+    await db.close();
+  });
+
+  test('v2 → v3 acrescenta termos de busca e mantém os alimentos', () async {
+    final esquema = await verificador.schemaAt(2);
+    final antigo = v2.DatabaseAtV2(esquema.newConnection());
+    await antigo.customStatement(
+        "INSERT INTO alimentos (id, criado_em, atualizado_em, versao, origem, nome, base) "
+        "VALUES ('a1', '2026-12-01T10:00:00.000Z', '2026-12-01T10:00:00.000Z', 1, 'off', "
+        "'Iogurte Natural', '100g')");
+    await antigo.close();
+
+    final db = Banco(esquema.newConnection());
+    await verificador.migrateAndValidate(db, 3);
+    final a = await db.select(db.alimentos).getSingle();
+    expect(a.nome, 'Iogurte Natural');
+    expect(a.termosBusca, 'iogurte natural');
+    expect(await db.select(db.metas).get(), isEmpty);
     await db.close();
   });
 }

@@ -5,13 +5,16 @@ import '../dados/alimentos.dart';
 import '../dados/banco.dart';
 import '../externo/open_food_facts.dart';
 import '../util/formato.dart';
+import 'adicionar_alimento_tela.dart';
 
-/// Teste da fase 0 (doc 10): ler 20 produtos comprados e contar quantos vêm
-/// do Open Food Facts com kcal e macros completos. Na fase 1 a leitura vai
-/// para o registro de refeição, com o cadastro pelo rótulo (doc 06).
+/// Leitura de código de barras (doc 06): base local, depois Open Food Facts,
+/// depois cadastro pelo rótulo. Com [escolher], devolve o alimento para o
+/// registro de refeição; sem, é o teste da fase 0 (doc 10), que conta quantos
+/// produtos vêm com kcal e macros completos.
 class CodigoBarrasTela extends StatefulWidget {
-  const CodigoBarrasTela({super.key, required this.db});
+  const CodigoBarrasTela({super.key, required this.db, this.escolher = false});
   final Banco db;
+  final bool escolher;
 
   @override
   State<CodigoBarrasTela> createState() => _CodigoBarrasTelaState();
@@ -29,7 +32,21 @@ class _CodigoBarrasTelaState extends State<CodigoBarrasTela> {
   final _digitado = TextEditingController();
   String? _emConsulta;
   Alimento? _resultado;
-  String? _mensagem;
+  String? _mensagem, _naoEncontrado;
+
+  Future<void> _cadastrar(String codigo) async {
+    final a = await Navigator.of(context).push<Alimento>(MaterialPageRoute(
+        builder: (_) => NovoAlimentoTela(db: widget.db, codigoBarras: codigo)));
+    if (a == null || !mounted) return;
+    if (widget.escolher) {
+      Navigator.of(context).pop(a);
+    } else {
+      setState(() {
+        _resultado = a;
+        _naoEncontrado = _mensagem = null;
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -57,10 +74,8 @@ class _CodigoBarrasTelaState extends State<CodigoBarrasTela> {
       }
       setState(() {
         _resultado = a;
-        _mensagem = a == null
-            ? 'Código $codigo não está no Open Food Facts. O cadastro pelo '
-                'rótulo entra na fase 1.'
-            : null;
+        _naoEncontrado = a == null ? codigo : null;
+        _mensagem = a == null ? 'Código $codigo não está no Open Food Facts.' : null;
       });
     } catch (e) {
       setState(() => _mensagem = 'Não foi possível consultar ($e). Confira a internet.');
@@ -120,9 +135,26 @@ class _CodigoBarrasTelaState extends State<CodigoBarrasTela> {
           ),
           const SizedBox(height: 16),
           if (_mensagem != null) Text(_mensagem!),
+          if (_naoEncontrado != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: FilledButton(
+                onPressed: () => _cadastrar(_naoEncontrado!),
+                child: const Text('Cadastrar pelo rótulo'),
+              ),
+            ),
           if (_resultado != null) _CartaoProduto(a: _resultado!),
+          if (_resultado != null && widget.escolher)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: FilledButton(
+                onPressed: () => Navigator.of(context).pop(_resultado),
+                child: const Text('Usar este alimento'),
+              ),
+            ),
           const SizedBox(height: 24),
-          StreamBuilder(
+          if (!widget.escolher)
+            StreamBuilder(
             stream: alimentos.observarContagemOff(),
             builder: (_, s) => Text(
               s.data == null
@@ -165,8 +197,7 @@ class _CartaoProduto extends StatelessWidget {
           children: [
             Text(a.nome, style: t.titleMedium),
             Text(
-              '${a.marca ?? 'Sem marca'} · ${a.codigoBarras} · Open Food Facts, '
-              '${a.conferido ? 'conferido' : 'não conferido'}',
+              '${a.marca ?? 'Sem marca'} · ${a.codigoBarras} · ${fonteDoAlimento(a)}',
               style: t.bodySmall,
             ),
             const SizedBox(height: 8),

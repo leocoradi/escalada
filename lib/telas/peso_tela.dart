@@ -12,8 +12,8 @@ import '../util/formato.dart';
 import 'codigo_barras_tela.dart';
 import 'privacidade_tela.dart';
 
-/// Tela da fase 0: valida banco cifrado, Health Connect e backup com o peso.
-/// Na fase 1 ela vira parte da aba Progresso (doc 03).
+/// Aba Progresso: peso, Health Connect, backup e atualização do app. Os
+/// gráficos de Progresso entram no passo 6 da fase 1 (doc 10).
 class PesoTela extends StatefulWidget {
   const PesoTela({super.key, required this.db});
   final Banco db;
@@ -93,7 +93,7 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
     final t = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Peso'),
+        title: const Text('Progresso'),
         actions: [
           PopupMenuButton<String>(
             tooltip: 'Mais opções',

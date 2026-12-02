@@ -29,6 +29,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - dados/alimentos_taco.json
+    - dados/medidas_caseiras.json
   fonts:
     - family: Inter
       fonts:

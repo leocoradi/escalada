@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../dominio/nutricao.dart' show normalizar;
+
 part 'banco.g.dart';
 
 /// Campos comuns a toda tabela de dados do usuário (doc 02, requisito 5).
@@ -49,6 +51,8 @@ class Alimentos extends Table with RegistroDoUsuario {
   // Dado de base colaborativa fica "não conferido" até o usuário confirmar (doc 07, regra 5).
   BoolColumn get conferido => boolean().withDefault(const Constant(true))();
   TextColumn get versaoCatalogo => text().nullable()();
+  // Esquema 3: nome e marca sem acento e em minúsculas, para a busca.
+  TextColumn get termosBusca => text().nullable()();
 }
 
 /// Medida caseira ou porção do rótulo de um alimento, em gramas (doc 04).
@@ -58,6 +62,50 @@ class Porcoes extends Table with RegistroDoUsuario {
   TextColumn get alimentoId => text().references(Alimentos, #id)();
   TextColumn get nome => text()();
   RealColumn get gramas => real()();
+}
+
+/// Meta diária com vigência (doc 07, Metas). A classe de domínio `Meta`
+/// fica em lib/dominio/nutricao.dart.
+@DataClassName('MetaSalva')
+@TableIndex(name: 'meta_vigente_desde', columns: {#vigenteDesde})
+class Metas extends Table with RegistroDoUsuario {
+  TextColumn get vigenteDesde => text()(); // AAAA-MM-DD
+  RealColumn get kcal => real()();
+  RealColumn get proteinaG => real()();
+  RealColumn get carboidratoG => real()();
+  RealColumn get gorduraG => real()();
+  RealColumn get toleranciaPct => real().withDefault(const Constant(10))();
+}
+
+/// Refeição de um dia (doc 04).
+@DataClassName('Refeicao')
+@TableIndex(name: 'refeicao_data_local', columns: {#dataLocal})
+class Refeicoes extends Table with RegistroDoUsuario {
+  TextColumn get tipo => text()(); // 'cafe'|'almoco'|'lanche'|'jantar'|'ceia'|'outra'
+  DateTimeColumn get instante => dateTime()();
+  TextColumn get dataLocal => text()();
+  TextColumn get fuso => text()();
+  TextColumn get observacao => text().nullable()();
+}
+
+/// Alimento registrado numa refeição, com cópia dos valores por 100 g do
+/// momento do registro (doc 04). Registro rápido: sem alimento, gramas = 100
+/// e o snapshot guarda os totais digitados, então a mesma fórmula vale.
+@DataClassName('RegistroAlimento')
+@TableIndex(name: 'registro_refeicao', columns: {#refeicaoId})
+class RegistrosAlimento extends Table with RegistroDoUsuario {
+  TextColumn get refeicaoId => text().references(Refeicoes, #id)();
+  TextColumn get alimentoId => text().nullable().references(Alimentos, #id)();
+  TextColumn get nome => text()(); // cópia do nome, para exibir mesmo se o alimento mudar
+  RealColumn get quantidade => real()();
+  TextColumn get unidade => text()(); // 'g'|'ml'|'porcao'|'rapido'
+  TextColumn get porcaoId => text().nullable()();
+  RealColumn get gramas => real()(); // quantidade na base do alimento (g ou ml)
+  RealColumn get snapKcal => real().nullable()();
+  RealColumn get snapProteinaG => real().nullable()();
+  RealColumn get snapCarboidratoG => real().nullable()();
+  RealColumn get snapGorduraG => real().nullable()();
+  BoolColumn get energiaEstimada => boolean().withDefault(const Constant(false))();
 }
 
 /// Estado de cada registro trocado com o Health Connect (doc 04).
@@ -84,7 +132,9 @@ class AppMeta extends Table {
   Set<Column> get primaryKey => {chave};
 }
 
-@DriftDatabase(tables: [Medidas, VinculosHc, AppMeta, Alimentos, Porcoes])
+@DriftDatabase(tables: [
+  Medidas, VinculosHc, AppMeta, Alimentos, Porcoes, Metas, Refeicoes, RegistrosAlimento,
+])
 class Banco extends _$Banco {
   Banco(super.e);
 
@@ -108,7 +158,7 @@ class Banco extends _$Banco {
   /// Histórico do esquema em drift_schemas/. Toda versão nova tem migração
   /// e teste em test/migracoes_test.dart (doc 04, "Versionamento do esquema").
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -119,6 +169,26 @@ class Banco extends _$Banco {
             await m.createIndex(alimentoCodigoBarras);
             await m.createIndex(alimentoNome);
             await m.createIndex(porcaoAlimento);
+          }
+          if (de < 3) {
+            // Em v2 a coluna ainda não existia; no caminho v1 → v3 o createTable
+            // acima já a criou.
+            if (de == 2) {
+              await m.addColumn(alimentos, alimentos.termosBusca);
+              for (final r in await customSelect('SELECT id, nome, marca FROM alimentos').get()) {
+                await customUpdate('UPDATE alimentos SET termos_busca = ? WHERE id = ?',
+                    variables: [
+                      Variable(termosDeBusca(r.read<String>('nome'), r.read<String?>('marca'))),
+                      Variable(r.read<String>('id')),
+                    ]);
+              }
+            }
+            await m.createTable(metas);
+            await m.createTable(refeicoes);
+            await m.createTable(registrosAlimento);
+            await m.createIndex(metaVigenteDesde);
+            await m.createIndex(refeicaoDataLocal);
+            await m.createIndex(registroRefeicao);
           }
         },
         beforeOpen: (d) async {
@@ -141,3 +211,7 @@ class Banco extends _$Banco {
       into(appMeta).insertOnConflictUpdate(
           AppMetaCompanion.insert(chave: chave, valor: valor));
 }
+
+/// Nome e marca sem acento e em minúsculas (doc 06, "Buscar alimento").
+String termosDeBusca(String nome, String? marca) =>
+    normalizar(marca == null ? nome : '$nome $marca');
