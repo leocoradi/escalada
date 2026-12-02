@@ -237,16 +237,9 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
     });
   }
 
-  /// Ao abrir, procura em silêncio (só se já houver token) e avisa por
-  /// snackbar. Pelo menu, pede o token se faltar e diz o resultado.
+  /// Ao abrir, procura em silêncio e avisa por snackbar. Pelo menu, diz o
+  /// resultado mesmo quando não há versão nova.
   Future<void> _procurarAtualizacao({required bool silencioso}) async {
-    if (!silencioso && (await atualizador.token()) == null) {
-      if (!mounted) return;
-      final t = await showDialog<String>(
-          context: context, builder: (_) => const _DialogoToken());
-      if (t == null || t.trim().isEmpty) return;
-      await atualizador.salvarToken(t);
-    }
     VersaoNova? v;
     try {
       v = await atualizador.procurar();
@@ -535,47 +528,3 @@ class _DialogoSenhaState extends State<_DialogoSenha> {
       );
 }
 
-class _DialogoToken extends StatefulWidget {
-  const _DialogoToken();
-
-  @override
-  State<_DialogoToken> createState() => _DialogoTokenState();
-}
-
-class _DialogoTokenState extends State<_DialogoToken> {
-  final _campo = TextEditingController();
-
-  @override
-  void dispose() {
-    _campo.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Token do GitHub'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('O app baixa as versões novas do repositório privado '
-                '${Atualizador.repositorio}. Cole um token "fine-grained" com '
-                'acesso só a esse repositório e permissão Contents: Read-only. '
-                'Ele fica guardado no Keystore do aparelho.'),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _campo,
-              obscureText: true,
-              autofocus: true,
-              decoration: const InputDecoration(labelText: 'Token'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
-          FilledButton(
-              onPressed: () => Navigator.pop(context, _campo.text),
-              child: const Text('Salvar')),
-        ],
-      );
-}

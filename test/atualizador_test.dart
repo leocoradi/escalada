@@ -6,10 +6,10 @@ void main() {
         'tag_name': tag,
         'name': '0.1.0 (12)',
         'assets': [
-          {'name': 'outro.txt', 'url': 'u0', 'size': 1},
+          {'name': 'outro.txt', 'browser_download_url': 'u0', 'size': 1},
           {
             'name': nomeApk,
-            'url': 'https://api.github.com/repos/x/y/releases/assets/1',
+            'browser_download_url': 'https://github.com/x/y/releases/download/build-12/escalada.apk',
             'size': 30000000,
             'digest': 'sha256:abc123',
           },
@@ -19,7 +19,7 @@ void main() {
   test('acha versão mais nova e o APK com o hash', () {
     final v = versaoMaisNova(release('build-12'), 11)!;
     expect(v.build, 12);
-    expect(v.urlApk, endsWith('/assets/1'));
+    expect(v.urlApk, endsWith('/build-12/escalada.apk'));
     expect(v.sha256, 'abc123');
   });
 
