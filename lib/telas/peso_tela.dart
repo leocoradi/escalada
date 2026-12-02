@@ -14,9 +14,10 @@ import 'codigo_barras_tela.dart';
 import 'comum.dart';
 import 'health_connect_tela.dart';
 import 'privacidade_tela.dart';
+import 'progresso_graficos.dart';
 
-/// Aba Progresso: peso, Health Connect, backup e atualização do app. Os
-/// gráficos de Progresso entram no passo 6 da fase 1 (doc 10).
+/// Aba Progresso: gráficos (doc 09), peso, Health Connect, backup e
+/// atualização do app.
 class PesoTela extends StatefulWidget {
   const PesoTela({super.key, required this.db});
   final Banco db;
@@ -137,6 +138,8 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
             // Espaço para o botão flutuante não cobrir o último item.
             padding: EdgeInsets.fromLTRB(16, 8 + MediaQuery.paddingOf(context).top, 16, 96 + MediaQuery.paddingOf(context).bottom), // folga das barras de vidro e do botão
             children: [
+              GraficosProgresso(db: widget.db),
+              const SizedBox(height: 24),
               _CartaoHealthConnect(
                 estado: _estadoHc,
                 aoDetalhes: () => Navigator.of(context).push(MaterialPageRoute<void>(
@@ -160,7 +163,7 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
                     color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 24),
-              Text('Histórico', style: t.titleLarge),
+              Text('Histórico de peso', style: t.titleLarge),
               const SizedBox(height: 8),
               if (snap.hasData && lista.isEmpty)
                 const Padding(

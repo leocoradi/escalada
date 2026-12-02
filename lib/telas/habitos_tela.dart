@@ -8,6 +8,7 @@ import '../dominio/nutricao.dart';
 import '../util/formato.dart';
 import '../util/ids.dart';
 import 'comum.dart';
+import 'progresso_graficos.dart';
 
 /// Ícones que o usuário escolhe para um hábito; a chave vai para o banco.
 const iconesHabito = <String, IconData>{
@@ -527,6 +528,10 @@ class _HabitoDetalheTelaState extends State<HabitoDetalheTela> {
                 ),
                 const SizedBox(height: 8),
                 _Calendario(s: s, mes: _mes, ultimo: ultimo, selecionado: _dia, escolher: (d) => setState(() => _dia = d)),
+                if (h.tipo != 'sim_nao') ...[
+                  const SizedBox(height: 16),
+                  _graficoDoMes(context, s, ultimo.compareTo(hoje) < 0 ? ultimo : hoje),
+                ],
                 const SizedBox(height: 16),
                 Row(children: [
                   Expanded(
@@ -561,6 +566,33 @@ class _HabitoDetalheTelaState extends State<HabitoDetalheTela> {
           );
         },
       );
+
+  /// Valor de cada dia do mês com a linha da meta (doc 13, "Detalhe do
+  /// hábito"). Duração vai em horas no eixo.
+  Widget _graficoDoMes(BuildContext context, SituacaoHabito s, String fim) {
+    final h = s.habito;
+    final horas = h.tipo == 'duracao';
+    final dias = [for (var d = _mes; d.compareTo(fim) <= 0; d = somarDias(d, 1)) d];
+    final meta = s.meta(fim);
+    final feitos = dias.where((d) => s.valor(d) > 0).length;
+    return CartaoGrafico(
+      titulo: 'Por dia',
+      resumo: [
+        'Registro em $feitos de ${dias.length} ${dias.length == 1 ? 'dia' : 'dias'} do mês.',
+        if (meta != null) 'Linha tracejada: meta de ${_valor(h, meta)}.',
+      ].join(' '),
+      grafico: barrasProgresso(
+        context,
+        [for (final d in dias) ('${int.parse(d.substring(8))}', horas ? s.valor(d) / 60 : s.valor(d))],
+        unidade: horas ? 'horas' : (h.unidade ?? ''),
+        meta: meta == null ? null : (horas ? meta / 60 : meta),
+      ),
+      colunas: const ['Dia', 'Valor'],
+      linhas: [
+        for (final d in dias.reversed) [diaCurto(DateTime.parse(d)), _valor(h, s.valor(d))],
+      ],
+    );
+  }
 }
 
 class _Calendario extends StatelessWidget {

@@ -119,7 +119,7 @@ void main() {
     const consumido = Macros(kcal: 1400, proteinaG: 80, carboidratoG: 170, gorduraG: 45);
     var s = await rec.sugestoesParaFecharODia(meta: meta, consumido: consumido, hoje: hoje);
     expect(s.first.alimento.id, 'taco:410');
-    expect(s.first.motivo, startsWith('fecha proteína · favorito'));
+    expect(s.first.motivo, startsWith('ajuda na proteína · favorito')); // 70 g de proteína pedem mais que 200 g
 
     await rec.adicionarPreferencia(alvoTipo: 'termo', alvo: 'frango', rotulo: 'frango', tipo: 'excluir');
     s = await rec.sugestoesParaFecharODia(meta: meta, consumido: consumido, hoje: hoje);

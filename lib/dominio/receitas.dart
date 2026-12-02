@@ -280,6 +280,13 @@ class SugestaoAlimento {
   final double pontos;
 }
 
+/// Teto de uma sugestão para fechar o dia (doc 08, regra 5). Sem ele, quando
+/// falta muito da meta, um único alimento "fecharia" tudo (ex.: 6,8 kg de
+/// brócolis ou 300 g de aveia com 1.182 kcal).
+// shortcut: 200 g e 500 kcal para qualquer alimento, sem fonte; trocar pela
+// porção cadastrada ou por porção típica do grupo se não servir no uso.
+const gramasMaximasSugestao = 200.0, kcalMaximaSugestao = 500.0;
+
 /// Até 5 alimentos para fechar o dia (doc 08, "Sugestões de alimentos").
 // shortcut: a quantidade sai sempre em gramas, sem descer para a porção
 // cadastrada; usar a porção quando houver pedido.
@@ -302,25 +309,28 @@ List<SugestaoAlimento> sugerirAlimentos({
 
   final bloqueios = prefs.where((p) => p.tipo != 'gosto').toList();
   final gostos = prefs.where((p) => p.tipo == 'gosto').toList();
-  final parciais = <(AlimentoDados, double, double, bool)>[];
+  final parciais = <(AlimentoDados, double, double, bool, bool fecha)>[];
   for (final a in candidatos) {
     final kcal = a.por100.kcal, m = macro(a.por100);
     if (kcal == null || kcal <= 0 || m == null || m <= 0) continue;
     if (preferenciaQueCasa(bloqueios, [a.casavel]) != null) continue;
-    final g = (min(restaMacro / m * 100, resta.kcal! / kcal * 100) / 10 + 1e-9).floor() * 10.0;
-    if (g < 20) continue;
-    parciais.add((a, g, m / kcal, gostos.any((p) => casa(p, a.casavel))));
+    final paraOMacro = restaMacro / m * 100;
+    final teto = min(min(resta.kcal!, kcalMaximaSugestao) / kcal * 100, gramasMaximasSugestao);
+    final g = (min(paraOMacro, teto) / 10 + 1e-9).floor() * 10.0;
+    // Abaixo de 20 g, ou que traz menos de 10% do macro que falta, não ajuda.
+    if (g < 20 || g * m / 100 < 0.1 * restaMacro) continue;
+    parciais.add((a, g, m / kcal, gostos.any((p) => casa(p, a.casavel)), paraOMacro <= teto));
   }
   if (parciais.isEmpty) return const [];
   final maiorDensidade = parciais.map((p) => p.$3).reduce(max);
   final r = [
-    for (final (a, g, densidade, gosto) in parciais)
+    for (final (a, g, densidade, gosto, fecha) in parciais)
       SugestaoAlimento(
         a,
         g,
         a.por100.paraQuantidade(g),
         [
-          'fecha $nomeMacro',
+          fecha ? 'fecha $nomeMacro' : 'ajuda na $nomeMacro',
           if (a.favorito) 'favorito',
           if (gosto) 'você gosta',
           if (a.diasComRegistro > 0)
