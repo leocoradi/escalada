@@ -15,6 +15,7 @@ import 'package:drift/native.dart';
 import 'package:escalada/dados/banco.dart';
 import 'package:escalada/dados/catalogo.dart';
 import 'package:escalada/dados/diario.dart';
+import 'package:escalada/dados/habitos.dart';
 import 'package:escalada/dados/metas.dart';
 import 'package:escalada/dados/alimentos.dart';
 import 'package:escalada/dados/pesos.dart';
@@ -46,8 +47,8 @@ Future<void> _carregarFontes() async {
   }
 }
 
-/// Dados de um dia comum: meta calculada, quatro refeições, pesos de um mês
-/// e dois treinos do modelo A.
+/// Dados de um dia comum: meta calculada, três refeições, pesos de um mês,
+/// dois treinos do modelo A e cinco hábitos com registros de hoje.
 Future<void> _semear(Banco db, DateTime hoje) async {
   await Catalogo(db).garantir((caminho) => File(caminho).readAsString());
 
@@ -130,6 +131,22 @@ Future<void> _semear(Banco db, DateTime hoje) async {
     }
     await treinos.finalizar(s);
   }
+
+  final habitos = RepositorioHabitos(db);
+  final agua = await habitos.salvar(nome: 'Água', tipo: 'quantidade', unidade: 'ml', meta: 2500, modelo: 'agua');
+  final leitura = await habitos.salvar(nome: 'Ler 20 páginas', tipo: 'sim_nao');
+  final alongar = await habitos.salvar(nome: 'Alongamento', tipo: 'duracao', meta: 10);
+  await habitos.salvar(
+      nome: 'Dieta registrada', tipo: 'sim_nao', fonte: 'automatico', modelo: 'dieta_registrada');
+  await habitos.salvar(
+      nome: 'Treino', tipo: 'sim_nao', fonte: 'automatico', modelo: 'treino',
+      frequencia: 'vezes_semana', vezesSemana: 3);
+  // Só hoje: o hábito conta a partir do dia em que foi criado.
+  Future<Habito> habito(String id) =>
+      (db.select(db.habitos)..where((h) => h.id.equals(id))).getSingle();
+  await habitos.registrar(await habito(agua), dataLocal: dia, valor: 1500);
+  await habitos.marcar(await habito(leitura), dia, true);
+  await habitos.registrar(await habito(alongar), dataLocal: dia, valor: 12);
 }
 
 void main() {
@@ -226,6 +243,22 @@ void main() {
     await tester.tap(find.text('Calcular meta'));
     await assentar(tester);
     await gravar(tester, 'meta');
+    await fechar(tester);
+  });
+
+  testWidgets('receitas', (tester) async {
+    await abrir(tester, principal);
+    await aba(tester, 'Alimentação');
+    await tester.tap(find.widgetWithText(Tab, 'Receitas'));
+    await assentar(tester);
+    await gravar(tester, 'receitas');
+    await fechar(tester);
+  });
+
+  testWidgets('hábitos', (tester) async {
+    await abrir(tester, principal);
+    await aba(tester, 'Hábitos');
+    await gravar(tester, 'habitos');
     await fechar(tester);
   });
 
