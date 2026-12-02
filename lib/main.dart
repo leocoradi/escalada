@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'dados/banco.dart';
+import 'dados/catalogo.dart';
 import 'dados/chave_banco.dart';
-import 'telas/peso_tela.dart';
+import 'telas/inicio_tela.dart';
 import 'tema.dart';
 
 Future<void> main() async {
@@ -12,7 +14,9 @@ Future<void> main() async {
     final db = Banco.cifrado(await ChaveBanco.obter());
     // Abre já, para um erro de chave aparecer aqui e não na primeira consulta.
     await db.customSelect('SELECT 1').get();
-    inicio = PesoTela(db: db);
+    // Primeira abertura ou catálogo novo no APK: grava a TACO no banco.
+    await Catalogo(db).garantir(rootBundle.loadString);
+    inicio = PrincipalTela(db: db);
   } catch (e) {
     inicio = _FalhaAoAbrir(mensagem: '$e');
   }

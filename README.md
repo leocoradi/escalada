@@ -4,7 +4,9 @@ App pessoal de saúde para Android: dieta com macros, receitas, treino de força
 
 ## Estado
 
-Fase 0 do [roadmap](docs/10-roadmap.md), validação técnica. O app tem uma tela de peso e uma de código de barras que exercitam as partes de maior risco:
+Fase 1 do [roadmap](docs/10-roadmap.md), passo 1 de 6 (metas, diário e Início). O app abre no Início, com as barras de calorias e macros do dia contra a meta; a aba Alimentação tem o diário (busca na TACO, favoritos, recentes, código de barras, cadastro pelo rótulo, alimento próprio, porções, registro rápido, copiar refeição e desfazer); a meta pode ser calculada pelos dados do corpo, com as fórmulas e fontes em [docs/07](docs/07-nutricao-e-macros.md#cálculo-da-meta); a aba Progresso tem o peso, o backup e a atualização do app. Treino, receitas, hábitos e gráficos vêm nos próximos passos.
+
+Partes validadas na fase 0:
 
 | Parte | Onde | Teste |
 |---|---|---|
@@ -13,6 +15,8 @@ Fase 0 do [roadmap](docs/10-roadmap.md), validação técnica. O app tem uma tel
 | Backup cifrado com senha (AES-256-GCM, PBKDF2-SHA-256 com 600 mil iterações) | [`lib/backup/`](lib/backup) | [`test/formato_backup_test.dart`](test/formato_backup_test.dart) e restauração completa |
 | Leitura de código de barras com Open Food Facts, produto salvo para uso sem rede | [`lib/externo/`](lib/externo), [`lib/telas/codigo_barras_tela.dart`](lib/telas/codigo_barras_tela.dart) | [`test/open_food_facts_test.dart`](test/open_food_facts_test.dart) |
 | Atualização do app pelas releases do GitHub | [`lib/atualizacao/`](lib/atualizacao), `MainActivity.kt` | [`test/atualizador_test.dart`](test/atualizador_test.dart) |
+| Diário, metas e catálogo TACO importado do APK | [`lib/dados/`](lib/dados), [`lib/telas/`](lib/telas) | [`test/diario_test.dart`](test/diario_test.dart), [`test/diario_tela_test.dart`](test/diario_tela_test.dart), [`test/migracoes_test.dart`](test/migracoes_test.dart) |
+| Cálculo da meta (Mifflin-St Jeor, Cunningham, FAO/WHO/UNU, ISSN) | [`lib/dominio/calculo_meta.dart`](lib/dominio/calculo_meta.dart) | [`test/calculo_meta_test.dart`](test/calculo_meta_test.dart) |
 | Catálogo de exercícios (free-exercise-db) em JSON versionado | [`dados/exercicios.json`](dados/exercicios.json) | [`dados/scripts/test_importar_exercicios.py`](dados/scripts/test_importar_exercicios.py) |
 
 Falta na fase 0, e depende do usuário: conferência de 20 alimentos contra o PDF da TACO e o roteiro de teste no aparelho ([docs/15](docs/15-build-e-assinatura.md#6-roteiro-de-teste-da-fase-0-no-aparelho)).
@@ -33,6 +37,7 @@ lib/
   externo/             cliente do Open Food Facts
   atualizacao/         busca e instalação da versão nova
   telas/               telas
+  dominio/             regras puras: macros, metas, cálculo da meta
   util/                UUID, datas e números em português
 test/                  testes de unidade
 android/               projeto Android (manifesto, ícone, assinatura, canal do instalador)
@@ -69,4 +74,5 @@ O código gerado do drift (`*.g.dart`) fica no repositório; o workflow falha se
 
 - TACO 4ª ed. (NEPA/UNICAMP, 2011): reprodução permitida com citação da fonte.
 - Fontes Inter e Cinzel: SIL Open Font License ([`assets/fonts/`](assets/fonts)).
+- Ícones: Tabler Icons (MIT), pelo pacote `flutter_tabler_icons`.
 - Ícone: imagem gerada pelo usuário; ver [brand/final/LEIA-ME.md](brand/final/LEIA-ME.md).

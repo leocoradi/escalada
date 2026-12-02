@@ -12,6 +12,9 @@ String dataHora(DateTime instante) {
   return '${_dias[l.weekday - 1]}, ${l.day} ${_meses[l.month - 1]} ${l.year} · $hh:$mm';
 }
 
+/// "ter, 2 dez"
+String diaCurto(DateTime d) => '${_dias[d.weekday - 1]}, ${d.day} ${_meses[d.month - 1]}';
+
 /// 82.4 → "82,4"
 String decimal(double v, {int casas = 1}) =>
     v.toStringAsFixed(casas).replaceAll('.', ',');

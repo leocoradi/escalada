@@ -16,6 +16,7 @@ Registrar as bases de alimentos, as bases de exercícios, as fontes de imagens e
 | free-exercise-db como catálogo de exercícios | JSON pronto para importar, com imagens. |
 | Bibliotecas Flutter: drift + sqlite3 cifrado, flutter_secure_storage, health, fl_chart, Riverpod, cryptography | Stack definida em [02](02-arquitetura.md); todas com push recente, exceto `cryptography` (ver tabela). |
 | Componentes do Material 3 do próprio Flutter, sem kit de UI extra | Cobrem as telas ([03](03-ux-ui.md)); menos dependência. |
+| Ícones: Tabler Icons pelo pacote [`flutter_tabler_icons`](https://pub.dev/packages/flutter_tabler_icons) 1.43.0 (MIT; traz o Tabler v3.19.0 como fonte de ícones, sem dependências) | Pedido do usuário (02/12/2026). Fonte de ícones funciona com `Icon`, tooltip e tema como os ícones do Material, e o build tira da fonte os ícones não usados. O [`tabler_icons_next`](https://pub.dev/packages/tabler_icons_next) (4.7.0, Tabler mais novo) desenha SVG e puxa `flutter_svg` e `mustache_template`; não usado. Tabler Icons em si: MIT, https://github.com/tabler/tabler-icons. |
 
 ## Requisitos
 

@@ -1,0 +1,184 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../dominio/nutricao.dart';
+import '../tema.dart';
+import '../util/formato.dart';
+
+/// "‹ ter, 2 dez ›" no topo do Início e do Diário (doc 03). Tocar na data
+/// abre o seletor do sistema.
+class SeletorDeDia extends StatelessWidget {
+  const SeletorDeDia({super.key, required this.dia});
+  final ValueNotifier<DateTime> dia;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+        valueListenable: dia,
+        builder: (context, d, _) {
+          final hoje = DateUtils.dateOnly(DateTime.now());
+          final rotulo = d == hoje
+              ? 'Hoje'
+              : d == hoje.subtract(const Duration(days: 1))
+                  ? 'Ontem'
+                  : diaCurto(d);
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: 'Dia anterior',
+                icon: const Icon(TablerIcons.chevron_left),
+                onPressed: () => dia.value = DateUtils.addDaysToDate(d, -1),
+              ),
+              TextButton(
+                onPressed: () async {
+                  final escolhido = await showDatePicker(
+                    context: context,
+                    initialDate: d,
+                    firstDate: DateTime(2020),
+                    lastDate: hoje.add(const Duration(days: 365)),
+                  );
+                  if (escolhido != null) dia.value = escolhido;
+                },
+                child: Semantics(label: 'Dia: ${diaCurto(d)}. Toque para escolher', child: Text(rotulo)),
+              ),
+              IconButton(
+                tooltip: 'Próximo dia',
+                icon: const Icon(TablerIcons.chevron_right),
+                onPressed: () => dia.value = DateUtils.addDaysToDate(d, 1),
+              ),
+            ],
+          );
+        },
+      );
+}
+
+/// Calorias e os três macros do dia contra a meta (doc 03, fluxo 2). Sem
+/// meta, só os totais (doc 07).
+class BarrasDoDia extends StatelessWidget {
+  const BarrasDoDia({super.key, required this.total, required this.meta});
+  final Macros total;
+  final Meta? meta;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).extension<CoresMacros>()!;
+    final m = meta;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Barra(rotulo: 'Calorias', valor: total.kcal ?? 0, alvo: m?.kcal, unidade: 'kcal', cor: c.calorias, kcal: true),
+        _Barra(rotulo: 'Proteína', valor: total.proteinaG ?? 0, alvo: m?.proteinaG, unidade: 'g', cor: c.proteina),
+        _Barra(rotulo: 'Carboidrato', valor: total.carboidratoG ?? 0, alvo: m?.carboidratoG, unidade: 'g', cor: c.carboidrato),
+        _Barra(rotulo: 'Gordura', valor: total.gorduraG ?? 0, alvo: m?.gorduraG, unidade: 'g', cor: c.gordura),
+      ],
+    );
+  }
+}
+
+class _Barra extends StatelessWidget {
+  const _Barra({
+    required this.rotulo,
+    required this.valor,
+    required this.alvo,
+    required this.unidade,
+    required this.cor,
+    this.kcal = false,
+  });
+  final String rotulo, unidade;
+  final double valor;
+  final double? alvo;
+  final Color cor;
+  final bool kcal;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final esquema = Theme.of(context).colorScheme;
+    String f(double v) => kcal ? formatarKcal(v) : formatarGramas(v);
+    final a = alvo;
+    final acima = a != null && a > 0 && valor > a;
+    final texto = a == null ? '${f(valor)} $unidade' : '${f(valor)} / ${f(a)} $unidade';
+    return Semantics(
+      container: true,
+      label: '$rotulo: $texto${acima ? ', acima da meta' : ''}',
+      child: ExcludeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(children: [
+                Expanded(child: Text(rotulo, style: t.bodyMedium)),
+                if (acima)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Text('acima da meta', style: t.labelMedium!.copyWith(color: esquema.error)),
+                  ),
+                Text(texto, style: t.bodyLarge),
+              ]),
+              if (a != null && a > 0) ...[
+                const SizedBox(height: 4),
+                SizedBox(
+                  height: 8,
+                  child: CustomPaint(
+                    painter: _PintorBarra(
+                      fracao: valor / a,
+                      cor: cor,
+                      fundo: esquema.surfaceContainerHighest,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Barra cheia até a meta; acima dela fica listrada, para não depender só de
+/// cor (doc 03, acessibilidade 7).
+class _PintorBarra extends CustomPainter {
+  _PintorBarra({required this.fracao, required this.cor, required this.fundo});
+  final double fracao;
+  final Color cor, fundo;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final r = RRect.fromRectAndRadius(Offset.zero & s, Radius.circular(s.height / 2));
+    canvas.clipRRect(r);
+    canvas.drawRect(Offset.zero & s, Paint()..color = fundo);
+    canvas.drawRect(Rect.fromLTWH(0, 0, s.width * fracao.clamp(0, 1), s.height), Paint()..color = cor);
+    if (fracao > 1) {
+      final listra = Paint()
+        ..color = fundo
+        ..strokeWidth = 3;
+      for (var x = -s.height; x < s.width; x += 8) {
+        canvas.drawLine(Offset(x, s.height), Offset(x + s.height, 0), listra);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PintorBarra o) => o.fracao != fracao || o.cor != cor || o.fundo != fundo;
+}
+
+/// "kcal 192 · P 4 · C 42 · G < 1"
+String resumoMacros(Macros m) => [
+      'kcal ${m.kcal == null ? '—' : formatarKcal(m.kcal!)}',
+      'P ${m.proteinaG == null ? '—' : formatarGramas(m.proteinaG!)}',
+      'C ${m.carboidratoG == null ? '—' : formatarGramas(m.carboidratoG!)}',
+      'G ${m.gorduraG == null ? '—' : formatarGramas(m.gorduraG!)}',
+    ].join(' · ');
+
+void avisar(BuildContext context, String texto, {VoidCallback? desfazer}) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(
+      content: Text(texto),
+      // "Desfazer" por 5 s (doc 06).
+      duration: const Duration(seconds: 5),
+      action: desfazer == null ? null : SnackBarAction(label: 'Desfazer', onPressed: desfazer),
+    ));
+}

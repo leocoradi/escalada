@@ -1,0 +1,633 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../dados/alimentos.dart';
+import '../dados/banco.dart';
+import '../dados/diario.dart';
+import '../dominio/nutricao.dart';
+import '../util/formato.dart';
+import 'codigo_barras_tela.dart';
+import 'comum.dart';
+
+/// Registrar refeição (doc 03, fluxo 1): Recentes, Favoritos, Buscar, código
+/// de barras, registro rápido e alimento novo. Devolve os ids registrados,
+/// para o "Desfazer" no Diário.
+class AdicionarAlimentoTela extends StatefulWidget {
+  const AdicionarAlimentoTela({
+    super.key,
+    required this.db,
+    required this.dataLocal,
+    required this.tipo,
+  });
+  final Banco db;
+  final String dataLocal, tipo;
+
+  @override
+  State<AdicionarAlimentoTela> createState() => _AdicionarAlimentoTelaState();
+}
+
+class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
+  late final alimentos = RepositorioAlimentos(widget.db);
+  late final diario = Diario(widget.db);
+  late String tipo = widget.tipo;
+  final _busca = TextEditingController();
+  Future<List<Alimento>>? _resultado;
+
+  @override
+  void dispose() {
+    _busca.dispose();
+    super.dispose();
+  }
+
+  void _buscar(String texto) {
+    final r = texto.trim().isEmpty ? null : alimentos.buscar(texto);
+    setState(() {
+      _resultado = r;
+    });
+  }
+
+  Future<void> _escolher(Alimento a) async {
+    final porcoes = await alimentos.porcoesDe(a.id);
+    if (!mounted) return;
+    final r = await showModalBottomSheet<ResultadoFolha>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => FolhaQuantidade(alimentos: alimentos, alimento: a, porcoes: porcoes),
+    );
+    if (r == null || r.excluir || !mounted) return;
+    final id = await diario.registrar(
+      dataLocal: widget.dataLocal,
+      tipo: tipo,
+      alimento: a,
+      quantidade: r.quantidade,
+      porcao: r.porcao,
+    );
+    if (mounted) Navigator.of(context).pop([id]);
+  }
+
+  Future<void> _rapido() async {
+    final r = await showModalBottomSheet<_Rapido>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => const _FolhaRapido(),
+    );
+    if (r == null || !mounted) return;
+    final id = await diario.registrarRapido(
+      dataLocal: widget.dataLocal,
+      tipo: tipo,
+      nome: r.nome,
+      kcal: r.kcal,
+      proteinaG: r.proteinaG,
+      carboidratoG: r.carboidratoG,
+      gorduraG: r.gorduraG,
+    );
+    if (mounted) Navigator.of(context).pop([id]);
+  }
+
+  Future<void> _codigo() async {
+    final a = await Navigator.of(context).push<Alimento>(MaterialPageRoute(
+        builder: (_) => CodigoBarrasTela(db: widget.db, escolher: true)));
+    if (a != null) await _escolher(a);
+  }
+
+  Future<void> _novo() async {
+    final a = await Navigator.of(context).push<Alimento>(
+        MaterialPageRoute(builder: (_) => NovoAlimentoTela(db: widget.db)));
+    if (a != null) await _escolher(a);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final buscando = _resultado != null;
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title: DropdownButton<String>(
+            value: tipo,
+            underline: const SizedBox.shrink(),
+            items: [
+              for (final t in tiposRefeicao)
+                DropdownMenuItem(value: t, child: Text(nomeRefeicao(t))),
+            ],
+            onChanged: (t) => setState(() => tipo = t!),
+          ),
+          actions: [
+            IconButton(
+                tooltip: 'Ler código de barras',
+                icon: const Icon(TablerIcons.barcode),
+                onPressed: _codigo),
+            IconButton(
+                tooltip: 'Registro rápido de calorias',
+                icon: const Icon(TablerIcons.bolt),
+                onPressed: _rapido),
+            IconButton(
+                tooltip: 'Cadastrar alimento',
+                icon: const Icon(TablerIcons.square_plus),
+                onPressed: _novo),
+          ],
+          bottom: PreferredSize(
+            preferredSize: Size.fromHeight(buscando ? 72 : 120),
+            child: Column(children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: TextField(
+                  controller: _busca,
+                  onChanged: _buscar,
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    labelText: 'Buscar alimento',
+                    prefixIcon: const Icon(TablerIcons.search),
+                    suffixIcon: buscando
+                        ? IconButton(
+                            tooltip: 'Limpar busca',
+                            icon: const Icon(TablerIcons.x),
+                            onPressed: () {
+                              _busca.clear();
+                              _buscar('');
+                            })
+                        : null,
+                  ),
+                ),
+              ),
+              if (!buscando) const TabBar(tabs: [Tab(text: 'Recentes'), Tab(text: 'Favoritos')]),
+            ]),
+          ),
+        ),
+        body: buscando
+            ? FutureBuilder(
+                future: _resultado,
+                builder: (_, s) => _Lista(
+                  itens: s.data,
+                  vazio: 'Nada encontrado. Cadastre o alimento pelo botão no topo.',
+                  aoTocar: _escolher,
+                ),
+              )
+            : TabBarView(children: [
+                StreamBuilder(
+                  stream: alimentos.observarRecentes(),
+                  builder: (_, s) => _Lista(
+                      itens: s.data,
+                      vazio: 'Os alimentos registrados aparecem aqui. Use a busca acima.',
+                      aoTocar: _escolher),
+                ),
+                StreamBuilder(
+                  stream: alimentos.observarFavoritos(),
+                  builder: (_, s) => _Lista(
+                      itens: s.data,
+                      vazio: 'Marque a estrela de um alimento para ele aparecer aqui.',
+                      aoTocar: _escolher),
+                ),
+              ]),
+      ),
+    );
+  }
+}
+
+class _Lista extends StatelessWidget {
+  const _Lista({required this.itens, required this.vazio, required this.aoTocar});
+  final List<Alimento>? itens;
+  final String vazio;
+  final void Function(Alimento) aoTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = itens;
+    if (l == null) return const SizedBox.shrink();
+    if (l.isEmpty) {
+      return Padding(padding: const EdgeInsets.all(24), child: Text(vazio, textAlign: TextAlign.center));
+    }
+    return ListView.builder(
+      itemCount: l.length,
+      itemBuilder: (_, i) {
+        final a = l[i];
+        final base = a.base == '100ml' ? '100 ml' : '100 g';
+        return ListTile(
+          title: Text(a.nome),
+          subtitle: Text([
+            if (a.marca != null) a.marca!,
+            a.kcal == null ? 'sem kcal' : '${formatarKcal(a.kcal!)} kcal em $base',
+            fonteDoAlimento(a),
+          ].join(' · ')),
+          trailing: a.favorito ? const Icon(TablerIcons.star_filled, semanticLabel: 'Favorito') : null,
+          onTap: () => aoTocar(a),
+        );
+      },
+    );
+  }
+}
+
+String fonteDoAlimento(Alimento a) => switch (a.origem) {
+      'taco' => 'TACO',
+      'off' => a.conferido ? 'Open Food Facts' : 'Open Food Facts, não conferido',
+      'usuario' => 'próprio',
+      final o => o,
+    };
+
+/// O que a folha de quantidade devolve.
+class ResultadoFolha {
+  const ResultadoFolha(this.quantidade, this.porcao) : excluir = false;
+  const ResultadoFolha.excluir()
+      : quantidade = 0,
+        porcao = null,
+        excluir = true;
+  final double quantidade;
+  final Porcao? porcao;
+  final bool excluir;
+}
+
+/// Folha de quantidade (doc 03): número, unidade (g/ml ou porção), prévia
+/// de kcal e macros, estrela de favorito. Com [registro], edita e oferece
+/// "Excluir".
+class FolhaQuantidade extends StatefulWidget {
+  const FolhaQuantidade({
+    super.key,
+    required this.alimentos,
+    required this.alimento,
+    required this.porcoes,
+    this.registro,
+  });
+  final RepositorioAlimentos alimentos;
+  final Alimento alimento;
+  final List<Porcao> porcoes;
+  final RegistroAlimento? registro;
+
+  @override
+  State<FolhaQuantidade> createState() => _FolhaQuantidadeState();
+}
+
+class _FolhaQuantidadeState extends State<FolhaQuantidade> {
+  static const _nova = '+nova';
+  late final List<Porcao> porcoes = [...widget.porcoes];
+  late final _qtd = TextEditingController(
+      text: widget.registro == null ? '100' : _semZeros(widget.registro!.quantidade));
+  late String _unidade = widget.registro?.porcaoId ?? '';
+  late bool _favorito = widget.alimento.favorito;
+  String? _erro;
+
+  Porcao? get _porcao => porcoes.where((p) => p.id == _unidade).firstOrNull;
+  String get _base => widget.alimento.base == '100ml' ? 'ml' : 'g';
+
+  @override
+  void dispose() {
+    _qtd.dispose();
+    super.dispose();
+  }
+
+  Future<void> _novaPorcao() async {
+    final r = await showDialog<(String, double)>(context: context, builder: (_) => const _DialogoPorcao());
+    if (r == null) return;
+    try {
+      final p = await widget.alimentos.criarPorcao(widget.alimento.id, r.$1, r.$2);
+      setState(() {
+        porcoes.add(p);
+        _unidade = p.id;
+        _qtd.text = '1';
+      });
+    } on ArgumentError catch (e) {
+      setState(() => _erro = '${e.message}');
+    }
+  }
+
+  void _salvar() {
+    final q = lerDecimal(_qtd.text);
+    final gramas = q == null ? null : q * (_porcao?.gramas ?? 1);
+    if (q == null || q <= 0 || gramas! > Diario.limiteGramas) {
+      setState(() => _erro = 'Quantidade entre 0 e 10 kg.');
+      return;
+    }
+    Navigator.of(context).pop(ResultadoFolha(q, _porcao));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = widget.alimento;
+    final t = Theme.of(context).textTheme;
+    final q = lerDecimal(_qtd.text);
+    final snap = snapshotPor100(Macros(
+        kcal: a.kcal, proteinaG: a.proteinaG, carboidratoG: a.carboidratoG, gorduraG: a.gorduraG));
+    // Na edição, a prévia usa o snapshot do registro, que não muda com o catálogo.
+    final r = widget.registro;
+    final por100 = r == null
+        ? snap.por100
+        : Macros(kcal: r.snapKcal, proteinaG: r.snapProteinaG, carboidratoG: r.snapCarboidratoG, gorduraG: r.snapGorduraG);
+    final previa = q == null || q <= 0 ? null : por100.paraQuantidade(q * (_porcao?.gramas ?? 1));
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            Expanded(child: Text(a.nome, style: t.titleLarge)),
+            IconButton(
+              tooltip: _favorito ? 'Tirar dos favoritos' : 'Favoritar',
+              icon: Icon(_favorito ? TablerIcons.star_filled : TablerIcons.star),
+              onPressed: () async {
+                await widget.alimentos.definirFavorito(a, !_favorito);
+                setState(() => _favorito = !_favorito);
+              },
+            ),
+          ]),
+          Text('Fonte: ${fonteDoAlimento(a)}', style: t.bodySmall),
+          if (!alimentoCompleto(a))
+            Text('Faltam valores neste alimento; eles contam como 0 no total.', style: t.bodySmall),
+          if (snap.energiaEstimada) Text('kcal estimada pelos macros (4/4/9).', style: t.bodySmall),
+          const SizedBox(height: 16),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: TextField(
+                controller: _qtd,
+                autofocus: true,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: 'Quantidade', errorText: _erro),
+                onChanged: (_) => setState(() => _erro = null),
+                onSubmitted: (_) => _salvar(),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: DropdownButtonFormField<String>(
+                initialValue: _unidade,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Unidade'),
+                items: [
+                  DropdownMenuItem(value: '', child: Text(_base)),
+                  for (final p in porcoes)
+                    DropdownMenuItem(value: p.id, child: Text('${p.nome} (${decimal(p.gramas, casas: 0)} $_base)')),
+                  const DropdownMenuItem(value: _nova, child: Text('Nova porção…')),
+                ],
+                onChanged: (v) {
+                  if (v == _nova) {
+                    _novaPorcao();
+                  } else {
+                    setState(() {
+                      if ((v == '') != (_unidade == '')) _qtd.text = v == '' ? '100' : '1';
+                      _unidade = v!;
+                    });
+                  }
+                },
+              ),
+            ),
+          ]),
+          const SizedBox(height: 16),
+          Text(previa == null ? 'kcal — · P — · C — · G —' : resumoMacros(previa), style: t.bodyLarge),
+          const SizedBox(height: 16),
+          Row(children: [
+            if (r != null)
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(const ResultadoFolha.excluir()),
+                child: const Text('Excluir'),
+              ),
+            const Spacer(),
+            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
+            const SizedBox(width: 8),
+            FilledButton(onPressed: _salvar, child: const Text('Salvar')),
+          ]),
+        ],
+      ),
+    );
+  }
+}
+
+/// 150.0 → "150"; 1.5 → "1,5".
+String _semZeros(double v) =>
+    v == v.roundToDouble() ? v.toInt().toString() : decimal(v, casas: 2).replaceFirst(RegExp(r'0$'), '');
+
+class _DialogoPorcao extends StatefulWidget {
+  const _DialogoPorcao();
+  @override
+  State<_DialogoPorcao> createState() => _DialogoPorcaoState();
+}
+
+class _DialogoPorcaoState extends State<_DialogoPorcao> {
+  final _nome = TextEditingController();
+  final _gramas = TextEditingController();
+  String? _erro;
+
+  @override
+  void dispose() {
+    _nome.dispose();
+    _gramas.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('Nova porção'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(
+              controller: _nome,
+              autofocus: true,
+              decoration: const InputDecoration(labelText: 'Nome (ex.: concha, pote)')),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _gramas,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(labelText: 'Gramas ou ml', errorText: _erro),
+          ),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
+          FilledButton(
+            onPressed: () {
+              final g = lerDecimal(_gramas.text);
+              if (_nome.text.trim().isEmpty || g == null || g <= 0 || g > 5000) {
+                setState(() => _erro = 'Informe o nome e um peso entre 0 e 5.000.');
+                return;
+              }
+              Navigator.of(context).pop((_nome.text.trim(), g));
+            },
+            child: const Text('Salvar'),
+          ),
+        ],
+      );
+}
+
+typedef _Rapido = ({String nome, double kcal, double? proteinaG, double? carboidratoG, double? gorduraG});
+
+/// Registro rápido (doc 06): kcal obrigatória, macros opcionais.
+class _FolhaRapido extends StatefulWidget {
+  const _FolhaRapido();
+  @override
+  State<_FolhaRapido> createState() => _FolhaRapidoState();
+}
+
+class _FolhaRapidoState extends State<_FolhaRapido> {
+  final _c = {for (final k in ['nome', 'kcal', 'p', 'c', 'g']) k: TextEditingController()};
+  String? _erro;
+
+  @override
+  void dispose() {
+    for (final c in _c.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _salvar() {
+    final kcal = lerDecimal(_c['kcal']!.text);
+    double? opc(String k) => _c[k]!.text.trim().isEmpty ? null : lerDecimal(_c[k]!.text) ?? -1;
+    final m = [opc('p'), opc('c'), opc('g')];
+    if (kcal == null || kcal <= 0 || kcal > 10000 || m.any((v) => v != null && (v < 0 || v > 10000))) {
+      setState(() => _erro = 'kcal entre 0 e 10.000; macros vazios ou entre 0 e 10.000.');
+      return;
+    }
+    Navigator.of(context).pop((
+      nome: _c['nome']!.text,
+      kcal: kcal,
+      proteinaG: m[0],
+      carboidratoG: m[1],
+      gorduraG: m[2],
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Widget numero(String k, String rotulo) => Expanded(
+          child: TextField(
+            controller: _c[k],
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(labelText: rotulo),
+          ),
+        );
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Registro rápido', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 16),
+          TextField(controller: _c['nome'], decoration: const InputDecoration(labelText: 'Descrição (opcional)')),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _c['kcal'],
+            autofocus: true,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(labelText: 'Calorias (kcal)', errorText: _erro),
+          ),
+          const SizedBox(height: 12),
+          Row(children: [
+            numero('p', 'Proteína g'),
+            const SizedBox(width: 8),
+            numero('c', 'Carbo g'),
+            const SizedBox(width: 8),
+            numero('g', 'Gordura g'),
+          ]),
+          const SizedBox(height: 16),
+          Align(alignment: Alignment.centerRight, child: FilledButton(onPressed: _salvar, child: const Text('Salvar'))),
+        ],
+      ),
+    );
+  }
+}
+
+/// Cadastro de alimento próprio ou pelo rótulo (doc 06): valores por 100 g/ml
+/// ou por porção; por porção, converte para 100 e salva a porção.
+class NovoAlimentoTela extends StatefulWidget {
+  const NovoAlimentoTela({super.key, required this.db, this.codigoBarras});
+  final Banco db;
+  final String? codigoBarras;
+
+  @override
+  State<NovoAlimentoTela> createState() => _NovoAlimentoTelaState();
+}
+
+class _NovoAlimentoTelaState extends State<NovoAlimentoTela> {
+  final _c = {for (final k in ['nome', 'porcao', 'kcal', 'p', 'c', 'g']) k: TextEditingController()};
+  String _base = '100g';
+  bool _porPorcao = false;
+  String? _erro;
+
+  @override
+  void dispose() {
+    for (final c in _c.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _salvar() async {
+    double? opc(String k) => _c[k]!.text.trim().isEmpty ? null : lerDecimal(_c[k]!.text) ?? double.nan;
+    final porcao = _porPorcao ? lerDecimal(_c['porcao']!.text) : 100.0;
+    if (porcao == null || porcao <= 0 || porcao > 5000) {
+      setState(() => _erro = 'Informe o tamanho da porção (0 a 5.000).');
+      return;
+    }
+    double? para100(double? v) => v == null ? null : v * 100 / porcao;
+    try {
+      final repo = RepositorioAlimentos(widget.db);
+      final a = await repo.criarProprio(
+        nome: _c['nome']!.text,
+        base: _base,
+        kcal: para100(opc('kcal')),
+        proteinaG: para100(opc('p')),
+        carboidratoG: para100(opc('c')),
+        gorduraG: para100(opc('g')),
+        codigoBarras: widget.codigoBarras,
+      );
+      if (_porPorcao) await repo.criarPorcao(a.id, 'porção', porcao);
+      if (mounted) Navigator.of(context).pop(a);
+    } on ArgumentError catch (e) {
+      setState(() => _erro = '${e.message}');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final u = _base == '100ml' ? 'ml' : 'g';
+    Widget numero(String k, String rotulo) => Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: TextField(
+            controller: _c[k],
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(labelText: rotulo),
+          ),
+        );
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.codigoBarras == null ? 'Novo alimento' : 'Cadastro pelo rótulo')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (widget.codigoBarras != null) Text('Código ${widget.codigoBarras}'),
+          TextField(controller: _c['nome'], decoration: const InputDecoration(labelText: 'Nome')),
+          const SizedBox(height: 12),
+          SegmentedButton<String>(
+            segments: const [
+              ButtonSegment(value: '100g', label: Text('Sólido (g)')),
+              ButtonSegment(value: '100ml', label: Text('Líquido (ml)')),
+            ],
+            selected: {_base},
+            onSelectionChanged: (s) => setState(() => _base = s.single),
+          ),
+          const SizedBox(height: 12),
+          SegmentedButton<bool>(
+            segments: [
+              ButtonSegment(value: false, label: Text('Valores por 100 $u')),
+              const ButtonSegment(value: true, label: Text('Por porção')),
+            ],
+            selected: {_porPorcao},
+            onSelectionChanged: (s) => setState(() => _porPorcao = s.single),
+          ),
+          if (_porPorcao) numero('porcao', 'Tamanho da porção ($u)'),
+          numero('kcal', 'Calorias (kcal)'),
+          numero('p', 'Proteína (g)'),
+          numero('c', 'Carboidrato (g)'),
+          numero('g', 'Gordura (g)'),
+          const SizedBox(height: 12),
+          Text('Campo vazio conta como 0 no total e o alimento fica marcado como incompleto.',
+              style: Theme.of(context).textTheme.bodySmall),
+          if (_erro != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(_erro!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            ),
+          const SizedBox(height: 16),
+          FilledButton(onPressed: _salvar, child: const Text('Salvar')),
+        ],
+      ),
+    );
+  }
+}

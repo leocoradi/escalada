@@ -13,7 +13,7 @@ Ser o único dono das regras de cálculo de calorias e macronutrientes, das meta
 | Carboidrato é o valor "carboidrato" da fonte, sem subtrair fibra | Evita misturar métodos. Nota: na USDA o campo é "Carbohydrate, by difference"; na TACO, o carboidrato é "obtido por diferença" (metadados da conversão IgorFZ/taco-br, extraídos do PDF de 2011). |
 | Cálculos em precisão total; arredondamento só na exibição | Somar valores arredondados acumula erro. |
 | O dia de um registro é a `data_local` no momento do registro e não muda depois | Viagens e mudança de fuso não movem refeições entre dias. |
-| Metas são informadas pelo usuário em gramas de macro e kcal | O app não prescreve dieta ([01](01-visao-e-product-blueprint.md)). |
+| O app calcula uma meta sugerida a partir de peso, altura, idade, sexo, atividade, objetivo e, se houver, % de gordura; o usuário edita qualquer número antes de salvar | Pedido do usuário (02/12/2026): pedir os dados do corpo e usar fórmulas com base científica. A sugestão é estimativa populacional, não prescrição; a meta digitada à mão continua valendo. |
 
 ## Requisitos
 
@@ -58,6 +58,27 @@ Ser o único dono das regras de cálculo de calorias e macronutrientes, das meta
 2. A meta de um dia é a de maior `vigente_desde` que seja menor ou igual à `data_local` do dia. Mudar a meta não altera dias anteriores.
 3. Verificação de consistência ao salvar: se `|kcal − (4P + 4C + 9G)| / kcal > 5%`, mostrar aviso (sem bloquear).
 4. Meta com kcal ≤ 0 ou macro negativo é recusada.
+
+### Cálculo da meta
+
+Código em [`lib/dominio/calculo_meta.dart`](../lib/dominio/calculo_meta.dart), testes em [`test/calculo_meta_test.dart`](../test/calculo_meta_test.dart). Dados pedidos em Ajustes > Meta diária > "Calcular pelos meus dados": sexo biológico, data de nascimento, altura (cm), peso (kg; vem do último peso registrado, e um valor novo vira registro de peso), % de gordura (opcional), atividade e objetivo. O perfil fica em `app_meta` (chave `perfil`) e entra no backup.
+
+| Etapa | Regra | Fonte |
+|---|---|---|
+| Idade | Anos completos na data do cálculo. Menor de 18 anos é recusado; acima de 78 sem % de gordura, aviso. | Faixa da amostra de Mifflin (19 a 78 anos) |
+| Gasto basal sem % de gordura | Mifflin-St Jeor: `10 × peso + 6,25 × altura − 5 × idade + 5` (homem) ou `− 161` (mulher) | Mifflin et al. 1990 (498 adultos saudáveis). A revisão sistemática de Frankenfield et al. 2005 concluiu que essa equação "é mais provável que as outras testadas" de acertar dentro de 10% do medido, em obesos e não obesos |
+| Gasto basal com % de gordura | Cunningham: `500 + 22 × massa magra`, com `massa magra = peso × (1 − %gordura/100)` | Cunningham 1980, como reproduzido na tabela 1 de Top Clin Nutr 2013;28(2):120-135 |
+| Gasto do dia | `basal × fator de atividade`. Sedentária ou leve 1,55; ativa 1,85; vigorosa 2,20 (meio de cada faixa) | FAO/WHO/UNU 2004, tabela 5.3: PAL 1,40-1,69, 1,70-1,99 e 2,00-2,40; valores acima de 2,40 são difíceis de manter |
+| Perder gordura | `− ritmo × peso × 7.700 / 7` kcal por dia, com ritmo de 0,5, 0,75 ou 1% do peso por semana (padrão 0,5%) | Ritmo: Helms et al. 2014 (0,5 a 1% por semana para preservar músculo). 7.700 kcal/kg é a regra de 3.500 kcal por libra; Hall 2008 mostra que ela serve para quem tem mais gordura e superestima o déficit necessário para quem tem pouca |
+| Manter | Sem ajuste | — |
+| Ganhar massa | `+ 10%` do gasto do dia | Iraki et al. 2019: superávit de cerca de 10 a 20% e ganho de 0,25 a 0,5% do peso por semana para iniciantes e intermediários; avançados, mais conservador. O app usa o piso |
+| kcal | Arredondada para a dezena | — |
+| Proteína | Manter ou ganhar: 1,6 g/kg. Perder: 2,0 g/kg; com % de gordura, 2,3 g/kg de massa magra | Morton et al. 2018: acima de 1,62 g/kg/dia (IC 95% 1,03 a 2,20) não houve ganho adicional de massa magra com treino de força. ISSN 2017 (Jäger et al.): 1,4 a 2,0 g/kg/dia para quem se exercita e 2,3 a 3,1 g/kg/dia em déficit para treinados. Helms et al. 2014: 2,3 a 3,1 g/kg de massa magra |
+| Gordura | 25% da kcal | Dentro da AMDR do Institute of Medicine (20 a 35% da energia para adultos) e da faixa de Helms et al. 2014 (15 a 30%) |
+| Carboidrato | O restante: `(kcal − 4 × proteína − 9 × gordura) / 4`; se der negativo, 0 com aviso | Fatores 4/4/9 da seção Energia |
+| Avisos | Meta abaixo do gasto basal; IMC ≥ 30 sem % de gordura (a proteína por kg de peso total fica alta) | Inferência do app |
+
+A tela mostra basal, gasto do dia e ajuste, e lembra que o número é estimativa: conferir o peso por 2 a 3 semanas e ajustar a meta (suposição do app sobre o prazo; não verificado em fonte).
 
 ### Aderência à dieta
 
@@ -107,7 +128,8 @@ Os totais exibidos podem diferir em ±1 da soma dos itens exibidos, porque a som
 
 ## Fora de escopo
 
-- Cálculo de gasto energético, TMB ou TDEE (calculadora de meta fica para "Depois", em [06](06-funcionalidades.md)).
+- Ajuste automático da meta pela variação real de peso (fase 2 ou Depois).
+- Fórmulas para menores de 18 anos, gestantes e lactantes.
 - Ajuste da meta por exercício realizado.
 - Micronutrientes no cálculo de aderência.
 - Índice glicêmico, carga glicêmica, densidade de líquidos.
@@ -116,6 +138,8 @@ Os totais exibidos podem diferir em ±1 da soma dos itens exibidos, porque a som
 
 - Tolerância padrão de 10% é suposição.
 - Se proteína mínima deve entrar na definição de "dia dentro da meta" (hoje, só kcal).
+- Proteína para IMC ≥ 30 sem % de gordura: hoje só avisa. Usar peso de referência exige uma fonte que ainda não foi lida.
+- Os fatores de atividade multiplicam o gasto em repouso das equações, e a FAO define o PAL sobre o metabolismo basal; a diferença entre os dois é ignorada (suposição).
 
 ## Fontes
 
@@ -123,4 +147,14 @@ Os totais exibidos podem diferir em ±1 da soma dos itens exibidos, porque a som
 - TACO, 4ª edição revisada e ampliada (NEPA/UNICAMP, 2011), PDF indicado pelo usuário (gov.br/agricultura): https://www.gov.br/agricultura/pt-br/assuntos/inspecao/produtos-vegetal/legislacao-programas-nacionais-e-seguranca-dos-alimentos-1/legislacao/legislacao-vinhos-e-bebidas/tabela-brasileira-de-composicao-de-alimentos_taco_2011.pdf (não abriu desta sessão)
 - TACO em JSON, com metadados de símbolos e método do carboidrato: https://github.com/IgorFZ/taco-br
 - TACO, 4ª edição, PDF disponibilizado pelo CFN: https://www.cfn.org.br/index.php/biblioteca/tabela-brasileira-de-composicao-de-alimentos-4a-edicao/
+- Mifflin MD, St Jeor ST et al. A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr, fev. 1990: https://pubmed.ncbi.nlm.nih.gov/2305711/
+- Frankenfield D, Roth-Yousey L, Compher C. Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults: a systematic review. J Am Diet Assoc. 2005;105(5):775-789: https://pure.psu.edu/en/publications/comparison-of-predictive-equations-for-resting-metabolic-rate-in-/
+- Cunningham JJ. A reanalysis of the factors influencing basal metabolic rate in normal adults. Am J Clin Nutr, 1980: https://pubmed.ncbi.nlm.nih.gov/7435418/ (resumo não aberto; equação conferida na tabela 1 de https://pmc.ncbi.nlm.nih.gov/articles/PMC3779143/table/T1)
+- FAO/WHO/UNU. Human energy requirements, 2004, cap. 5, tabela 5.3: https://www.fao.org/4/Y5686e/y5686e07.htm
+- Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. J Int Soc Sports Nutr. 2014;11:20: https://pmc.ncbi.nlm.nih.gov/articles/PMC4033492/
+- Jäger R et al. International Society of Sports Nutrition Position Stand: protein and exercise. J Int Soc Sports Nutr. 2017;14:20: https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/
+- Morton RW et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. Br J Sports Med. 2018;52(6):376-384: https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/
+- Nutrition Recommendations for Bodybuilders in the Off-Season: A Narrative Review. Sports (Basel). 2019;7(7):154: https://pubmed.ncbi.nlm.nih.gov/31247944/
+- Hall KD. What is the required energy deficit per unit weight loss? Int J Obes. 2008;32(3):573-576: https://pubmed.ncbi.nlm.nih.gov/17848938/
+- Institute of Medicine, AMDR e RDA de proteína de 0,8 g/kg (comunicado de 05/09/2002; o relatório completo não abriu desta sessão): https://www.nationalacademies.org/news/2002/09/report-offers-new-eating-and-physical-activity-targets-to-reduce-chronic-disease-risk
 - Fatores de Atwater 4/4/9: conhecimento geral de nutrição; fonte primária não consultada nesta sessão (não verificado).

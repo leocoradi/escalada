@@ -9,7 +9,7 @@ Definir as entidades, o esquema inicial, o que fica no aparelho e o que é troca
 | Decisão | Motivo |
 |---|---|
 | SQLite cifrado via drift, em um único arquivo no armazenamento interno do app | Funciona offline, suporta índices, transações e migrações tipadas; armazenamento interno não é acessível a outros apps. |
-| Catálogos (TACO, exercícios) em tabelas separadas dos dados do usuário | Atualizar o catálogo não toca no diário; backup fica pequeno. |
+| Catálogos (TACO, exercícios) separados dos dados do usuário: alimentos do catálogo ficam na tabela `alimento` com `origem` `taco` ou `pof` e id estável (`taco:N`); porções do catálogo têm id `medida:...` | Reimportar o catálogo atualiza valores sem tocar no diário (os registros guardam snapshot); o backup leva só os dados do usuário e os favoritos do catálogo. |
 | Registro de alimento guarda cópia dos valores nutricionais por 100 g no momento do registro | Corrigir ou atualizar o catálogo não altera dias passados. |
 | Quantidade sempre convertida e guardada em gramas (ou ml) além da unidade escolhida | Uma só base de cálculo; regra em [07](07-nutricao-e-macros.md). |
 | Datas: `instante` em UTC (ISO 8601) + `data_local` (AAAA-MM-DD) + `fuso` (IANA) | Resolve a virada do dia e viagens; regra em [07](07-nutricao-e-macros.md). |
@@ -61,8 +61,9 @@ refeicao
   instante, data_local, fuso, observacao?
 
 registro_alimento
-  id, refeicao_id, alimento_id, quantidade, unidade ('g'|'ml'|'porcao'),
-  porcao_id?, gramas,
+  id, refeicao_id, alimento_id?, nome, quantidade,
+  unidade ('g'|'ml'|'porcao'|'rapido'), porcao_id?, gramas,
+  -- registro rápido: sem alimento, gramas = 100 e snapshot = totais digitados
   snapshot { kcal?, proteina_g?, carboidrato_g?, gordura_g? }  -- por 100 g
   energia_estimada (bool)  -- regra em 07
 
@@ -128,8 +129,9 @@ vinculo_hc
   ultimo_erro?, atualizado_em
 
 app_meta
-  chave, valor   -- versao_esquema, ultimo_backup_em, versoes de catálogo,
-                 -- hc_ultima_leitura_em
+  chave, valor   -- versao_esquema, ultimo_backup_em, catalogo_taco (versão),
+                 -- hc_ultima_leitura_em, perfil (JSON dos dados do corpo, doc 07;
+                 -- entra no backup)
 ```
 
 Índices principais: `refeicao.data_local`, `registro_alimento.refeicao_id`, `sessao_treino.data_local`, `serie.[exercicio_id+sessao_id]`, `medida.[tipo+data_local]`, `alimento.nome`, `meta.vigente_desde`, `ingrediente_receita.receita_id`, `avaliacao_receita.[receita_id+tipo_refeicao+data_local]`, `registro_habito.[habito_id+data_local]`, `vinculo_hc.[entidade+registro_id]` (único), `vinculo_hc.hc_id` (único quando presente).
@@ -162,7 +164,7 @@ app_meta
 
 ### Versionamento do esquema
 
-- `versao_esquema` inteira, começando em 1, gerenciada pelo drift (`schemaVersion`). Esquema 1: medidas, vínculos com o Health Connect, app_meta. Esquema 2: alimentos e porções. Snapshots em `drift_schemas/`, teste em `test/migracoes_test.dart`.
+- `versao_esquema` inteira, começando em 1, gerenciada pelo drift (`schemaVersion`). Esquema 1: medidas, vínculos com o Health Connect, app_meta. Esquema 2: alimentos e porções. Esquema 3: `termos_busca` em alimentos, metas, refeições e registros de alimento. Snapshots em `drift_schemas/`, teste em `test/migracoes_test.dart`.
 - Cada mudança cria uma nova versão com função de migração; migrações só avançam.
 - O drift gera snapshots do esquema por versão; cada migração tem teste com dados da versão anterior.
 - Backup carrega a versão; importar backup antigo roda as migrações em sequência. Backup de versão mais nova que o app é recusado com mensagem clara.
