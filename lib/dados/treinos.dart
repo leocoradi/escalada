@@ -18,11 +18,17 @@ class SessaoResumo {
   final SessaoTreino sessao;
   final List<Serie> series;
   double get volume => volumeKg(series.map(dadosDaSerie));
-  int get seriesFeitas => series.where((s) => dadosDaSerie(s).conta).length;
+  int get seriesFeitas => series.map(dadosDaSerie).where((s) => s.conta || s.contaCardio).length;
+  String get cardio => resumoCardio(series.map(dadosDaSerie));
 }
 
-SerieDados dadosDaSerie(Serie s) =>
-    SerieDados(cargaKg: s.cargaKg, repeticoes: s.repeticoes, tipo: s.tipo, concluida: s.concluida);
+SerieDados dadosDaSerie(Serie s) => SerieDados(
+    cargaKg: s.cargaKg,
+    repeticoes: s.repeticoes,
+    tipo: s.tipo,
+    concluida: s.concluida,
+    duracaoS: s.duracaoS,
+    distanciaM: s.distanciaM);
 
 /// Única porta de escrita do treino (doc 02, requisito 2; regras em 09).
 class Treinos {
@@ -200,10 +206,13 @@ class Treinos {
           var ordem = 0;
           for (final (item, ex) in await itensDo(modelo.id)) {
             final ultima = await ultimaExecucao(ex.id);
-            final ref = ultima.where((s) => dadosDaSerie(s).conta).firstOrNull;
+            final ref = ultima.where((s) => dadosDaSerie(s).conta || dadosDaSerie(s).contaCardio).firstOrNull;
             for (var n = 0; n < item.seriesPlanejadas; n++) {
               await _inserirSerie(id, ex.id, ordem++, t,
-                  carga: item.cargaAlvo ?? ref?.cargaKg, reps: item.repsAlvo ?? ref?.repeticoes);
+                  carga: item.cargaAlvo ?? ref?.cargaKg,
+                  reps: item.repsAlvo ?? ref?.repeticoes,
+                  duracaoS: ref?.duracaoS,
+                  distanciaM: ref?.distanciaM);
             }
           }
         }
@@ -249,14 +258,17 @@ class Treinos {
     return r;
   }
 
-  /// Nova série: copia carga e repetições da anterior do mesmo exercício na
-  /// sessão (doc 09, regra 4); se for a primeira, da última execução.
+  /// Nova série: copia carga e repetições (ou duração e distância, no
+  /// cardio) da anterior do mesmo exercício na sessão (doc 09, regra 4); se
+  /// for a primeira, da última execução.
   Future<void> adicionarSerie(String sessaoId, String exercicioId) => db.transaction(() async {
         final daSessao = await (db.select(db.series)
               ..where((s) => s.sessaoId.equals(sessaoId) & s.excluidoEm.isNull()))
             .get();
         final anterior = daSessao.where((s) => s.exercicioId == exercicioId).lastOrNull ??
-            (await ultimaExecucao(exercicioId)).where((s) => dadosDaSerie(s).conta).firstOrNull;
+            (await ultimaExecucao(exercicioId))
+                .where((s) => dadosDaSerie(s).conta || dadosDaSerie(s).contaCardio)
+                .firstOrNull;
         // A série entra logo depois da última do exercício, para o grupo ficar junto.
         final ultimaDoEx = daSessao.where((s) => s.exercicioId == exercicioId).lastOrNull;
         final ordem = ultimaDoEx == null
@@ -270,14 +282,24 @@ class Treinos {
           );
         }
         await _inserirSerie(sessaoId, exercicioId, ordem, DateTime.now().toUtc(),
-            carga: anterior?.cargaKg, reps: anterior?.repeticoes);
+            carga: anterior?.cargaKg,
+            reps: anterior?.repeticoes,
+            duracaoS: anterior?.duracaoS,
+            distanciaM: anterior?.distanciaM);
       });
 
+  /// [duracaoS] e [distanciaM] iguais a 0 apagam o valor.
   Future<void> atualizarSerie(Serie s,
-      {double? carga, int? reps, String? tipo, bool? concluida, bool limparCarga = false}) {
+      {double? carga,
+      int? reps,
+      String? tipo,
+      bool? concluida,
+      bool limparCarga = false,
+      int? duracaoS,
+      double? distanciaM}) {
     final novaCarga = limparCarga ? null : (carga ?? s.cargaKg);
     final novasReps = reps ?? s.repeticoes;
-    final erro = erroSerie(novaCarga, novasReps);
+    final erro = erroSerie(novaCarga, novasReps) ?? erroCardio(duracaoS, distanciaM);
     if (erro != null) throw ArgumentError(erro);
     if (tipo != null && !tiposSerie.contains(tipo)) throw ArgumentError('Tipo de série inválido.');
     return (db.update(db.series)..where((t) => t.id.equals(s.id))).write(SeriesCompanion(
@@ -285,6 +307,8 @@ class Treinos {
       repeticoes: Value(novasReps),
       tipo: tipo == null ? const Value.absent() : Value(tipo),
       concluida: concluida == null ? const Value.absent() : Value(concluida),
+      duracaoS: duracaoS == null ? const Value.absent() : Value(duracaoS == 0 ? null : duracaoS),
+      distanciaM: distanciaM == null ? const Value.absent() : Value(distanciaM == 0 ? null : distanciaM),
       atualizadoEm: Value(DateTime.now().toUtc()),
       versao: Value(s.versao + 1),
     ));
@@ -302,8 +326,8 @@ class Treinos {
         atualizadoEm: Value(DateTime.now().toUtc()),
       ));
 
-  /// Encerra a sessão; devolve volume e recordes para o resumo (doc 09).
-  Future<({double volume, int repsSemCarga, Map<String, List<String>> recordes})> finalizar(
+  /// Encerra a sessão; devolve volume, cardio e recordes para o resumo (doc 09).
+  Future<({double volume, int repsSemCarga, String cardio, Map<String, List<String>> recordes})> finalizar(
       String sessaoId) async {
     final agora = DateTime.now().toUtc();
     await (db.update(db.sessoesTreino)..where((s) => s.id.equals(sessaoId)))
@@ -318,7 +342,12 @@ class Treinos {
       final r = recordes((await _historico(e.exercicio.id, sessaoId)).map(dadosDaSerie), dados);
       if (r.isNotEmpty) rec[e.exercicio.nome] = r;
     }
-    return (volume: volumeKg(todas), repsSemCarga: repeticoesSemCarga(todas), recordes: rec);
+    return (
+      volume: volumeKg(todas),
+      repsSemCarga: repeticoesSemCarga(todas),
+      cardio: resumoCardio(todas),
+      recordes: rec,
+    );
   }
 
   /// Descarta a sessão em andamento (exclusão lógica).
@@ -357,7 +386,7 @@ class Treinos {
   }
 
   Future<void> _inserirSerie(String sessaoId, String exercicioId, int ordem, DateTime agora,
-          {double? carga, int? reps}) =>
+          {double? carga, int? reps, int? duracaoS, double? distanciaM}) =>
       db.into(db.series).insert(SeriesCompanion.insert(
             id: novoId(),
             criadoEm: agora,
@@ -367,5 +396,7 @@ class Treinos {
             ordem: ordem,
             cargaKg: Value(carga),
             repeticoes: Value(reps),
+            duracaoS: Value(duracaoS),
+            distanciaM: Value(distanciaM),
           ));
 }

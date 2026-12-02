@@ -80,10 +80,15 @@ class ExportacaoCsv {
           _periodo(db.sessoesTreino.dataLocal, de, ate))
       ..orderBy([OrderingTerm.asc(db.sessoesTreino.inicio), OrderingTerm.asc(db.series.ordem)]);
     return csv([
-      ['data', 'sessao', 'exercicio', 'ordem', 'tipo', 'carga_kg', 'repeticoes', 'rpe', 'concluida'],
+      ['data', 'sessao', 'exercicio', 'ordem', 'tipo', 'carga_kg', 'repeticoes', 'rpe', 'duracao_min', 'distancia_km', 'concluida'],
       for (final l in await q.get())
         if ((l.readTable(db.sessoesTreino), l.readTable(db.exercicios), l.readTable(db.series)) case (final s, final e, final x))
-          [s.dataLocal, s.nome, e.nome, x.ordem, x.tipo, x.cargaKg, x.repeticoes, x.rpe, x.concluida ? 'sim' : 'não'],
+          [
+            s.dataLocal, s.nome, e.nome, x.ordem, x.tipo, x.cargaKg, x.repeticoes, x.rpe, //
+            x.duracaoS == null ? null : x.duracaoS! / 60,
+            x.distanciaM == null ? null : x.distanciaM! / 1000,
+            x.concluida ? 'sim' : 'não',
+          ],
     ]);
   }
 

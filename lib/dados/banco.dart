@@ -171,6 +171,9 @@ class Series extends Table with RegistroDoUsuario {
   IntColumn get repeticoes => integer().nullable()();
   RealColumn get rpe => real().nullable()();
   BoolColumn get concluida => boolean().withDefault(const Constant(false))();
+  // Cardio simples (fase 2): duração e distância; carga e repetições ficam nulas.
+  IntColumn get duracaoS => integer().nullable()();
+  RealColumn get distanciaM => real().nullable()();
 }
 
 /// Receita (doc 08): prato do app (`prato:...`), receita do afrodite com
@@ -311,7 +314,7 @@ class Banco extends _$Banco {
   /// Histórico do esquema em drift_schemas/. Toda versão nova tem migração
   /// e teste em test/migracoes_test.dart (doc 04, "Versionamento do esquema").
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -363,6 +366,11 @@ class Banco extends _$Banco {
             await m.createTable(habitos);
             await m.createTable(registrosHabito);
             await m.createIndex(registroHabitoChave);
+          }
+          // Antes de v4 a tabela de séries nasce já com as colunas, no createTable acima.
+          if (de >= 4 && de < 7) {
+            await m.addColumn(series, series.duracaoS);
+            await m.addColumn(series, series.distanciaM);
           }
         },
         beforeOpen: (d) async {

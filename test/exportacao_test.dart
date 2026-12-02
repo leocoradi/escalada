@@ -54,7 +54,7 @@ void main() {
     final aberta = await t.iniciar(agora: DateTime(2026, 12, 2, 18)); // não finalizada: fica fora
     await t.adicionarSerie(aberta, 'fed:Barbell_Squat');
     expect(linhas(await ExportacaoCsv(db).series(null, '2026-12-02')).skip(1), [
-      '2026-12-01;Treino livre;Barbell Squat;0;trabalho;82,5;8;;sim',
+      '2026-12-01;Treino livre;Barbell Squat;0;trabalho;82,5;8;;;;sim',
     ]);
 
     final m = RepositorioMedidas(db);

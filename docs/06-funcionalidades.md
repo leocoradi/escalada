@@ -82,7 +82,7 @@ Regras em [13](13-habitos.md).
 | Registrar sessão | MVP | Modelo (opcional), séries com carga e repetições | Sessão com séries; resumo ao finalizar |
 | Ver última execução do exercício | MVP | Exercício | Séries da última sessão |
 | Cronômetro de descanso | MVP | Duração padrão por exercício | Contagem e aviso sonoro/vibração quando disponível |
-| Cardio simples | Próxima | Duração, distância | Série de cardio |
+| Cardio simples | Fase 2 | Duração, distância | Série de cardio, total no resumo e no histórico ([09](09-exercicios-e-progresso.md), regra 11) |
 | Calculadora de anilhas | Depois | Carga, barra, anilhas disponíveis | Anilhas por lado |
 | Progressão automática de carga | Depois | Regra por exercício | Carga sugerida para a próxima sessão |
 

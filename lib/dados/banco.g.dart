@@ -8405,6 +8405,28 @@ class $SeriesTable extends Series with TableInfo<$SeriesTable, Serie> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _duracaoSMeta = const VerificationMeta(
+    'duracaoS',
+  );
+  @override
+  late final GeneratedColumn<int> duracaoS = GeneratedColumn<int>(
+    'duracao_s',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _distanciaMMeta = const VerificationMeta(
+    'distanciaM',
+  );
+  @override
+  late final GeneratedColumn<double> distanciaM = GeneratedColumn<double>(
+    'distancia_m',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -8420,6 +8442,8 @@ class $SeriesTable extends Series with TableInfo<$SeriesTable, Serie> {
     repeticoes,
     rpe,
     concluida,
+    duracaoS,
+    distanciaM,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -8526,6 +8550,18 @@ class $SeriesTable extends Series with TableInfo<$SeriesTable, Serie> {
         concluida.isAcceptableOrUnknown(data['concluida']!, _concluidaMeta),
       );
     }
+    if (data.containsKey('duracao_s')) {
+      context.handle(
+        _duracaoSMeta,
+        duracaoS.isAcceptableOrUnknown(data['duracao_s']!, _duracaoSMeta),
+      );
+    }
+    if (data.containsKey('distancia_m')) {
+      context.handle(
+        _distanciaMMeta,
+        distanciaM.isAcceptableOrUnknown(data['distancia_m']!, _distanciaMMeta),
+      );
+    }
     return context;
   }
 
@@ -8587,6 +8623,14 @@ class $SeriesTable extends Series with TableInfo<$SeriesTable, Serie> {
         DriftSqlType.bool,
         data['${effectivePrefix}concluida'],
       )!,
+      duracaoS: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duracao_s'],
+      ),
+      distanciaM: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}distancia_m'],
+      ),
     );
   }
 
@@ -8610,6 +8654,8 @@ class Serie extends DataClass implements Insertable<Serie> {
   final int? repeticoes;
   final double? rpe;
   final bool concluida;
+  final int? duracaoS;
+  final double? distanciaM;
   const Serie({
     required this.id,
     required this.criadoEm,
@@ -8624,6 +8670,8 @@ class Serie extends DataClass implements Insertable<Serie> {
     this.repeticoes,
     this.rpe,
     required this.concluida,
+    this.duracaoS,
+    this.distanciaM,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -8649,6 +8697,12 @@ class Serie extends DataClass implements Insertable<Serie> {
       map['rpe'] = Variable<double>(rpe);
     }
     map['concluida'] = Variable<bool>(concluida);
+    if (!nullToAbsent || duracaoS != null) {
+      map['duracao_s'] = Variable<int>(duracaoS);
+    }
+    if (!nullToAbsent || distanciaM != null) {
+      map['distancia_m'] = Variable<double>(distanciaM);
+    }
     return map;
   }
 
@@ -8673,6 +8727,12 @@ class Serie extends DataClass implements Insertable<Serie> {
           : Value(repeticoes),
       rpe: rpe == null && nullToAbsent ? const Value.absent() : Value(rpe),
       concluida: Value(concluida),
+      duracaoS: duracaoS == null && nullToAbsent
+          ? const Value.absent()
+          : Value(duracaoS),
+      distanciaM: distanciaM == null && nullToAbsent
+          ? const Value.absent()
+          : Value(distanciaM),
     );
   }
 
@@ -8695,6 +8755,8 @@ class Serie extends DataClass implements Insertable<Serie> {
       repeticoes: serializer.fromJson<int?>(json['repeticoes']),
       rpe: serializer.fromJson<double?>(json['rpe']),
       concluida: serializer.fromJson<bool>(json['concluida']),
+      duracaoS: serializer.fromJson<int?>(json['duracaoS']),
+      distanciaM: serializer.fromJson<double?>(json['distanciaM']),
     );
   }
   @override
@@ -8714,6 +8776,8 @@ class Serie extends DataClass implements Insertable<Serie> {
       'repeticoes': serializer.toJson<int?>(repeticoes),
       'rpe': serializer.toJson<double?>(rpe),
       'concluida': serializer.toJson<bool>(concluida),
+      'duracaoS': serializer.toJson<int?>(duracaoS),
+      'distanciaM': serializer.toJson<double?>(distanciaM),
     };
   }
 
@@ -8731,6 +8795,8 @@ class Serie extends DataClass implements Insertable<Serie> {
     Value<int?> repeticoes = const Value.absent(),
     Value<double?> rpe = const Value.absent(),
     bool? concluida,
+    Value<int?> duracaoS = const Value.absent(),
+    Value<double?> distanciaM = const Value.absent(),
   }) => Serie(
     id: id ?? this.id,
     criadoEm: criadoEm ?? this.criadoEm,
@@ -8745,6 +8811,8 @@ class Serie extends DataClass implements Insertable<Serie> {
     repeticoes: repeticoes.present ? repeticoes.value : this.repeticoes,
     rpe: rpe.present ? rpe.value : this.rpe,
     concluida: concluida ?? this.concluida,
+    duracaoS: duracaoS.present ? duracaoS.value : this.duracaoS,
+    distanciaM: distanciaM.present ? distanciaM.value : this.distanciaM,
   );
   Serie copyWithCompanion(SeriesCompanion data) {
     return Serie(
@@ -8769,6 +8837,10 @@ class Serie extends DataClass implements Insertable<Serie> {
           : this.repeticoes,
       rpe: data.rpe.present ? data.rpe.value : this.rpe,
       concluida: data.concluida.present ? data.concluida.value : this.concluida,
+      duracaoS: data.duracaoS.present ? data.duracaoS.value : this.duracaoS,
+      distanciaM: data.distanciaM.present
+          ? data.distanciaM.value
+          : this.distanciaM,
     );
   }
 
@@ -8787,7 +8859,9 @@ class Serie extends DataClass implements Insertable<Serie> {
           ..write('cargaKg: $cargaKg, ')
           ..write('repeticoes: $repeticoes, ')
           ..write('rpe: $rpe, ')
-          ..write('concluida: $concluida')
+          ..write('concluida: $concluida, ')
+          ..write('duracaoS: $duracaoS, ')
+          ..write('distanciaM: $distanciaM')
           ..write(')'))
         .toString();
   }
@@ -8807,6 +8881,8 @@ class Serie extends DataClass implements Insertable<Serie> {
     repeticoes,
     rpe,
     concluida,
+    duracaoS,
+    distanciaM,
   );
   @override
   bool operator ==(Object other) =>
@@ -8824,7 +8900,9 @@ class Serie extends DataClass implements Insertable<Serie> {
           other.cargaKg == this.cargaKg &&
           other.repeticoes == this.repeticoes &&
           other.rpe == this.rpe &&
-          other.concluida == this.concluida);
+          other.concluida == this.concluida &&
+          other.duracaoS == this.duracaoS &&
+          other.distanciaM == this.distanciaM);
 }
 
 class SeriesCompanion extends UpdateCompanion<Serie> {
@@ -8841,6 +8919,8 @@ class SeriesCompanion extends UpdateCompanion<Serie> {
   final Value<int?> repeticoes;
   final Value<double?> rpe;
   final Value<bool> concluida;
+  final Value<int?> duracaoS;
+  final Value<double?> distanciaM;
   final Value<int> rowid;
   const SeriesCompanion({
     this.id = const Value.absent(),
@@ -8856,6 +8936,8 @@ class SeriesCompanion extends UpdateCompanion<Serie> {
     this.repeticoes = const Value.absent(),
     this.rpe = const Value.absent(),
     this.concluida = const Value.absent(),
+    this.duracaoS = const Value.absent(),
+    this.distanciaM = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SeriesCompanion.insert({
@@ -8872,6 +8954,8 @@ class SeriesCompanion extends UpdateCompanion<Serie> {
     this.repeticoes = const Value.absent(),
     this.rpe = const Value.absent(),
     this.concluida = const Value.absent(),
+    this.duracaoS = const Value.absent(),
+    this.distanciaM = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        criadoEm = Value(criadoEm),
@@ -8893,6 +8977,8 @@ class SeriesCompanion extends UpdateCompanion<Serie> {
     Expression<int>? repeticoes,
     Expression<double>? rpe,
     Expression<bool>? concluida,
+    Expression<int>? duracaoS,
+    Expression<double>? distanciaM,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -8909,6 +8995,8 @@ class SeriesCompanion extends UpdateCompanion<Serie> {
       if (repeticoes != null) 'repeticoes': repeticoes,
       if (rpe != null) 'rpe': rpe,
       if (concluida != null) 'concluida': concluida,
+      if (duracaoS != null) 'duracao_s': duracaoS,
+      if (distanciaM != null) 'distancia_m': distanciaM,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -8927,6 +9015,8 @@ class SeriesCompanion extends UpdateCompanion<Serie> {
     Value<int?>? repeticoes,
     Value<double?>? rpe,
     Value<bool>? concluida,
+    Value<int?>? duracaoS,
+    Value<double?>? distanciaM,
     Value<int>? rowid,
   }) {
     return SeriesCompanion(
@@ -8943,6 +9033,8 @@ class SeriesCompanion extends UpdateCompanion<Serie> {
       repeticoes: repeticoes ?? this.repeticoes,
       rpe: rpe ?? this.rpe,
       concluida: concluida ?? this.concluida,
+      duracaoS: duracaoS ?? this.duracaoS,
+      distanciaM: distanciaM ?? this.distanciaM,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -8989,6 +9081,12 @@ class SeriesCompanion extends UpdateCompanion<Serie> {
     if (concluida.present) {
       map['concluida'] = Variable<bool>(concluida.value);
     }
+    if (duracaoS.present) {
+      map['duracao_s'] = Variable<int>(duracaoS.value);
+    }
+    if (distanciaM.present) {
+      map['distancia_m'] = Variable<double>(distanciaM.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -9011,6 +9109,8 @@ class SeriesCompanion extends UpdateCompanion<Serie> {
           ..write('repeticoes: $repeticoes, ')
           ..write('rpe: $rpe, ')
           ..write('concluida: $concluida, ')
+          ..write('duracaoS: $duracaoS, ')
+          ..write('distanciaM: $distanciaM, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -19089,6 +19189,8 @@ typedef $$SeriesTableCreateCompanionBuilder = SeriesCompanion Function({
   Value<int?> repeticoes,
   Value<double?> rpe,
   Value<bool> concluida,
+  Value<int?> duracaoS,
+  Value<double?> distanciaM,
   Value<int> rowid,
 });
 typedef $$SeriesTableUpdateCompanionBuilder = SeriesCompanion Function({
@@ -19105,6 +19207,8 @@ typedef $$SeriesTableUpdateCompanionBuilder = SeriesCompanion Function({
   Value<int?> repeticoes,
   Value<double?> rpe,
   Value<bool> concluida,
+  Value<int?> duracaoS,
+  Value<double?> distanciaM,
   Value<int> rowid,
 });
 
@@ -19207,6 +19311,16 @@ class $$SeriesTableFilterComposer extends Composer<_$Banco, $SeriesTable> {
 
   ColumnFilters<bool> get concluida => $composableBuilder(
     column: $table.concluida,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get duracaoS => $composableBuilder(
+    column: $table.duracaoS,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get distanciaM => $composableBuilder(
+    column: $table.distanciaM,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -19320,6 +19434,16 @@ class $$SeriesTableOrderingComposer extends Composer<_$Banco, $SeriesTable> {
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get duracaoS => $composableBuilder(
+    column: $table.duracaoS,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get distanciaM => $composableBuilder(
+    column: $table.distanciaM,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$SessoesTreinoTableOrderingComposer get sessaoId {
     final $$SessoesTreinoTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -19414,6 +19538,14 @@ class $$SeriesTableAnnotationComposer extends Composer<_$Banco, $SeriesTable> {
   GeneratedColumn<bool> get concluida =>
       $composableBuilder(column: $table.concluida, builder: (column) => column);
 
+  GeneratedColumn<int> get duracaoS =>
+      $composableBuilder(column: $table.duracaoS, builder: (column) => column);
+
+  GeneratedColumn<double> get distanciaM => $composableBuilder(
+    column: $table.distanciaM,
+    builder: (column) => column,
+  );
+
   $$SessoesTreinoTableAnnotationComposer get sessaoId {
     final $$SessoesTreinoTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -19502,6 +19634,8 @@ class $$SeriesTableTableManager
                 Value<int?> repeticoes = const Value.absent(),
                 Value<double?> rpe = const Value.absent(),
                 Value<bool> concluida = const Value.absent(),
+                Value<int?> duracaoS = const Value.absent(),
+                Value<double?> distanciaM = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SeriesCompanion(
                 id: id,
@@ -19517,6 +19651,8 @@ class $$SeriesTableTableManager
                 repeticoes: repeticoes,
                 rpe: rpe,
                 concluida: concluida,
+                duracaoS: duracaoS,
+                distanciaM: distanciaM,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -19534,6 +19670,8 @@ class $$SeriesTableTableManager
                 Value<int?> repeticoes = const Value.absent(),
                 Value<double?> rpe = const Value.absent(),
                 Value<bool> concluida = const Value.absent(),
+                Value<int?> duracaoS = const Value.absent(),
+                Value<double?> distanciaM = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SeriesCompanion.insert(
                 id: id,
@@ -19549,6 +19687,8 @@ class $$SeriesTableTableManager
                 repeticoes: repeticoes,
                 rpe: rpe,
                 concluida: concluida,
+                duracaoS: duracaoS,
+                distanciaM: distanciaM,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

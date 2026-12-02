@@ -89,7 +89,7 @@ O app continua sendo a fonte principal dos dados; o Health Connect é um canal d
 | Peso | Escrever e ler | `WEIGHT` (kg) | Leitura traz peso de balança ou de outro app quando existir. |
 | Percentual de gordura | Escrever e ler | `BODY_FAT_PERCENTAGE` | — |
 | Refeições (kcal e macros) | Escrever | `NUTRITION` (`writeMeal`) | Um registro por refeição. |
-| Sessões de treino | Escrever | `WORKOUT` com `STRENGTH_TRAINING` | Só resumo (início, fim, título). Séries, cargas e repetições ficam no app. |
+| Sessões de treino | Escrever | `WORKOUT` com `STRENGTH_TRAINING`; sessão só de cardio vai como `OTHER` | Só resumo (início, fim, título). Séries, cargas, repetições e a distância do cardio ficam no app (gravar distância exigiria a permissão `WRITE_DISTANCE`). |
 | Água | Escrever e ler | `WATER` (litros) | Hábito de água ([13](13-habitos.md)). |
 | Sono | Ler | `SLEEP_SESSION` | Hábito de sono; depende de outro app gravar sono. |
 | Passos | Ler | `STEPS` | Hábito de passos; depende de algum app do celular ou relógio gravar passos. |
@@ -110,7 +110,7 @@ Regras:
 - Quando roda (regra 4): troca completa ao abrir e ao voltar ao app (envia pendentes e com erro, importa); envio só dos pendentes logo depois de qualquer mudança na fila. Registro com erro só volta na troca completa, para um erro não disparar outro envio em seguida. Uma troca por vez, em fila.
 - Permissão por tipo: cada tipo só é trocado com a permissão dele. Ajustes > Health Connect mostra cada tipo, pede as permissões, desliga o envio de refeições (doc 06) e roda a troca na hora.
 - Refeição: um registro de nutrição por refeição do diário, com kcal e macros somados, no horário da refeição, nome "Almoço" etc. Refeição esvaziada é apagada no Health Connect.
-- Treino: sessão finalizada vira exercício `STRENGTH_TRAINING` com início, fim e o nome do treino.
+- Treino: sessão finalizada vira exercício `STRENGTH_TRAINING` (ou `OTHER`, se só tiver cardio) com início, fim e o nome do treino.
 - Leitura para os hábitos ([13](13-habitos.md)): só com um hábito ativo do modelo (água, sono, passos); sem ele, nada é lido. Água e sono de outros apps entram uma vez cada (vínculo `importado`). Passos: total do dia, regravado no mesmo registro a cada troca; relê do último dia lido até hoje, no máximo 30 dias.
 - % de gordura (passo 6): mesma regra do peso. Medida do app vai com `clientRecordId` = id; a de outro app entra uma vez, dentro da faixa de 2 a 75 %. Circunferências (cintura, braço etc.) ficam só no app ([04](04-armazenamento-de-dados.md), fora de escopo).
 

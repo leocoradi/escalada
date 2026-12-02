@@ -44,4 +44,26 @@ void main() {
     expect(cargaPedeConfirmacao(600), isTrue);
     expect(cargaPedeConfirmacao(500), isFalse);
   });
+
+  test('cardio: formatos, total só das séries feitas e limites', () {
+    expect([formatarTempo(1900), formatarTempo(3600), formatarTempo(4500), formatarTempo(20)],
+        ['32 min', '1 h', '1 h 15', '0 min']);
+    expect([formatarDistancia(800), formatarDistancia(5000), formatarDistancia(5230), formatarDistancia(10500)],
+        ['800 m', '5 km', '5,23 km', '10,5 km']);
+    const series = [
+      SerieDados(duracaoS: 1200, distanciaM: 3000),
+      SerieDados(duracaoS: 600),
+      SerieDados(duracaoS: 900, concluida: false),
+      SerieDados(duracaoS: 300, tipo: 'aquecimento'),
+      SerieDados(cargaKg: 60, repeticoes: 8),
+    ];
+    expect(totalCardio(series), (duracaoS: 1800, distanciaM: 3000.0));
+    expect(resumoCardio(series), '30 min · 3 km');
+    // Com força, o resumo da última vez continua sendo o da força.
+    expect(resumoSeries(series), '1×8 @ 60 kg');
+    expect(resumoSeries(series.take(2)), '30 min · 3 km');
+    expect(erroCardio(24 * 3600, 1000000), isNull);
+    expect(erroCardio(24 * 3600 + 1, null), isNotNull);
+    expect(erroCardio(null, -1), isNotNull);
+  });
 }

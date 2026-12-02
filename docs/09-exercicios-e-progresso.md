@@ -38,6 +38,7 @@ Definir o catálogo de exercícios, o registro de séries, cargas e repetições
 9. Descanso: ao marcar uma série como feita, começa a contagem com o descanso do exercício (padrão 90 s, ajustável de 60 s a 5 min no menu do exercício). No fim, o aparelho vibra e toca o som de alerta do sistema.
    - Atalho: a contagem só roda com a tela da sessão aberta; não há notificação com o app em segundo plano. Evoluir para notificação agendada se o uso mostrar que o aviso se perde.
 10. Na primeira sessão de um exercício não há recorde: só há recorde contra histórico anterior com carga.
+11. Cardio simples (fase 2): exercício do tipo `cardio` registra duração (digitada em minutos, aceita decimal) e distância (em km) no lugar de carga e repetições; 0 apaga o campo. Limites: até 24 h e 1.000 km por série. A série nova copia duração e distância da anterior, como na força. Cardio não entra em volume, 1RM, recordes nem séries por músculo; o resumo do fim do treino e o histórico mostram o total ("30 min · 4,2 km"), e a sessão conta na frequência. Pace, frequência cardíaca e GPS continuam fora ([fora de escopo](#fora-de-escopo)).
 
 ### Métricas de treino
 
