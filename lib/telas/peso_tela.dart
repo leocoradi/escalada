@@ -2,12 +2,14 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../atualizacao/atualizador.dart';
 import '../backup/backup.dart';
 import '../backup/formato_backup.dart';
 import '../dados/banco.dart';
 import '../dados/pesos.dart';
 import '../saude/health_connect.dart';
 import '../util/formato.dart';
+import 'codigo_barras_tela.dart';
 import 'privacidade_tela.dart';
 
 /// Tela da fase 0: valida banco cifrado, Health Connect e backup com o peso.
@@ -24,6 +26,7 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
   late final pesos = Pesos(widget.db);
   late final hc = ServicoHealthConnect(widget.db);
   late final backup = Backup(widget.db);
+  final atualizador = Atualizador();
   EstadoHc? _estadoHc;
   String? _ultimoBackup;
   bool _ocupado = false;
@@ -33,6 +36,7 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _sincronizar();
+    _procurarAtualizacao(silencioso: true);
   }
 
   @override
@@ -96,12 +100,17 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
             onSelected: (v) => switch (v) {
               'exportar' => _exportar(),
               'restaurar' => _restaurar(),
+              'atualizar' => _procurarAtualizacao(silencioso: false),
+              'codigo' => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => CodigoBarrasTela(db: widget.db))),
               _ => Navigator.of(context).push(MaterialPageRoute<void>(
                   builder: (_) => const PrivacidadeTela())),
             },
             itemBuilder: (_) => const [
+              PopupMenuItem(value: 'codigo', child: Text('Ler código de barras')),
               PopupMenuItem(value: 'exportar', child: Text('Exportar backup')),
               PopupMenuItem(value: 'restaurar', child: Text('Restaurar backup')),
+              PopupMenuItem(value: 'atualizar', child: Text('Atualizar app')),
               PopupMenuItem(value: 'privacidade', child: Text('Privacidade')),
             ],
           ),
@@ -226,6 +235,58 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
       _avisar('Backup restaurado.');
       await _sincronizar();
     });
+  }
+
+  /// Ao abrir, procura em silêncio e avisa por snackbar. Pelo menu, diz o
+  /// resultado mesmo quando não há versão nova.
+  Future<void> _procurarAtualizacao({required bool silencioso}) async {
+    VersaoNova? v;
+    try {
+      v = await atualizador.procurar();
+    } catch (e) {
+      if (!silencioso) _avisar('$e');
+      return;
+    }
+    if (!mounted) return;
+    if (v == null) {
+      if (!silencioso) _avisar('Você já está na versão mais nova.');
+      return;
+    }
+    final nova = v;
+    if (silencioso) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Versão ${nova.nome} disponível.'),
+        duration: const Duration(seconds: 10),
+        action: SnackBarAction(label: 'Atualizar', onPressed: () => _atualizar(nova)),
+      ));
+    } else {
+      await _atualizar(nova);
+    }
+  }
+
+  Future<void> _atualizar(VersaoNova v) async {
+    // Backup antes de cada atualização (doc 04).
+    final escolha = await showDialog<String>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text('Instalar a versão ${v.nome}?'),
+        content: Text('Download de ${decimal(v.tamanho / 1048576)} MB. Faça um '
+            'backup antes: se algo der errado na atualização, é ele que '
+            'recupera seus dados.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancelar')),
+          TextButton(
+              onPressed: () => Navigator.pop(c, 'backup'),
+              child: const Text('Exportar backup')),
+          FilledButton(
+              onPressed: () => Navigator.pop(c, 'instalar'),
+              child: const Text('Instalar')),
+        ],
+      ),
+    );
+    if (escolha == 'backup') return _exportar();
+    if (escolha != 'instalar') return;
+    await _ocupar(() => atualizador.instalar(v));
   }
 
   Future<String?> _pedirSenha(String titulo, {bool confirmar = false}) =>
@@ -466,3 +527,4 @@ class _DialogoSenhaState extends State<_DialogoSenha> {
         ],
       );
 }
+

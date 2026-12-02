@@ -124,7 +124,7 @@ Todas as funções do MVP funcionam sem rede: banco local, catálogos no APK e H
 | free-exercise-db | MVP | JSON no APK | Nomes em inglês. |
 | IBGE/POF 2008-2009 (preparações) | MVP | Planilha da publicação importada no build | Pratos brasileiros com macros por 100 g ([08](08-sugestoes-e-preferencias.md)). |
 | afrodite.json | MVP | JSON processado no build | Só texto de inspiração; sem macros. |
-| Open Food Facts | MVP | API por código de barras, com `openfoodfacts-dart` | Exige User-Agent próprio; limites por endpoint. Produto consultado fica salvo localmente. |
+| Open Food Facts | MVP | API v2 por código de barras, com o `HttpClient` do Dart (`lib/externo/open_food_facts.dart`); o `openfoodfacts-dart` ficou de fora por ser grande para uma única chamada | Exige User-Agent próprio; limites por endpoint. Produto consultado fica salvo localmente. |
 | USDA FoodData Central | Fase 2 | API com chave data.gov | Limite de 1.000 requisições por hora por IP. |
 
 Nenhuma consulta externa envia dado do diário; só o termo de busca ou o código de barras.

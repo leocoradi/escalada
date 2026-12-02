@@ -14,7 +14,8 @@ Definir a modelagem de ameaças, autenticação, criptografia em repouso e em tr
 | Backup automático do Android desligado (`android:allowBackup="false"`) | Evita cópia do banco para a nuvem do Google fora do controle do usuário; o banco seria ilegível sem a chave do Keystore. |
 | Permissões do Health Connect pedidas por tipo de dado, só as usadas no MVP | Menor exposição; o usuário vê e revoga cada uma nas configurações do Health Connect. |
 | Nenhuma telemetria, analytics, crash reporting externo ou SDK de anúncios | Dado de saúde não sai do aparelho. |
-| Permissão `INTERNET` usada só pelo cliente do Open Food Facts | A leitura de código de barras entrou no MVP (02/12/2026). O código de rede fica isolado em um único serviço, que envia só o código de barras ou o termo de busca. |
+| Permissão `INTERNET` usada só pelo cliente do Open Food Facts e pela atualização do app | A leitura de código de barras entrou no MVP (02/12/2026). O código de rede fica em dois serviços (`lib/externo/`, `lib/atualizacao/`): um envia só o código de barras, o outro não envia nada além do pedido da versão mais nova. |
+| Repositório público e atualização pelo próprio app a partir das releases do GitHub (pedidos do usuário em 02/12/2026) | Evita copiar APK à mão. O Android só instala por cima com a mesma assinatura; o app ainda confere o SHA-256 publicado pelo GitHub. Exige `REQUEST_INSTALL_PACKAGES` e confirmação do usuário a cada instalação. Público, o código e os APKs ficam visíveis; nenhum dos dois tem dado do usuário, e a chave de assinatura fica só nos segredos do Actions. |
 
 ## Requisitos
 
@@ -50,7 +51,7 @@ Definir a modelagem de ameaças, autenticação, criptografia em repouso e em tr
 ### Criptografia em trânsito
 
 - Só HTTPS; `usesCleartextTraffic="false"` e Network Security Config sem exceções.
-- MVP: único destino é a API do Open Food Facts; USDA entra na fase 2.
+- Destinos: API do Open Food Facts e `api.github.com` (atualização); USDA entra na fase 2.
 
 ### Código e build
 

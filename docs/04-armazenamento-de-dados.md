@@ -46,10 +46,12 @@ Definir as entidades, o esquema inicial, o que fica no aparelho e o que é troca
 Campos comuns a todas as tabelas do usuário: `id`, `criado_em`, `atualizado_em`, `excluido_em?`, `versao`.
 
 ```text
-alimento
-  id, origem ('taco'|'pof'|'off'|'usda'|'usuario'|'receita'), origem_id?, nome, grupo?,
+alimento   -- esquema 2
+  id, origem ('taco'|'pof'|'off'|'usda'|'usuario'|'receita'), origem_id?, nome, marca?, grupo?,
   base ('100g'|'100ml'), kcal?, proteina_g?, carboidrato_g?, gordura_g?,
-  fibra_g?, sodio_mg?, codigo_barras?, favorito (bool), versao_catalogo?
+  fibra_g?, sodio_mg?, codigo_barras?, favorito (bool),
+  conferido (bool)  -- false para base colaborativa até o usuário confirmar (07, regra 5)
+  versao_catalogo?
 
 porcao
   id, alimento_id, nome, gramas
@@ -160,7 +162,7 @@ app_meta
 
 ### Versionamento do esquema
 
-- `versao_esquema` inteira, começando em 1, gerenciada pelo drift (`schemaVersion`).
+- `versao_esquema` inteira, começando em 1, gerenciada pelo drift (`schemaVersion`). Esquema 1: medidas, vínculos com o Health Connect, app_meta. Esquema 2: alimentos e porções. Snapshots em `drift_schemas/`, teste em `test/migracoes_test.dart`.
 - Cada mudança cria uma nova versão com função de migração; migrações só avançam.
 - O drift gera snapshots do esquema por versão; cada migração tem teste com dados da versão anterior.
 - Backup carrega a versão; importar backup antigo roda as migrações em sequência. Backup de versão mais nova que o app é recusado com mensagem clara.

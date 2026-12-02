@@ -1,5 +1,7 @@
 # Testa o código e gera o APK de release a cada push e pull request.
 # O APK fica em Actions > (execução) > Artifacts > escalada-apk.
+# Em push na main com a chave configurada, publica também uma release
+# `build-N` com o APK: é dela que o app baixa a atualização (docs/15).
 # Assinatura: segredos do repositório (docs/15-build-e-assinatura.md). Sem eles,
 # o APK sai assinado com uma chave de debug descartável, só para teste: ele não
 # atualiza um app já instalado com a chave verdadeira.
@@ -12,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # criar a release com o APK
 
 concurrency:
   group: apk-${{ github.ref }}
@@ -46,6 +48,9 @@ jobs:
 
       - run: flutter analyze
       - run: flutter test
+      - name: Teste do importador de exercícios
+        run: python3 test_importar_exercicios.py
+        working-directory: dados/scripts
 
       - name: Chave de assinatura
         env:
@@ -56,8 +61,10 @@ jobs:
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
             echo "::warning::Sem segredos de assinatura: APK assinado com chave de debug, só para teste."
+            echo "ASSINADO=nao" >> "$GITHUB_ENV"
             exit 0
           fi
+          echo "ASSINADO=sim" >> "$GITHUB_ENV"
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/escalada.jks"
           {
             echo "storeFile=$RUNNER_TEMP/escalada.jks"
@@ -66,8 +73,11 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > android/key.properties
 
-      # Ofuscação e símbolos separados (doc 05, "Código e build").
-      - run: flutter build apk --release --obfuscate --split-debug-info=build/simbolos
+      # Ofuscação e símbolos separados (doc 05, "Código e build"). O número da
+      # execução vira o versionCode: cresce a cada build e o app compara com ele.
+      - run: >
+          flutter build apk --release --obfuscate --split-debug-info=build/simbolos
+          --build-number=${{ github.run_number }}
 
       - uses: actions/upload-artifact@v4
         with:
@@ -80,3 +90,16 @@ jobs:
           name: simbolos-depuracao
           path: build/simbolos
           retention-days: 90
+
+      - name: Publicar release para a atualização no app
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && env.ASSINADO == 'sim'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MENSAGEM: ${{ github.event.head_commit.message }}
+        run: |
+          versao=$(grep '^version:' pubspec.yaml | cut -d' ' -f2 | cut -d+ -f1)
+          cp build/app/outputs/flutter-apk/app-release.apk escalada.apk
+          gh release create "build-${{ github.run_number }}" escalada.apk \
+            --title "$versao (${{ github.run_number }})" \
+            --notes "$MENSAGEM" \
+            --target "${{ github.sha }}"

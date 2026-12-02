@@ -27,6 +27,39 @@ class Medidas extends Table with RegistroDoUsuario {
   TextColumn get origemApp => text().nullable()(); // app que gravou no Health Connect
 }
 
+/// Alimento por 100 g ou 100 ml (doc 04). Na fase 0, só produtos lidos por
+/// código de barras no Open Food Facts; a TACO entra na fase 1.
+@TableIndex(name: 'alimento_codigo_barras', columns: {#codigoBarras})
+@TableIndex(name: 'alimento_nome', columns: {#nome})
+class Alimentos extends Table with RegistroDoUsuario {
+  TextColumn get origem => text()(); // 'taco'|'pof'|'off'|'usda'|'usuario'|'receita'
+  TextColumn get origemId => text().nullable()();
+  TextColumn get nome => text()();
+  TextColumn get marca => text().nullable()();
+  TextColumn get grupo => text().nullable()();
+  TextColumn get base => text()(); // '100g' | '100ml'
+  RealColumn get kcal => real().nullable()();
+  RealColumn get proteinaG => real().nullable()();
+  RealColumn get carboidratoG => real().nullable()();
+  RealColumn get gorduraG => real().nullable()();
+  RealColumn get fibraG => real().nullable()();
+  RealColumn get sodioMg => real().nullable()();
+  TextColumn get codigoBarras => text().nullable()();
+  BoolColumn get favorito => boolean().withDefault(const Constant(false))();
+  // Dado de base colaborativa fica "não conferido" até o usuário confirmar (doc 07, regra 5).
+  BoolColumn get conferido => boolean().withDefault(const Constant(true))();
+  TextColumn get versaoCatalogo => text().nullable()();
+}
+
+/// Medida caseira ou porção do rótulo de um alimento, em gramas (doc 04).
+@DataClassName('Porcao')
+@TableIndex(name: 'porcao_alimento', columns: {#alimentoId})
+class Porcoes extends Table with RegistroDoUsuario {
+  TextColumn get alimentoId => text().references(Alimentos, #id)();
+  TextColumn get nome => text()();
+  RealColumn get gramas => real()();
+}
+
 /// Estado de cada registro trocado com o Health Connect (doc 04).
 @TableIndex(name: 'vinculo_hc_id', columns: {#hcId}, unique: true)
 class VinculosHc extends Table {
@@ -51,7 +84,7 @@ class AppMeta extends Table {
   Set<Column> get primaryKey => {chave};
 }
 
-@DriftDatabase(tables: [Medidas, VinculosHc, AppMeta])
+@DriftDatabase(tables: [Medidas, VinculosHc, AppMeta, Alimentos, Porcoes])
 class Banco extends _$Banco {
   Banco(super.e);
 
@@ -72,8 +105,26 @@ class Banco extends _$Banco {
         ),
       ));
 
+  /// Histórico do esquema em drift_schemas/. Toda versão nova tem migração
+  /// e teste em test/migracoes_test.dart (doc 04, "Versionamento do esquema").
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, de, para) async {
+          if (de < 2) {
+            await m.createTable(alimentos);
+            await m.createTable(porcoes);
+            await m.createIndex(alimentoCodigoBarras);
+            await m.createIndex(alimentoNome);
+            await m.createIndex(porcaoAlimento);
+          }
+        },
+        beforeOpen: (d) async {
+          await customStatement('PRAGMA foreign_keys = ON');
+        },
+      );
 
   /// Medidas visíveis (não excluídas) de um tipo, da mais recente para a mais antiga.
   Stream<List<Medida>> observarMedidas(String tipo) => (select(medidas)
