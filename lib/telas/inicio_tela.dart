@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' show max;
-import 'dart:ui' show ImageFilter;
 
 import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -16,7 +15,6 @@ import '../dados/treinos.dart';
 import '../dominio/nutricao.dart';
 import '../dominio/receitas.dart';
 import '../saude/health_connect.dart';
-import '../tema.dart';
 import '../util/formato.dart';
 import '../util/ids.dart';
 import 'comum.dart';
@@ -91,24 +89,9 @@ class _PrincipalTelaState extends State<PrincipalTela> with WidgetsBindingObserv
 
   @override
   Widget build(BuildContext context) {
-    final cores = Theme.of(context).colorScheme;
-    // Vidro só na camada que flutua sobre o conteúdo, a barra de abas (doc 14,
-    // seção 6). Com alto contraste ligado no Android, a barra fica sólida.
+    // Barra de abas em cápsula de vidro, solta das bordas (doc 14, seção 6).
+    // Com alto contraste ligado no Android, ela fica sólida e o conteúdo para acima dela.
     final vidro = !MediaQuery.highContrastOf(context);
-    final barra = NavigationBar(
-      backgroundColor: vidro ? cores.surfaceContainer.withValues(alpha: alfaVidro) : null,
-      elevation: vidro ? 0 : null,
-      selectedIndex: _aba,
-      onDestinationSelected: (i) => setState(() => _aba = i),
-      destinations: const [
-        NavigationDestination(icon: Icon(TablerIcons.home), selectedIcon: Icon(TablerIcons.home_filled), label: 'Início'),
-        NavigationDestination(
-            icon: Icon(TablerIcons.tools_kitchen_2), selectedIcon: Icon(TablerIcons.tools_kitchen_2), label: 'Alimentação'),
-        NavigationDestination(icon: Icon(TablerIcons.barbell), label: 'Treino'),
-        NavigationDestination(icon: Icon(TablerIcons.list_check), label: 'Hábitos'),
-        NavigationDestination(icon: Icon(TablerIcons.chart_line), label: 'Progresso'),
-      ],
-    );
     return Scaffold(
         // O conteúdo passa por baixo da barra. O Scaffold soma a altura dela
         // só ao `padding`; o botão flutuante e o aviso das telas internas usam
@@ -128,19 +111,32 @@ class _PrincipalTelaState extends State<PrincipalTela> with WidgetsBindingObserv
             ]),
           );
         }),
-        bottomNavigationBar: !vidro
-            ? barra
-            : ClipRect(
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                  child: DecoratedBox(
-                    // Fio claro no topo marca a borda do vidro.
-                    decoration: BoxDecoration(
-                        border: Border(top: BorderSide(color: cores.outlineVariant.withValues(alpha: .6)))),
-                    child: barra,
-                  ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+            child: Vidro(
+              capsula: true,
+              // Folga para os rótulos das pontas não encostarem na curva.
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: NavigationBar(
+                  backgroundColor: Colors.transparent,
+                  elevation: 0,
+                  height: 64,
+                  selectedIndex: _aba,
+                  onDestinationSelected: (i) => setState(() => _aba = i),
+                  destinations: const [
+                    NavigationDestination(icon: Icon(TablerIcons.home), selectedIcon: Icon(TablerIcons.home_filled), label: 'Início'),
+                    NavigationDestination(icon: Icon(TablerIcons.tools_kitchen_2), label: 'Dieta'),
+                    NavigationDestination(icon: Icon(TablerIcons.barbell), label: 'Treino'),
+                    NavigationDestination(icon: Icon(TablerIcons.list_check), label: 'Hábitos'),
+                    NavigationDestination(icon: Icon(TablerIcons.chart_line), label: 'Progresso'),
+                  ],
                 ),
               ),
+            ),
+          ),
+        ),
       );
   }
 }
@@ -158,7 +154,11 @@ class InicioTela extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final metas = RepositorioMetas(db);
     return Scaffold(
+      extendBodyBehindAppBar: !MediaQuery.highContrastOf(context),
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        flexibleSpace: const Vidro(),
         title: SeletorDeDia(dia: dia),
         actions: [
           IconButton(
@@ -186,7 +186,7 @@ class InicioTela extends StatelessWidget {
               final meta = metaDoDia(ms.data ?? const [], dataLocal(d));
               final registradas = refeicoes.where((r) => tiposRefeicao.contains(r.refeicao.tipo)).length;
               return ListView(
-                padding: EdgeInsets.fromLTRB(16, 8, 16, 96 + MediaQuery.paddingOf(context).bottom), // folga do botão e da barra de vidro
+                padding: EdgeInsets.fromLTRB(16, 8 + MediaQuery.paddingOf(context).top, 16, 96 + MediaQuery.paddingOf(context).bottom), // folga das barras de vidro e do botão
                 children: [
                   if (ms.hasData && meta == null)
                     Card(

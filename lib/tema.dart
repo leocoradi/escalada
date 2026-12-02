@@ -102,6 +102,8 @@ ThemeData _tema(ColorScheme cores, CoresMacros macros) {
   const tabular = [FontFeature.tabularFigures()];
   final base = ThemeData(colorScheme: cores, fontFamily: 'Inter');
   final t = base.textTheme;
+  const botao = Size(64, 48);
+  const raio10 = RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10)));
   TextStyle cinzel(double tamanho) => TextStyle(
       fontFamily: 'Cinzel', fontSize: tamanho, fontWeight: FontWeight.w600);
   return base.copyWith(
@@ -126,11 +128,19 @@ ThemeData _tema(ColorScheme cores, CoresMacros macros) {
     inputDecorationTheme: const InputDecorationTheme(
         border: OutlineInputBorder(
             borderRadius: BorderRadius.all(Radius.circular(10)))),
-    filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-            minimumSize: const Size(64, 48),
-            shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(Radius.circular(10))))),
+    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(minimumSize: botao, shape: raio10)),
+    // O contornado tinha a cápsula padrão ao lado do cheio de raio 10 ("Agora não" e "Quero").
+    outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(minimumSize: botao, shape: raio10)),
+    // Lente da aba escolhida com o acento. Rótulo sem espaçamento extra: os
+    // cinco cabem na cápsula de vidro em tela de 360 dp (test/barra_de_vidro_test.dart).
+    navigationBarTheme: NavigationBarThemeData(
+      indicatorColor: cores.primary.withValues(alpha: .22),
+      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(
+          color: s.contains(WidgetState.selected) ? cores.primary : cores.onSurfaceVariant)),
+      labelTextStyle: WidgetStateProperty.resolveWith((s) => t.labelMedium!.copyWith(
+          letterSpacing: 0,
+          color: s.contains(WidgetState.selected) ? cores.onSurface : cores.onSurfaceVariant)),
+    ),
     bottomSheetTheme: const BottomSheetThemeData(
         showDragHandle: true,
         shape: RoundedRectangleBorder(

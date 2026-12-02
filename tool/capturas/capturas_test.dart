@@ -133,13 +133,13 @@ Future<void> _semear(Banco db, DateTime hoje) async {
   }
 
   final habitos = RepositorioHabitos(db);
-  final agua = await habitos.salvar(nome: 'Água', tipo: 'quantidade', unidade: 'ml', meta: 2500, modelo: 'agua');
-  final leitura = await habitos.salvar(nome: 'Ler 20 páginas', tipo: 'sim_nao');
-  final alongar = await habitos.salvar(nome: 'Alongamento', tipo: 'duracao', meta: 10);
+  final agua = await habitos.salvar(nome: 'Água', tipo: 'quantidade', unidade: 'ml', meta: 2500, modelo: 'agua', icone: 'agua');
+  final leitura = await habitos.salvar(nome: 'Ler 20 páginas', tipo: 'sim_nao', icone: 'livro');
+  final alongar = await habitos.salvar(nome: 'Alongamento', tipo: 'duracao', meta: 10, icone: 'yoga');
   await habitos.salvar(
-      nome: 'Dieta registrada', tipo: 'sim_nao', fonte: 'automatico', modelo: 'dieta_registrada');
+      nome: 'Dieta registrada', tipo: 'sim_nao', fonte: 'automatico', modelo: 'dieta_registrada', icone: 'dieta');
   await habitos.salvar(
-      nome: 'Treino', tipo: 'sim_nao', fonte: 'automatico', modelo: 'treino',
+      nome: 'Treino', tipo: 'sim_nao', fonte: 'automatico', modelo: 'treino', icone: 'treino',
       frequencia: 'vezes_semana', vezesSemana: 3);
   // Só hoje: o hábito conta a partir do dia em que foi criado.
   Future<Habito> habito(String id) =>
@@ -207,6 +207,14 @@ void main() {
     await fechar(tester);
   });
 
+  // Lista rolada: os cartões passam por baixo das duas barras de vidro.
+  testWidgets('início rolado', (tester) async {
+    await abrir(tester, principal);
+    await tester.drag(find.byType(ListView).first, const Offset(0, -260));
+    await gravar(tester, 'vidro');
+    await fechar(tester);
+  });
+
   testWidgets('início no tema claro', (tester) async {
     await abrir(tester, principal, escuro: false);
     await gravar(tester, 'inicio-claro');
@@ -215,7 +223,7 @@ void main() {
 
   testWidgets('alimentação', (tester) async {
     await abrir(tester, principal);
-    await aba(tester, 'Alimentação');
+    await aba(tester, 'Dieta');
     await gravar(tester, 'alimentacao');
     await fechar(tester);
   });
@@ -248,7 +256,7 @@ void main() {
 
   testWidgets('receitas', (tester) async {
     await abrir(tester, principal);
-    await aba(tester, 'Alimentação');
+    await aba(tester, 'Dieta');
     await tester.tap(find.widgetWithText(Tab, 'Receitas'));
     await assentar(tester);
     await gravar(tester, 'receitas');
