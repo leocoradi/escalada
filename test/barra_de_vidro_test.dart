@@ -14,13 +14,46 @@ double contraste(Color a, Color b) {
 
 /// Barras de vidro: cápsula das abas e topo das abas (doc 14, seção 6).
 void main() {
-  test('rótulo da aba passa de 4,5:1 sobre o pior fundo, nos dois temas', () {
+  // Fundos onde o texto pode cair: a base do tema e o ponto mais claro (no
+  // escuro) ou mais escuro (no claro) do fundo, com os dois brilhos somados.
+  List<Color> fundos(ColorScheme c) {
+    final (quente, frio) = brilhosDoFundo(c);
+    return [c.surface, Color.alphaBlend(frio, Color.alphaBlend(quente, c.surface))];
+  }
+
+  test('texto passa de 4,5:1 no fundo, nos cartões, nas folhas e no botão principal, nos dois temas', () {
     for (final tema in [temaEscuro(), temaClaro()]) {
       final c = tema.colorScheme;
-      for (final fundo in [const Color(0xFF000000), const Color(0xFFFFFFFF)]) {
-        final vidro = Color.alphaBlend(c.surfaceContainer.withValues(alpha: alfaVidro), fundo);
-        for (final texto in [c.onSurface, c.onSurfaceVariant]) {
-          expect(contraste(texto, vidro), greaterThanOrEqualTo(4.5), reason: '${c.brightness} $fundo $texto');
+      final textos = {'onSurface': c.onSurface, 'onSurfaceVariant': c.onSurfaceVariant, 'primary': c.primary};
+      for (final f in fundos(c)) {
+        for (final sob in [f, Color.alphaBlend(corPainel(c), f)]) {
+          textos.forEach((n, t) => expect(contraste(t, sob), greaterThanOrEqualTo(4.5), reason: '${c.brightness} $n sobre $sob'));
+        }
+      }
+      // Folha e botão flutuante podem cair sobre qualquer coisa: preto e branco
+      // puros. Folha e diálogo vêm sempre com a película escura (black54) por baixo.
+      for (final f in [const Color(0xFF000000), const Color(0xFFFFFFFF)]) {
+        final folha = Color.alphaBlend(corFolha(c), Color.alphaBlend(const Color(0x8A000000), f));
+        for (final t in [c.onSurface, c.onSurfaceVariant]) {
+          expect(contraste(t, folha), greaterThanOrEqualTo(4.5), reason: '${c.brightness} folha sobre $f');
+        }
+        final botao = Color.alphaBlend(tema.floatingActionButtonTheme.backgroundColor!, f);
+        expect(contraste(c.onPrimary, botao), greaterThanOrEqualTo(4.5), reason: '${c.brightness} botão sobre $f');
+      }
+    }
+  });
+
+  // Sob as barras passam o fundo, cartões e botões do acento; o texto que
+  // passa por baixo vira mancha no desfoque de 24 e não conta como fundo.
+  test('rótulo das barras passa de 4,5:1 sobre o que rola por baixo, nos dois temas', () {
+    for (final tema in [temaEscuro(), temaClaro()]) {
+      final c = tema.colorScheme;
+      for (final f in fundos(c)) {
+        for (final sob in [f, Color.alphaBlend(corPainel(c), f), c.primary]) {
+          final vidro = Color.alphaBlend(c.surfaceContainer.withValues(alpha: alfaVidro), sob);
+          for (final texto in [c.onSurface, c.onSurfaceVariant]) {
+            expect(contraste(texto, vidro), greaterThanOrEqualTo(4.5), reason: '${c.brightness} $sob $texto');
+          }
         }
       }
     }

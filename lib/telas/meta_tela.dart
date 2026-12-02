@@ -165,7 +165,6 @@ class _Explicacao extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Card(
-        color: Theme.of(context).colorScheme.surfaceContainer,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

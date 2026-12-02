@@ -322,7 +322,6 @@ class _CartaoHealthConnect extends StatelessWidget {
         ),
     };
     return Card(
-      color: Theme.of(context).colorScheme.surfaceContainer,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: estado == EstadoHc.indisponivel || estado == null ? null : aoDetalhes,

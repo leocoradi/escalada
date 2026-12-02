@@ -189,7 +189,6 @@ class _CartaoProduto extends StatelessWidget {
       ('Sódio', v(a.sodioMg, 'mg')),
     ];
     return Card(
-      color: Theme.of(context).colorScheme.surfaceContainer,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

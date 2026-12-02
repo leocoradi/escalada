@@ -282,7 +282,6 @@ class CartaoHabitos extends StatelessWidget {
           return Padding(
             padding: const EdgeInsets.only(top: 12),
             child: Card(
-              color: Theme.of(context).colorScheme.surfaceContainer,
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 ListTile(
                   title: Text('Hábitos', style: Theme.of(context).textTheme.titleMedium),
@@ -372,7 +371,6 @@ class HabitosTela extends StatelessWidget {
                 ),
               for (final s in ativos)
                 Card(
-                  color: Theme.of(context).colorScheme.surfaceContainer,
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(

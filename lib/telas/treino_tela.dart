@@ -824,7 +824,6 @@ class _ModeloTelaState extends State<ModeloTela> {
           const SizedBox(height: 16),
           for (final (n, i) in _itens.indexed)
             Card(
-              color: Theme.of(context).colorScheme.surfaceContainer,
               margin: const EdgeInsets.only(bottom: 8),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),

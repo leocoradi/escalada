@@ -186,7 +186,7 @@ void avisar(BuildContext context, String texto, {VoidCallback? desfazer}) {
 }
 
 /// Vidro (doc 14, seção 6): só nas barras que flutuam sobre o conteúdo, a
-/// cápsula das abas e o topo das cinco abas. Desfoque, superfície a 92% e um
+/// cápsula das abas e o topo das cinco abas. Desfoque, superfície a 85% e um
 /// fio na borda; com alto contraste ligado no Android, fica sólido.
 class Vidro extends StatelessWidget {
   const Vidro({super.key, this.capsula = false, this.child});
