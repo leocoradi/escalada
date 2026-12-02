@@ -16,6 +16,7 @@ Future<void> main() async {
     await db.customSelect('SELECT 1').get();
     // Primeira abertura ou catálogo novo no APK: grava a TACO no banco.
     await Catalogo(db).garantir(rootBundle.loadString);
+    modoTema.value = temaDe(await db.lerMeta(chaveTema));
     inicio = PrincipalTela(db: db);
   } catch (e) {
     inicio = _FalhaAoAbrir(mensagem: '$e');
@@ -28,16 +29,18 @@ class EscaladaApp extends StatelessWidget {
   final Widget inicio;
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-        title: 'Escalada',
-        theme: temaClaro(),
-        darkTheme: temaEscuro(),
-        // Tema do sistema; a troca manual em Ajustes entra na fase 1 (doc 03).
-        themeMode: ThemeMode.system,
-        locale: const Locale('pt', 'BR'),
-        supportedLocales: const [Locale('pt', 'BR')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: inicio,
+  Widget build(BuildContext context) => ValueListenableBuilder(
+        valueListenable: modoTema,
+        builder: (context, modo, _) => MaterialApp(
+          title: 'Escalada',
+          theme: temaClaro(),
+          darkTheme: temaEscuro(),
+          themeMode: modo,
+          locale: const Locale('pt', 'BR'),
+          supportedLocales: const [Locale('pt', 'BR')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: inicio,
+        ),
       );
 }
 

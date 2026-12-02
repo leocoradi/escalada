@@ -4,6 +4,8 @@ import 'package:cryptography/cryptography.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'banco.dart';
+
 /// Chave de 256 bits do banco, gerada no primeiro uso e guardada no Android
 /// Keystore via flutter_secure_storage (doc 05). Nunca fica em arquivo.
 class ChaveBanco {
@@ -30,6 +32,26 @@ class ChaveBanco {
         .join();
     await _armazem.write(key: _nome, value: nova);
     return nova;
+  }
+
+  /// Apagar tudo (doc 06, "Dados e ajustes"): fecha o banco, apaga o
+  /// arquivo dele, a cópia guardada na última restauração e, por último, a
+  /// chave do Keystore. Se um arquivo não sair, a chave fica e o banco
+  /// continua legível. Depois disso o app precisa fechar.
+  static Future<void> apagarTudo(Banco db) async {
+    await db.close();
+    final pasta = (await getApplicationDocumentsDirectory()).path;
+    for (final nome in [
+      'escalada.sqlite',
+      'escalada.sqlite-wal',
+      'escalada.sqlite-shm',
+      'escalada.sqlite-journal',
+      'antes-da-restauracao.escalada',
+    ]) {
+      final f = File('$pasta/$nome');
+      if (await f.exists()) await f.delete();
+    }
+    await _armazem.delete(key: _nome);
   }
 
   // Mesmo caminho que o drift_flutter usa por padrão para name: 'escalada'.
