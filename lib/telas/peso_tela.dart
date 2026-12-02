@@ -11,6 +11,7 @@ import '../dados/pesos.dart';
 import '../saude/health_connect.dart';
 import '../util/formato.dart';
 import 'codigo_barras_tela.dart';
+import 'health_connect_tela.dart';
 import 'privacidade_tela.dart';
 
 /// Aba Progresso: peso, Health Connect, backup e atualização do app. Os
@@ -46,19 +47,13 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
     super.dispose();
   }
 
-  // Troca com o Health Connect ao abrir e ao voltar ao app (doc 02, regra 4).
+  // A troca com o Health Connect roda na PrincipalTela; aqui só o estado.
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {
     if (s == AppLifecycleState.resumed) _sincronizar();
   }
 
   Future<void> _sincronizar() async {
-    try {
-      final importados = await hc.sincronizar();
-      if (importados > 0) _avisar('$importados peso(s) importado(s) do Health Connect.');
-    } catch (e) {
-      _avisar('Health Connect: $e');
-    }
     final estado = await hc.estado().catchError((_) => EstadoHc.indisponivel);
     final ultimo = await widget.db.lerMeta(Backup.chaveUltimoBackup);
     if (mounted) {
@@ -139,11 +134,14 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
             children: [
               _CartaoHealthConnect(
                 estado: _estadoHc,
+                aoDetalhes: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => HealthConnectTela(db: widget.db))),
                 aoConectar: () => _ocupar(() async {
                   if (_estadoHc == EstadoHc.precisaInstalar) {
                     await hc.instalar();
                   } else {
                     await hc.pedirPermissao();
+                    await hc.sincronizar();
                   }
                   await _sincronizar();
                 }),
@@ -300,16 +298,16 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
 }
 
 class _CartaoHealthConnect extends StatelessWidget {
-  const _CartaoHealthConnect({required this.estado, required this.aoConectar});
+  const _CartaoHealthConnect({required this.estado, required this.aoConectar, required this.aoDetalhes});
   final EstadoHc? estado;
-  final VoidCallback aoConectar;
+  final VoidCallback aoConectar, aoDetalhes;
 
   @override
   Widget build(BuildContext context) {
     final (texto, acao) = switch (estado) {
       null => ('Verificando o Health Connect…', null),
-      EstadoHc.conectado => ('Conectado. Pesos vão e vêm do Health Connect.', null),
-      EstadoHc.semPermissao => ('Sem permissão para ler e gravar peso.', 'Conectar'),
+      EstadoHc.conectado => ('Conectado. Toque para ver o que é trocado.', null),
+      EstadoHc.semPermissao => ('Sem permissão para trocar dados.', 'Conectar'),
       EstadoHc.precisaInstalar => (
           'O Health Connect precisa ser instalado ou atualizado.',
           'Instalar'
@@ -321,7 +319,10 @@ class _CartaoHealthConnect extends StatelessWidget {
     };
     return Card(
       color: Theme.of(context).colorScheme.surfaceContainer,
-      child: Padding(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: estado == EstadoHc.indisponivel || estado == null ? null : aoDetalhes,
+        child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
@@ -342,6 +343,7 @@ class _CartaoHealthConnect extends StatelessWidget {
             ],
           ],
         ),
+      ),
       ),
     );
   }

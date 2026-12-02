@@ -97,4 +97,11 @@ void main() {
             .erro,
         isNotNull);
   });
+
+  test('app e Health Connect: água soma; passos e sono valem o maior', () {
+    expect(valorDoDia('agua', 500, 250), 750);
+    expect(valorDoDia('passos', 3000, 8000), 8000);
+    expect(valorDoDia('sono', 420, 0), 420);
+    expect(valorDoDia(null, 1, 0), 1);
+  });
 }

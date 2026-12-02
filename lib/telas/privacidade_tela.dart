@@ -15,14 +15,16 @@ class PrivacidadeTela extends StatelessWidget {
               'O Escalada guarda seus dados só neste aparelho, num banco cifrado '
               'com uma chave do Android Keystore. Não há conta, servidor, '
               'anúncios nem coleta de uso.\n\n'
-              'Health Connect: o app grava e lê peso. Ele ignora o que ele mesmo '
-              'gravou e mostra de qual app veio cada peso importado. Você pode '
-              'revogar as permissões a qualquer momento nas configurações do '
-              'Health Connect.\n\n'
+              'Health Connect: o app grava peso, refeições (calorias e macros, '
+              'desligável em Ajustes), treinos e água, e lê peso, água, passos e '
+              'sono de outros apps. Ele ignora o que ele mesmo gravou e mostra de '
+              'qual app veio cada peso importado. Você pode revogar cada permissão '
+              'a qualquer momento nas configurações do Health Connect.\n\n'
               'Backup: só é gerado quando você pede, cifrado com a sua senha, e '
               'vai para o lugar que você escolher.\n\n'
               'Internet: usada só para consultar código de barras no Open Food '
-              'Facts (a partir da fase 1). Sai apenas o código de barras.',
+              'Facts e para procurar versão nova do app. Sai apenas o código de '
+              'barras.',
             ),
           ),
         ),

@@ -79,10 +79,10 @@ Regras em [`lib/dominio/habitos.dart`](../lib/dominio/habitos.dart), sem banco; 
 - Duração é guardada em minutos e digitada como "7:30", "7h30", "7,5" (horas) ou "45 min", ou calculada pela hora de dormir e de acordar (cruza a meia-noite).
 - Excluir é exclusão lógica do hábito e dos registros, com confirmação; arquivar tira o hábito do Início e da lista principal, e "Reativar" devolve.
 - O backup leva hábitos e registros.
+- **Health Connect (passo 5)**: o primeiro hábito ativo de cada modelo recebe os dados. Água registrada no app (unidade ml) é gravada no Health Connect; água de outro app entra uma vez e **soma** com a do app. Sono e passos do Health Connect entram como registros com origem `health_connect`; se houver valor digitado no mesmo dia, **vale o maior** (regra 4, estendida ao sono para não contar a mesma noite duas vezes). O detalhe do hábito lista os registros de cada origem. Regras da troca em [02](02-arquitetura.md#como-está-no-app-fase-1-passo-5).
 
 Ainda não feito neste passo:
 
-- Health Connect: ler passos e sono e escrever água (regras 3 a 5) ficam no passo 5, "Health Connect completo". Até lá, sono e passos são registrados à mão; o modelo já grava `fonte = health_connect` para o passo 5 saber o que ler.
 - Gráfico diário com a linha da meta: vem com os gráficos do passo 6 (o app ainda não tem biblioteca de gráfico).
 - Os botões de água são +250 e +500 fixos (`// shortcut:` no código); torná-los editáveis se o usuário pedir.
 

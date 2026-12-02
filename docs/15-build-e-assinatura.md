@@ -95,6 +95,19 @@ Critérios do doc [10](10-roadmap.md). Anote o resultado de cada linha.
 | 13 | Ler de novo um produto já lido, em modo avião | Aparece na hora, sem rede |
 | 14 | Menu > Atualizar app, depois de um novo push na main | Oferece a versão nova, instala por cima e os pesos continuam lá |
 
+#### Health Connect completo (fase 1, passo 5)
+
+| # | Teste | Esperado |
+|---|---|---|
+| 15 | Ajustes > Health Connect > Permissões, conceder tudo | Os seis tipos aparecem como permitidos |
+| 16 | Registrar um almoço no diário; depois editar a quantidade e excluir um item | No Health Connect, um único registro de nutrição "Almoço" com o total atualizado |
+| 17 | Finalizar um treino | Aparece um exercício de musculação com o nome do treino, início e fim |
+| 18 | Criar o hábito Água e tocar +250 | 0,25 L de água no Health Connect; Desfazer apaga |
+| 19 | Gravar água em outro app e voltar ao Escalada | Soma no hábito Água uma vez; sair e voltar não duplica |
+| 20 | Com o hábito Passos, abrir o app depois de caminhar | Passos do dia preenchidos, se algum app grava passos no Health Connect |
+| 21 | Com o hábito Sono e um app que grava sono | A noite conta no dia em que acordou |
+| 22 | Desligar "Enviar refeições" e registrar uma refeição | Nada novo de nutrição no Health Connect |
+
 Para inspecionar o banco cifrado (opcional, exige depuração USB e build de debug): `adb exec-out run-as app.escalada.escalada cat app_flutter/escalada.sqlite > escalada.sqlite`; abrir com `sqlite3` comum deve falhar com "file is not a database".
 
 ## Fora de escopo
