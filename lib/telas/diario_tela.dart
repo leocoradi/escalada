@@ -34,7 +34,7 @@ class DiarioTela extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final diario = Diario(db);
-    // Fica dentro da aba Alimentação, que tem a barra do topo (receitas_tela.dart).
+    // Fica dentro da aba Dieta, que tem a barra do topo (receitas_tela.dart).
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => adicionarAlimento(context, db, dia.value),
@@ -52,7 +52,7 @@ class DiarioTela extends StatelessWidget {
               final total = refeicoes.fold(Macros.zero, (t, r) => t + r.total);
               final porTipo = {for (final r in refeicoes) r.refeicao.tipo: r};
               return ListView(
-                padding: EdgeInsets.fromLTRB(16, 0, 16, 96 + MediaQuery.paddingOf(context).bottom), // folga do botão e da barra de vidro
+                padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top, 16, 96 + MediaQuery.paddingOf(context).bottom), // folga das barras de vidro e do botão
                 children: [
                   Center(child: SeletorDeDia(dia: dia)),
                   BarrasDoDia(total: total, meta: metaDoDia(metas.data ?? const [], dataLocal(d))),

@@ -128,6 +128,9 @@ void main() {
     expect(s.first.motivo, 'fecha proteína');
     expect(s.last.gramas, 200); // ovo: 340 g pelas kcal, limitado ao teto de 200 g
     expect(s.last.motivo, 'ajuda na proteína · comido em 20 dias do último mês');
+    const ovoUmDia = AlimentoDados(id: 'o', nome: 'Ovo', por100: Macros(kcal: 146, proteinaG: 13), diasComRegistro: 1);
+    expect(sugerirAlimentos(meta: meta, consumido: consumido, candidatos: [ovoUmDia], prefs: const []).single.motivo,
+        endsWith(' · comido em 1 dia do último mês'));
     for (final x in s) {
       expect(x.valores.kcal!, lessThanOrEqualTo(500));
     }

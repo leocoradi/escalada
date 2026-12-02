@@ -51,3 +51,6 @@ app.*.map.json
 /android/key.properties
 *.jks
 *.keystore
+
+# Diferenças de golden geradas quando uma captura falha
+tool/capturas/failures/
