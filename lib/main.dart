@@ -1,0 +1,62 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'dados/banco.dart';
+import 'dados/chave_banco.dart';
+import 'telas/peso_tela.dart';
+import 'tema.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  Widget inicio;
+  try {
+    final db = Banco.cifrado(await ChaveBanco.obter());
+    // Abre já, para um erro de chave aparecer aqui e não na primeira consulta.
+    await db.customSelect('SELECT 1').get();
+    inicio = PesoTela(db: db);
+  } catch (e) {
+    inicio = _FalhaAoAbrir(mensagem: '$e');
+  }
+  runApp(EscaladaApp(inicio: inicio));
+}
+
+class EscaladaApp extends StatelessWidget {
+  const EscaladaApp({super.key, required this.inicio});
+  final Widget inicio;
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'Escalada',
+        theme: temaClaro(),
+        darkTheme: temaEscuro(),
+        // Tema do sistema; a troca manual em Ajustes entra na fase 1 (doc 03).
+        themeMode: ThemeMode.system,
+        locale: const Locale('pt', 'BR'),
+        supportedLocales: const [Locale('pt', 'BR')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: inicio,
+      );
+}
+
+class _FalhaAoAbrir extends StatelessWidget {
+  const _FalhaAoAbrir({required this.mensagem});
+  final String mensagem;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Escalada')),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Não foi possível abrir os dados',
+                    style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 12),
+                SelectableText(mensagem),
+              ],
+            ),
+          ),
+        ),
+      );
+}

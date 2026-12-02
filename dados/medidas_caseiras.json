@@ -1,0 +1,2620 @@
+{
+ "metadados": {
+  "medidas_ml": {
+   "xicara": 240,
+   "colher_sopa": 15,
+   "colher_sobremesa": 10,
+   "colher_cha": 5,
+   "colher_cafe": 2.5,
+   "copo_americano": 190,
+   "copo_requeijao": 240,
+   "copo": 240,
+   "ml": 1,
+   "litro": 1000
+  },
+  "fontes": [
+   "USDA SR28 (domínio público): pesos por xícara/colher, convertidos para g/ml e aplicados ao volume da medida brasileira",
+   "IBGE, POF 2008-2009, Tabela de Medidas Referidas (2011), via planilha em https://github.com/brolesi/taco: pesos de lata, fatia, pacote",
+   "Itens marcados 'não verificado': peso usual de embalagem"
+  ],
+  "nota": "Medidas niveladas. Volumes das medidas: convenção de receitas brasileiras (não verificada em norma); copo americano conferido indiretamente pela POF."
+ },
+ "ingredientes": [
+  {
+   "chave": "acucar",
+   "regex": "a[çc][úu]car( refinado| cristal| branco)?$|a[çc][úu]car(?! (mascavo|de confeiteiro|demerara))",
+   "alimento_id": "taco:494",
+   "g_por_ml": 0.8453085376162299,
+   "fonte_densidade": "USDA SR28 19335 (Sugars, granulated): 1 cup = 200 g",
+   "unidades": {
+    "pacote": [
+     2.8,
+     "USDA SR28 19335 1 serving packet"
+    ]
+   }
+  },
+  {
+   "chave": "acucar mascavo",
+   "regex": "a[çc][úu]car (mascavo|demerara)",
+   "alimento_id": "taco:493",
+   "g_por_ml": 0.6128486897717668,
+   "fonte_densidade": "USDA SR28 19334 (Sugars, brown): 1 cup unpacked = 145 g",
+   "unidades": {}
+  },
+  {
+   "chave": "acucar de confeiteiro",
+   "regex": "a[çc][úu]car de confeiteiro",
+   "alimento_id": "usda:19336",
+   "g_por_ml": 0.5071851225697379,
+   "fonte_densidade": "USDA SR28 19336 (Sugars, powdered): 1 cup unsifted = 120 g",
+   "unidades": {}
+  },
+  {
+   "chave": "farinha de trigo",
+   "regex": "farinha de trigo",
+   "alimento_id": "taco:35",
+   "g_por_ml": 0.5283178360101437,
+   "fonte_densidade": "USDA SR28 20081 (Wheat flour, white, all-purpose, enriched, bleached): 1 cup = 125 g",
+   "unidades": {}
+  },
+  {
+   "chave": "farinha de rosca",
+   "regex": "farinha de rosca",
+   "alimento_id": "taco:34",
+   "g_por_ml": 0.45646661031276414,
+   "fonte_densidade": "USDA SR28 18079 (Bread crumbs, dry, grated, plain): 1 cup = 108 g",
+   "unidades": {}
+  },
+  {
+   "chave": "amido de milho",
+   "regex": "amido de milho|maisena",
+   "alimento_id": "taco:42",
+   "g_por_ml": 0.5409974640743872,
+   "fonte_densidade": "USDA SR28 20027 (Cornstarch): 1 cup = 128 g",
+   "unidades": {}
+  },
+  {
+   "chave": "fuba",
+   "regex": "fub[áa]|farinha de milho",
+   "alimento_id": "taco:43",
+   "g_por_ml": 0.6635672020287405,
+   "fonte_densidade": "USDA SR28 20022 (Cornmeal, degermed, enriched, yellow): 1 cup = 157 g",
+   "unidades": {}
+  },
+  {
+   "chave": "aveia",
+   "regex": "aveia",
+   "alimento_id": "taco:7",
+   "g_por_ml": 0.3423499577345731,
+   "fonte_densidade": "USDA SR28 08120 (Cereals, oats, regular and quick, not fortified, dry): 1 cup = 81 g",
+   "unidades": {}
+  },
+  {
+   "chave": "leite condensado",
+   "regex": "leite condensado",
+   "alimento_id": "taco:453",
+   "g_por_ml": 1.2933220625528319,
+   "fonte_densidade": "USDA SR28 01095 (Milk, canned, condensed, sweetened): 1 cup = 306 g",
+   "unidades": {
+    "lata": [
+     395,
+     "POF/IBGE 2008-2009, LATA (N. E.)"
+    ]
+   }
+  },
+  {
+   "chave": "creme de leite",
+   "regex": "creme de leite",
+   "alimento_id": "taco:447",
+   "g_por_ml": 1.0143702451394758,
+   "fonte_densidade": "USDA SR28 01050 (Cream, fluid, light (coffee cream or table cream)): 1 cup = 240 g",
+   "unidades": {
+    "lata": [
+     200,
+     "peso líquido usual da embalagem; não verificado"
+    ],
+    "caixa": [
+     200,
+     "peso líquido usual da embalagem; não verificado"
+    ]
+   }
+  },
+  {
+   "chave": "leite de coco",
+   "regex": "leite de coco",
+   "alimento_id": "taco:523",
+   "g_por_ml": 0.9551986475063399,
+   "fonte_densidade": "USDA SR28 12118 (Nuts, coconut milk, canned (liquid expressed from grated meat and water)): 1 cup = 226 g",
+   "unidades": {
+    "vidro": [
+     200,
+     "volume usual da embalagem; não verificado"
+    ]
+   }
+  },
+  {
+   "chave": "leite em po",
+   "regex": "leite em p[óo]",
+   "alimento_id": "taco:459",
+   "g_por_ml": 0.5409974640743872,
+   "fonte_densidade": "USDA SR28 01090 (Milk, dry, whole, with added vitamin D): 1 cup = 128 g",
+   "unidades": {}
+  },
+  {
+   "chave": "leite",
+   "regex": "leite(?! (condensado|de coco|em p))",
+   "alimento_id": "usda:01077",
+   "g_por_ml": 1.0312764158918006,
+   "fonte_densidade": "USDA SR28 01077 (Milk, whole, 3.25% milkfat, with added vitamin D): 1 cup = 244 g",
+   "unidades": {}
+  },
+  {
+   "chave": "agua",
+   "regex": "[áa]gua",
+   "alimento_id": null,
+   "g_por_ml": 1.0,
+   "fonte_densidade": "líquido de base aquosa: 1 g/ml",
+   "unidades": {}
+  },
+  {
+   "chave": "oleo",
+   "regex": "[óo]leo",
+   "alimento_id": "taco:272",
+   "g_por_ml": 0.9213863060016907,
+   "fonte_densidade": "USDA SR28 04044 (Oil, soybean, salad or cooking): 1 cup = 218 g",
+   "unidades": {}
+  },
+  {
+   "chave": "azeite de dende",
+   "regex": "azeite de dend[êe]",
+   "alimento_id": "taco:259",
+   "g_por_ml": 0.9213863060016907,
+   "fonte_densidade": "USDA SR28 04044 (Oil, soybean, salad or cooking): 1 cup = 218 g",
+   "unidades": {}
+  },
+  {
+   "chave": "azeite",
+   "regex": "azeite",
+   "alimento_id": "taco:260",
+   "g_por_ml": 0.9129332206255283,
+   "fonte_densidade": "USDA SR28 04053 (Oil, olive, salad or cooking): 1 cup = 216 g",
+   "unidades": {}
+  },
+  {
+   "chave": "manteiga",
+   "regex": "manteiga",
+   "alimento_id": "taco:261",
+   "g_por_ml": 0.959425190194421,
+   "fonte_densidade": "USDA SR28 01001 (Butter, salted): 1 cup = 227 g",
+   "unidades": {
+    "tablete": [
+     200,
+     "peso líquido usual da embalagem; não verificado"
+    ]
+   }
+  },
+  {
+   "chave": "margarina",
+   "regex": "margarina",
+   "alimento_id": "taco:263",
+   "g_por_ml": 0.959425190194421,
+   "fonte_densidade": "USDA SR28 04610 (Margarine, regular, 80% fat, composite, stick, with salt): 1 cup = 227 g",
+   "unidades": {}
+  },
+  {
+   "chave": "sal",
+   "regex": "\\bsal\\b",
+   "alimento_id": "taco:517",
+   "g_por_ml": 1.2170385395537526,
+   "fonte_densidade": "USDA SR28 02047 (Salt, table): 1 tsp = 6 g",
+   "unidades": {}
+  },
+  {
+   "chave": "fermento em po",
+   "regex": "fermento( qu[íi]mico)?( em p[óo])?$|fermento qu[íi]mico|fermento em p[óo]",
+   "alimento_id": "taco:513",
+   "g_por_ml": 0.9330628803245435,
+   "fonte_densidade": "USDA SR28 18369 (Leavening agents, baking powder, double-acting, sodium aluminum sulfate): 1 tsp = 4.6 g",
+   "unidades": {}
+  },
+  {
+   "chave": "fermento biologico seco",
+   "regex": "fermento biol[óo]gico",
+   "alimento_id": "usda:18375",
+   "g_por_ml": 0.8113590263691685,
+   "fonte_densidade": "USDA SR28 18375 (Leavening agents, yeast, baker's, active dry): 1 tsp = 4 g",
+   "unidades": {
+    "envelope": [
+     10,
+     "peso líquido usual da embalagem; não verificado"
+    ],
+    "pacote": [
+     7.2,
+     "USDA SR28 18375 1 packet"
+    ]
+   }
+  },
+  {
+   "chave": "cacau em po",
+   "regex": "cacau em p[óo]",
+   "alimento_id": "usda:19165",
+   "g_por_ml": 0.3634826711749789,
+   "fonte_densidade": "USDA SR28 19165 (Cocoa, dry powder, unsweetened): 1 cup = 86 g",
+   "unidades": {}
+  },
+  {
+   "chave": "chocolate em po",
+   "regex": "chocolate em p[óo]|achocolatado",
+   "alimento_id": "taco:491",
+   "g_por_ml": 0.3634826711749789,
+   "fonte_densidade": "USDA SR28 19165 (Cocoa, dry powder, unsweetened): 1 cup = 86 g",
+   "unidades": {}
+  },
+  {
+   "chave": "carne moida",
+   "regex": "carne mo[íi]da|patinho mo[íi]do|ac[ée]m mo[íi]do",
+   "alimento_id": "taco:327",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "bacon",
+   "regex": "bacon",
+   "alimento_id": "usda:10123",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "fatia": [
+     28,
+     "USDA SR28 10123 1 slice raw"
+    ]
+   }
+  },
+  {
+   "chave": "pimentao",
+   "regex": "piment[ãa]o",
+   "alimento_id": "taco:144",
+   "g_por_ml": 0.6297548605240914,
+   "fonte_densidade": "USDA SR28 11333 (Peppers, sweet, green, raw): 1 cup, chopped = 149 g",
+   "unidades": {
+    "unidade": [
+     119,
+     "USDA SR28 11333 1 medium"
+    ]
+   }
+  },
+  {
+   "chave": "chocolate branco",
+   "regex": "chocolate branco",
+   "alimento_id": "usda:19087",
+   "g_por_ml": 0.7185122569737955,
+   "fonte_densidade": "USDA SR28 19087 (Candies, white chocolate): 1 cup chips = 170 g",
+   "unidades": {}
+  },
+  {
+   "chave": "gengibre",
+   "regex": "gengibre",
+   "alimento_id": "usda:11216",
+   "g_por_ml": 0.40567951318458423,
+   "fonte_densidade": "USDA SR28 11216 (Ginger root, raw): 1 tsp = 2 g",
+   "unidades": {
+    "fatia": [
+     2.2,
+     "USDA SR28 11216 5 slices (1\" dia)"
+    ]
+   }
+  },
+  {
+   "chave": "curry",
+   "regex": "\\bcurry\\b",
+   "alimento_id": "usda:02015",
+   "g_por_ml": 0.40567951318458423,
+   "fonte_densidade": "USDA SR28 02015 (Spices, curry powder): 1 tsp = 2 g",
+   "unidades": {}
+  },
+  {
+   "chave": "farinha de mandioca",
+   "regex": "farinha de mandioca|farofa pronta",
+   "alimento_id": "taco:121",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "chocolate meio amargo",
+   "regex": "chocolate (meio amargo|amargo|ao leite)",
+   "alimento_id": "taco:498",
+   "g_por_ml": 0.7100591715976331,
+   "fonte_densidade": "USDA SR28 19080 (Candies, semisweet chocolate): 1 cup chips (6 oz package) = 168 g",
+   "unidades": {}
+  },
+  {
+   "chave": "parmesao ralado",
+   "regex": "parmes[ãa]o|queijo ralado",
+   "alimento_id": "taco:464",
+   "g_por_ml": 0.42265426880811496,
+   "fonte_densidade": "USDA SR28 01032 (Cheese, parmesan, grated): 1 cup = 100 g",
+   "unidades": {
+    "pacote": [
+     50,
+     "POF/IBGE 2008-2009, QUEIJO RALADO, PACOTE"
+    ]
+   }
+  },
+  {
+   "chave": "mussarela ralada",
+   "regex": "mu[sç]+arela|mozarela",
+   "alimento_id": "taco:463",
+   "g_por_ml": 0.4733727810650888,
+   "fonte_densidade": "USDA SR28 01026 (Cheese, mozzarella, whole milk): 1 cup, shredded = 112 g",
+   "unidades": {
+    "fatia": [
+     20,
+     "POF/IBGE 2008-2009, MUSSARELA, FATIA (média)"
+    ]
+   }
+  },
+  {
+   "chave": "cream cheese",
+   "regex": "cream cheese",
+   "alimento_id": "usda:01017",
+   "g_por_ml": 0.9805579036348268,
+   "fonte_densidade": "USDA SR28 01017 (Cheese, cream): 1 cup = 232 g",
+   "unidades": {}
+  },
+  {
+   "chave": "requeijao",
+   "regex": "requeij[ãa]o|queijo cremoso",
+   "alimento_id": "taco:468",
+   "g_por_ml": 0.9805579036348268,
+   "fonte_densidade": "USDA SR28 01017 (Cheese, cream): 1 cup = 232 g",
+   "unidades": {}
+  },
+  {
+   "chave": "maionese",
+   "regex": "maionese",
+   "alimento_id": "taco:524",
+   "g_por_ml": 0.929839391377853,
+   "fonte_densidade": "USDA SR28 04025 (Salad dressing, mayonnaise, regular): 1 cup = 220 g",
+   "unidades": {
+    "pacote": [
+     10.0,
+     "USDA SR28 04025 1 packet"
+    ]
+   }
+  },
+  {
+   "chave": "iogurte natural",
+   "regex": "iogurte",
+   "alimento_id": "taco:448",
+   "g_por_ml": 1.0355029585798816,
+   "fonte_densidade": "USDA SR28 01116 (Yogurt, plain, whole milk, 8 grams protein per 8 ounce): 1 cup (8 fl oz) = 245 g",
+   "unidades": {}
+  },
+  {
+   "chave": "mel",
+   "regex": "\\bmel\\b",
+   "alimento_id": "taco:507",
+   "g_por_ml": 1.4327979712595098,
+   "fonte_densidade": "USDA SR28 19296 (Honey): 1 cup = 339 g",
+   "unidades": {}
+  },
+  {
+   "chave": "glucose de milho",
+   "regex": "glucose|xarope de milho",
+   "alimento_id": "taco:503",
+   "g_por_ml": 1.441251056635672,
+   "fonte_densidade": "USDA SR28 19350 (Syrups, corn, light): 1 cup = 341 g",
+   "unidades": {}
+  },
+  {
+   "chave": "extrato de tomate",
+   "regex": "extrato de tomate|massa de tomate",
+   "alimento_id": "taco:158",
+   "g_por_ml": 1.1073541842772612,
+   "fonte_densidade": "USDA SR28 11546 (Tomato products, canned, paste, without salt added): 1 cup = 262 g",
+   "unidades": {}
+  },
+  {
+   "chave": "molho de tomate",
+   "regex": "molho de tomate|polpa de tomate|passata",
+   "alimento_id": "taco:159",
+   "g_por_ml": 1.0355029585798816,
+   "fonte_densidade": "USDA SR28 11549 (Tomato products, canned, sauce): 1 cup = 245 g",
+   "unidades": {}
+  },
+  {
+   "chave": "arroz cru",
+   "regex": "arroz",
+   "alimento_id": "taco:4",
+   "g_por_ml": 0.7819103972950127,
+   "fonte_densidade": "USDA SR28 20044 (Rice, white, long-grain, regular, raw, enriched): 1 cup = 185 g",
+   "unidades": {}
+  },
+  {
+   "chave": "feijao cru",
+   "regex": "feij[ãa]o",
+   "alimento_id": "taco:562",
+   "g_por_ml": 0.815722738799662,
+   "fonte_densidade": "USDA SR28 16042 (Beans, pinto, mature seeds, raw): 1 cup = 193 g",
+   "unidades": {}
+  },
+  {
+   "chave": "cebolinha",
+   "regex": "cebolinha",
+   "alimento_id": "taco:108",
+   "g_por_ml": 0.20283975659229211,
+   "fonte_densidade": "USDA SR28 11156 (Chives, raw): 1 tbsp chopped = 3 g",
+   "unidades": {}
+  },
+  {
+   "chave": "cebola",
+   "regex": "cebola(?!s? roxa)|cebolas?",
+   "alimento_id": "taco:107",
+   "g_por_ml": 0.6762468300929839,
+   "fonte_densidade": "USDA SR28 11282 (Onions, raw): 1 cup, chopped = 160 g",
+   "unidades": {
+    "unidade": [
+     110,
+     "USDA SR28 1 medium"
+    ],
+    "fatia": [
+     38.0,
+     "USDA SR28 11282 1 slice, large (1/4\" thick)"
+    ]
+   }
+  },
+  {
+   "chave": "alho",
+   "regex": "\\balho\\b",
+   "alimento_id": "taco:82",
+   "g_por_ml": 0.5679513184584178,
+   "fonte_densidade": "USDA SR28 11215 (Garlic, raw): 1 tsp = 2.8 g",
+   "unidades": {
+    "dente": [
+     3.0,
+     "USDA SR28 1 clove"
+    ]
+   }
+  },
+  {
+   "chave": "tomate",
+   "regex": "tomates?\\b(?! (seco|cereja))",
+   "alimento_id": "taco:157",
+   "g_por_ml": 0.760777683854607,
+   "fonte_densidade": "USDA SR28 11529 (Tomatoes, red, ripe, raw, year round average): 1 cup, chopped or sliced = 180 g",
+   "unidades": {
+    "unidade": [
+     123,
+     "USDA SR28 1 medium whole"
+    ],
+    "fatia": [
+     20.0,
+     "USDA SR28 11529 1 slice, medium (1/4\" thick)"
+    ]
+   }
+  },
+  {
+   "chave": "gema",
+   "regex": "\\bgemas?\\b",
+   "alimento_id": "taco:487",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     17,
+     "USDA SR28 egg yolk, 1 large (01125)"
+    ]
+   }
+  },
+  {
+   "chave": "clara",
+   "regex": "\\bclaras?\\b",
+   "alimento_id": "taco:486",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     33,
+     "USDA SR28 egg white, 1 large (01124)"
+    ]
+   }
+  },
+  {
+   "chave": "ovo",
+   "regex": "\\bovos?\\b",
+   "alimento_id": "taco:489",
+   "g_por_ml": 1.0270498732037194,
+   "fonte_densidade": "USDA SR28 01123 (Egg, whole, raw, fresh): 1 cup (4.86 large eggs) = 243 g",
+   "unidades": {
+    "unidade": [
+     50,
+     "USDA SR28 1 large"
+    ]
+   }
+  },
+  {
+   "chave": "suco de limao",
+   "regex": "suco de lim[ãa]o|lim[ãa]o espremido",
+   "alimento_id": "taco:219",
+   "g_por_ml": 1.0312764158918006,
+   "fonte_densidade": "USDA SR28 09152 (Lemon juice, raw): 1 cup = 244 g",
+   "unidades": {
+    "unidade": [
+     48.0,
+     "USDA SR28 09152 1 lemon yields"
+    ]
+   }
+  },
+  {
+   "chave": "limao",
+   "regex": "\\blim[õo]es\\b|\\blim[ãa]o\\b",
+   "alimento_id": "taco:219",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     48,
+     "USDA SR28 1 lemon yields (suco)"
+    ]
+   }
+  },
+  {
+   "chave": "suco de laranja",
+   "regex": "suco de laranja",
+   "alimento_id": "taco:215",
+   "g_por_ml": 1.0481825866441252,
+   "fonte_densidade": "USDA SR28 09206 (Orange juice, raw): 1 cup = 248 g",
+   "unidades": {
+    "unidade": [
+     86.0,
+     "USDA SR28 09206 1 fruit yields"
+    ]
+   }
+  },
+  {
+   "chave": "coco ralado",
+   "regex": "coco ralado",
+   "alimento_id": "taco:590",
+   "g_por_ml": 0.33812341504649196,
+   "fonte_densidade": "USDA SR28 12104 (Nuts, coconut meat, raw): 1 cup, shredded = 80 g",
+   "unidades": {
+    "unidade": [
+     397.0,
+     "USDA SR28 12104 1 medium"
+    ]
+   }
+  },
+  {
+   "chave": "castanha de caju",
+   "regex": "castanha[- ]de[- ]caju",
+   "alimento_id": "taco:588",
+   "g_por_ml": 0.5790363482671175,
+   "fonte_densidade": "USDA SR28 12085 (Nuts, cashew nuts, dry roasted, without salt added): 1 cup, halves and whole = 137 g",
+   "unidades": {}
+  },
+  {
+   "chave": "nozes",
+   "regex": "\\bnoz(es)?\\b",
+   "alimento_id": "taco:597",
+   "g_por_ml": 0.4945054945054945,
+   "fonte_densidade": "USDA SR28 12155 (Nuts, walnuts, english): 1 cup, chopped = 117 g",
+   "unidades": {}
+  },
+  {
+   "chave": "amendoim",
+   "regex": "amendoim",
+   "alimento_id": "taco:558",
+   "g_por_ml": 0.6170752324598479,
+   "fonte_densidade": "USDA SR28 16087 (Peanuts, all types, raw): 1 cup = 146 g",
+   "unidades": {}
+  },
+  {
+   "chave": "banana",
+   "regex": "bananas?",
+   "alimento_id": "taco:182",
+   "g_por_ml": 0.6339814032121724,
+   "fonte_densidade": "USDA SR28 09040 (Bananas, raw): 1 cup, sliced = 150 g",
+   "unidades": {
+    "unidade": [
+     118,
+     "USDA SR28 1 medium"
+    ]
+   }
+  },
+  {
+   "chave": "batata",
+   "regex": "batatas?(?! doce)",
+   "alimento_id": "taco:92",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     213,
+     "USDA SR28 1 medium"
+    ]
+   }
+  },
+  {
+   "chave": "cenoura",
+   "regex": "cenouras?",
+   "alimento_id": "taco:110",
+   "g_por_ml": 0.4649196956889265,
+   "fonte_densidade": "USDA SR28 11124 (Carrots, raw): 1 cup grated = 110 g",
+   "unidades": {
+    "unidade": [
+     61,
+     "USDA SR28 1 medium"
+    ],
+    "fatia": [
+     3.0,
+     "USDA SR28 11124 1 slice"
+    ]
+   }
+  },
+  {
+   "chave": "essencia de baunilha",
+   "regex": "ess[êe]ncia de baunilha|extrato de baunilha|baunilha",
+   "alimento_id": "usda:02050",
+   "g_por_ml": 0.8519269776876268,
+   "fonte_densidade": "USDA SR28 02050 (Vanilla extract): 1 tsp = 4.2 g",
+   "unidades": {}
+  },
+  {
+   "chave": "vinho branco",
+   "regex": "vinho branco",
+   "alimento_id": "usda:14106",
+   "g_por_ml": 1.0,
+   "fonte_densidade": "líquido de base aquosa: 1 g/ml",
+   "unidades": {}
+  },
+  {
+   "chave": "vinagre",
+   "regex": "vinagre",
+   "alimento_id": "usda:02053",
+   "g_por_ml": 1.0059171597633136,
+   "fonte_densidade": "USDA SR28 02053 (Vinegar, distilled): 1 cup = 238 g",
+   "unidades": {}
+  },
+  {
+   "chave": "shoyu",
+   "regex": "shoyu|molho de soja",
+   "alimento_id": "taco:518",
+   "g_por_ml": 1.0777683854606932,
+   "fonte_densidade": "USDA SR28 16123 (Soy sauce made from soy and wheat (shoyu)): 1 cup = 255 g",
+   "unidades": {
+    "pacote": [
+     8.9,
+     "USDA SR28 16123 1 individual packet"
+    ]
+   }
+  },
+  {
+   "chave": "mostarda",
+   "regex": "mostarda",
+   "alimento_id": "usda:02046",
+   "g_por_ml": 1.0524091293322062,
+   "fonte_densidade": "USDA SR28 02046 (Mustard, prepared, yellow): 1 cup = 249 g",
+   "unidades": {}
+  },
+  {
+   "chave": "molho ingles",
+   "regex": "molho ingl[êe]s",
+   "alimento_id": "usda:06971",
+   "g_por_ml": 1.1622992392223161,
+   "fonte_densidade": "USDA SR28 06971 (Sauce, worcestershire): 1 cup = 275 g",
+   "unidades": {}
+  },
+  {
+   "chave": "paprica",
+   "regex": "p[áa]prica",
+   "alimento_id": "usda:02028",
+   "g_por_ml": 0.46653144016227177,
+   "fonte_densidade": "USDA SR28 02028 (Spices, paprika): 1 tsp = 2.3 g",
+   "unidades": {}
+  },
+  {
+   "chave": "canela",
+   "regex": "canela",
+   "alimento_id": "usda:02010",
+   "g_por_ml": 0.5273833671399595,
+   "fonte_densidade": "USDA SR28 02010 (Spices, cinnamon, ground): 1 tsp = 2.6 g",
+   "unidades": {}
+  },
+  {
+   "chave": "pimenta do reino",
+   "regex": "pimenta[- ]do[- ]reino",
+   "alimento_id": "usda:02030",
+   "g_por_ml": 0.46653144016227177,
+   "fonte_densidade": "USDA SR28 02030 (Spices, pepper, black): 1 tsp, ground = 2.3 g",
+   "unidades": {}
+  },
+  {
+   "chave": "oregano",
+   "regex": "or[ée]gano",
+   "alimento_id": "usda:02027",
+   "g_por_ml": 0.20283975659229211,
+   "fonte_densidade": "USDA SR28 02027 (Spices, oregano, dried): 1 tsp, leaves = 1 g",
+   "unidades": {}
+  },
+  {
+   "chave": "salsa",
+   "regex": "salsinha|salsa\\b|cheiro[- ]verde",
+   "alimento_id": "taco:153",
+   "g_por_ml": 0.25359256128486896,
+   "fonte_densidade": "USDA SR28 11297 (Parsley, fresh): 1 cup chopped = 60 g",
+   "unidades": {
+    "ramo": [
+     1.0,
+     "USDA SR28 11297 10 sprigs"
+    ]
+   }
+  },
+  {
+   "chave": "caldo de galinha",
+   "regex": "caldo de (galinha|frango)",
+   "alimento_id": "taco:325",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "tablete": [
+     9.5,
+     "peso líquido usual da embalagem; não verificado"
+    ]
+   }
+  },
+  {
+   "chave": "caldo de carne",
+   "regex": "caldo de carne",
+   "alimento_id": "taco:324",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "tablete": [
+     9.5,
+     "peso líquido usual da embalagem; não verificado"
+    ]
+   }
+  },
+  {
+   "chave": "pao de forma",
+   "regex": "p[ãa]o de forma",
+   "alimento_id": "taco:52",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "fatia": [
+     25,
+     "POF/IBGE 2008-2009, pão de forma, FATIA"
+    ]
+   }
+  },
+  {
+   "chave": "triguilho",
+   "regex": "trigo para quibe|triguilho|bulgur",
+   "alimento_id": "usda:20012",
+   "g_por_ml": 0.591715976331361,
+   "fonte_densidade": "USDA SR28 20012 (Bulgur, dry)",
+   "unidades": {}
+  },
+  {
+   "chave": "pinhao",
+   "regex": "pinh[ãa]o|pinh[õo]es",
+   "alimento_id": "taco:595",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     7,
+     "estimativa do app"
+    ]
+   }
+  },
+  {
+   "chave": "pacoca",
+   "regex": "pa[çc]ocas?",
+   "alimento_id": "taco:579",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     20,
+     "estimativa do app (paçoca rolha)"
+    ]
+   }
+  },
+  {
+   "chave": "pe-de-moleque",
+   "regex": "p[ée]s?[- ]de[- ]moleque",
+   "alimento_id": "taco:580",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     25,
+     "estimativa do app"
+    ]
+   }
+  },
+  {
+   "chave": "castanha-do-para",
+   "regex": "castanhas?[- ]do[- ]par[áa]|castanha[- ]do[- ]brasil",
+   "alimento_id": "taco:589",
+   "g_por_ml": 0.5621301775147929,
+   "fonte_densidade": "USDA SR28 12078 (Nuts, brazilnuts, dried, unblanched)",
+   "unidades": {
+    "unidade": [
+     5,
+     "estimativa do app"
+    ]
+   }
+  },
+  {
+   "chave": "canela em pau",
+   "regex": "pau de canela|canela em pau",
+   "alimento_id": "usda:02010",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     3,
+     "estimativa do app (pau de canela)"
+    ]
+   }
+  },
+  {
+   "chave": "pimenta dedo-de-moca",
+   "regex": "dedo[- ]de[- ]mo[çc]a|pimenta vermelha|pimenta malagueta|pimentas?\\b(?! do reino|-do-reino| caiena| s[íi]ria| calabresa)",
+   "alimento_id": "usda:11979",
+   "g_por_ml": 0.3803888419273035,
+   "fonte_densidade": "USDA SR28 11979 (Peppers, jalapeno, raw)",
+   "unidades": {
+    "unidade": [
+     14.0,
+     "USDA SR28 11979 1 pepper"
+    ]
+   }
+  },
+  {
+   "chave": "pimenta caiena",
+   "regex": "caiena|pimenta calabresa|pimenta s[íi]ria",
+   "alimento_id": "usda:02031",
+   "g_por_ml": 0.3651115618661258,
+   "fonte_densidade": "USDA SR28 02031 (Spices, pepper, red or cayenne)",
+   "unidades": {}
+  },
+  {
+   "chave": "louro",
+   "regex": "louro",
+   "alimento_id": "usda:02004",
+   "g_por_ml": 0.12170385395537525,
+   "fonte_densidade": "USDA SR28 02004 (Spices, bay leaf)",
+   "unidades": {
+    "folha": [
+     0.2,
+     "estimativa do app (folha seca)"
+    ]
+   }
+  },
+  {
+   "chave": "coentro",
+   "regex": "coentro",
+   "alimento_id": "usda:11165",
+   "g_por_ml": 0.0676246830092984,
+   "fonte_densidade": "USDA SR28 11165 (Coriander (cilantro) leaves, raw)",
+   "unidades": {
+    "ramo": [
+     2.22,
+     "USDA SR28 11165 9 sprigs"
+    ]
+   }
+  },
+  {
+   "chave": "hortela",
+   "regex": "hortel[ãa]",
+   "alimento_id": "usda:02065",
+   "g_por_ml": 0.385395537525355,
+   "fonte_densidade": "USDA SR28 02065 (Spearmint, fresh)",
+   "unidades": {
+    "folha": [
+     0.15,
+     "USDA SR28 02065 2 leaves"
+    ]
+   }
+  },
+  {
+   "chave": "manjericao",
+   "regex": "manjeric[ãa]o",
+   "alimento_id": "usda:02044",
+   "g_por_ml": 0.17917511832319136,
+   "fonte_densidade": "USDA SR28 02044 (Basil, fresh)",
+   "unidades": {
+    "folha": [
+     0.5,
+     "USDA SR28 02044 5 leaves"
+    ]
+   }
+  },
+  {
+   "chave": "alecrim",
+   "regex": "alecrim",
+   "alimento_id": "usda:02063",
+   "g_por_ml": 0.14198782961460446,
+   "fonte_densidade": "USDA SR28 02063 (Rosemary, fresh)",
+   "unidades": {}
+  },
+  {
+   "chave": "tomilho",
+   "regex": "tomilho",
+   "alimento_id": "usda:02042",
+   "g_por_ml": 0.20283975659229211,
+   "fonte_densidade": "USDA SR28 02042 (Spices, thyme, dried)",
+   "unidades": {}
+  },
+  {
+   "chave": "noz-moscada",
+   "regex": "noz[- ]moscada",
+   "alimento_id": "usda:02025",
+   "g_por_ml": 0.44624746450304265,
+   "fonte_densidade": "USDA SR28 02025 (Spices, nutmeg, ground)",
+   "unidades": {}
+  },
+  {
+   "chave": "cominho",
+   "regex": "cominho",
+   "alimento_id": "usda:02014",
+   "g_por_ml": 0.4259634888438134,
+   "fonte_densidade": "USDA SR28 02014 (Spices, cumin seed)",
+   "unidades": {}
+  },
+  {
+   "chave": "cravo",
+   "regex": "cravos?(-| )da[- ][íi]ndia|\\bcravos?\\b",
+   "alimento_id": "usda:02011",
+   "g_por_ml": 0.4259634888438134,
+   "fonte_densidade": "USDA SR28 02011 (Spices, cloves, ground)",
+   "unidades": {
+    "unidade": [
+     0.1,
+     "estimativa do app"
+    ]
+   }
+  },
+  {
+   "chave": "curcuma",
+   "regex": "c[úu]rcuma|a[çc]afr[ãa]o",
+   "alimento_id": "usda:02043",
+   "g_por_ml": 0.6085192697768763,
+   "fonte_densidade": "USDA SR28 02043 (Spices, turmeric, ground)",
+   "unidades": {}
+  },
+  {
+   "chave": "colorau",
+   "regex": "colorau|urucum",
+   "alimento_id": "usda:02028",
+   "g_por_ml": 0.46653144016227177,
+   "fonte_densidade": "USDA SR28 02028 (Spices, paprika)",
+   "unidades": {}
+  },
+  {
+   "chave": "raspas de limao",
+   "regex": "raspas? (da casca )?de lim[ãa]o|casca de lim[ãa]o",
+   "alimento_id": "usda:09156",
+   "g_por_ml": 0.40567951318458423,
+   "fonte_densidade": "USDA SR28 09156 (Lemon peel, raw)",
+   "unidades": {}
+  },
+  {
+   "chave": "raspas de laranja",
+   "regex": "raspas? (da casca )?de laranja|casca de laranja",
+   "alimento_id": "usda:09216",
+   "g_por_ml": 0.40567951318458423,
+   "fonte_densidade": "USDA SR28 09216 (Orange peel, raw)",
+   "unidades": {}
+  },
+  {
+   "chave": "catchup",
+   "regex": "catchup|ketchup|catsup",
+   "alimento_id": "usda:11935",
+   "g_por_ml": 1.149425287356322,
+   "fonte_densidade": "USDA SR28 11935 (Catsup)",
+   "unidades": {
+    "pacote": [
+     9.0,
+     "USDA SR28 11935 1 packet"
+    ]
+   }
+  },
+  {
+   "chave": "destilado",
+   "regex": "\\brum\\b|u[íi]sque|whisky|vodca|vodka|cacha[çc]a|conhaque|gim\\b|tequila|licor",
+   "alimento_id": "usda:14037",
+   "g_por_ml": 0.9401420358471424,
+   "fonte_densidade": "USDA SR28 14037 (Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 80 proof)",
+   "unidades": {}
+  },
+  {
+   "chave": "vinho tinto",
+   "regex": "vinho tinto|vinho do porto|vinho( seco)?$|\\bvinho\\b",
+   "alimento_id": "usda:14096",
+   "g_por_ml": 0.9942509299966181,
+   "fonte_densidade": "USDA SR28 14096 (Alcoholic beverage, wine, table, red)",
+   "unidades": {}
+  },
+  {
+   "chave": "espumante",
+   "regex": "espumante|champanhe",
+   "alimento_id": "usda:14106",
+   "g_por_ml": 0.9942509299966181,
+   "fonte_densidade": "USDA SR28 14106 (Alcoholic beverage, wine, table, white)",
+   "unidades": {}
+  },
+  {
+   "chave": "cerveja",
+   "regex": "cerveja",
+   "alimento_id": "usda:14003",
+   "g_por_ml": 1.004396347649645,
+   "fonte_densidade": "USDA SR28 14003 (Alcoholic beverage, beer, regular, all)",
+   "unidades": {
+    "lata": [
+     356.0,
+     "USDA SR28 14003 1 can"
+    ]
+   }
+  },
+  {
+   "chave": "bicarbonato",
+   "regex": "bicarbonato",
+   "alimento_id": "usda:18372",
+   "g_por_ml": 0.9330628803245435,
+   "fonte_densidade": "USDA SR28 18372 (Leavening agents, baking soda)",
+   "unidades": {}
+  },
+  {
+   "chave": "uva-passa",
+   "regex": "uvas?[- ]passas?|passas?\\b",
+   "alimento_id": "usda:09298",
+   "g_por_ml": 0.6973795435333897,
+   "fonte_densidade": "USDA SR28 09298 (Raisins, seedless)",
+   "unidades": {}
+  },
+  {
+   "chave": "amendoa",
+   "regex": "am[êe]ndoas?",
+   "alimento_id": "taco:587",
+   "g_por_ml": 0.6043956043956044,
+   "fonte_densidade": "USDA SR28 12061 (Nuts, almonds)",
+   "unidades": {
+    "unidade": [
+     1.2,
+     "USDA SR28 12061 1 almond"
+    ]
+   }
+  },
+  {
+   "chave": "avela",
+   "regex": "avel[ãa]s?(?! creme)",
+   "alimento_id": "usda:12120",
+   "g_por_ml": 0.48605240912933223,
+   "fonte_densidade": "USDA SR28 12120 (Nuts, hazelnuts or filberts)",
+   "unidades": {}
+  },
+  {
+   "chave": "creme de avela",
+   "regex": "creme de avel[ãa]|nutella",
+   "alimento_id": "usda:19125",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "pistache",
+   "regex": "pistache",
+   "alimento_id": "usda:12151",
+   "g_por_ml": 0.5198647506339814,
+   "fonte_densidade": "USDA SR28 12151 (Nuts, pistachio nuts, raw)",
+   "unidades": {
+    "unidade": [
+     0.7,
+     "USDA SR28 12151 1 kernel"
+    ]
+   }
+  },
+  {
+   "chave": "gelatina sem sabor",
+   "regex": "gelatina (em p[óo] )?(incolor|sem sabor)",
+   "alimento_id": "usda:19177",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "envelope": [
+     12,
+     "Royal sem sabor 24 g com 2 envelopes; consulta em loja online, 02/12/2026"
+    ],
+    "pacote": [
+     12,
+     "idem envelope"
+    ],
+    "caixa": [
+     24,
+     "Royal sem sabor 24 g; consulta em loja online, 02/12/2026"
+    ]
+   }
+  },
+  {
+   "chave": "gelatina com sabor",
+   "regex": "gelatina",
+   "alimento_id": "usda:19172",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "pacote": [
+     25,
+     "Royal 25 g; consulta em loja online, 02/12/2026"
+    ],
+    "caixa": [
+     25,
+     "Royal 25 g; consulta em loja online, 02/12/2026"
+    ],
+    "envelope": [
+     25,
+     "Royal 25 g; consulta em loja online, 02/12/2026"
+    ]
+   }
+  },
+  {
+   "chave": "massa folhada",
+   "regex": "massa folhada",
+   "alimento_id": "usda:18211",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "pacote": [
+     300,
+     "Arosa/Mezzani 300 g; consulta em loja online, 02/12/2026"
+    ],
+    "caixa": [
+     300,
+     "Arosa 300 g; consulta em loja online, 02/12/2026"
+    ]
+   }
+  },
+  {
+   "chave": "queijo coalho",
+   "regex": "queijo (de )?coalho",
+   "alimento_id": "taco:462",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     46,
+     "POF/IBGE: espetinho de queijo coalho"
+    ],
+    "fatia": [
+     45,
+     "POF/IBGE: fatia"
+    ]
+   }
+  },
+  {
+   "chave": "queijo do reino",
+   "regex": "queijo (do )?reino|queijo edam",
+   "alimento_id": "usda:01018",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "queijo prato",
+   "regex": "queijo prato",
+   "alimento_id": "taco:467",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "fatia": [
+     20,
+     "POF/IBGE: fatia média de queijo (mussarela)"
+    ]
+   }
+  },
+  {
+   "chave": "queijo minas",
+   "regex": "queijo minas|queijo branco|queijo fresco",
+   "alimento_id": "taco:461",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "fatia": [
+     30,
+     "estimativa do app"
+    ]
+   }
+  },
+  {
+   "chave": "provolone",
+   "regex": "provolone",
+   "alimento_id": "usda:01035",
+   "g_por_ml": 0.5579036348267118,
+   "fonte_densidade": "USDA SR28 01035 (Cheese, provolone)",
+   "unidades": {}
+  },
+  {
+   "chave": "gorgonzola",
+   "regex": "gorgonzola|roquefort|queijo azul",
+   "alimento_id": "usda:01004",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "cheddar",
+   "regex": "cheddar",
+   "alimento_id": "usda:01009",
+   "g_por_ml": 0.5579036348267118,
+   "fonte_densidade": "USDA SR28 01009 (Cheese, cheddar)",
+   "unidades": {}
+  },
+  {
+   "chave": "brie",
+   "regex": "\\bbrie\\b|camembert",
+   "alimento_id": "usda:01006",
+   "g_por_ml": 0.6086221470836856,
+   "fonte_densidade": "USDA SR28 01006 (Cheese, brie)",
+   "unidades": {}
+  },
+  {
+   "chave": "cottage",
+   "regex": "cottage",
+   "alimento_id": "usda:01012",
+   "g_por_ml": 0.8875739644970414,
+   "fonte_densidade": "USDA SR28 01012 (Cheese, cottage, creamed, large or small curd)",
+   "unidades": {}
+  },
+  {
+   "chave": "queijo de cabra",
+   "regex": "queijo de cabra",
+   "alimento_id": "usda:01159",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "ricota",
+   "regex": "ricota",
+   "alimento_id": "taco:469",
+   "g_por_ml": 1.0481825866441252,
+   "fonte_densidade": "USDA SR28 01036 (Cheese, ricotta, whole milk)",
+   "unidades": {}
+  },
+  {
+   "chave": "creme de leite fresco",
+   "regex": "creme de leite fresco|nata\\b|chantilly",
+   "alimento_id": "usda:01053",
+   "g_por_ml": 0.5071851225697379,
+   "fonte_densidade": "USDA SR28 01053 (Cream, fluid, heavy whipping)",
+   "unidades": {}
+  },
+  {
+   "chave": "sour cream",
+   "regex": "sour cream|coalhada",
+   "alimento_id": "usda:01055",
+   "g_por_ml": 1.0141987829614605,
+   "fonte_densidade": "USDA SR28 01055 (Cream, sour, reduced fat, cultured)",
+   "unidades": {}
+  },
+  {
+   "chave": "presunto",
+   "regex": "presunto",
+   "alimento_id": "taco:439",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "fatia": [
+     28.0,
+     "USDA SR28 07029 1 slice"
+    ]
+   }
+  },
+  {
+   "chave": "peito de peru",
+   "regex": "peito de peru|blanquet",
+   "alimento_id": "usda:07081",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "fatia": [
+     15.0,
+     "USDA SR28 07081 1 slice"
+    ]
+   }
+  },
+  {
+   "chave": "salame",
+   "regex": "salame",
+   "alimento_id": "taco:443",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "fatia": [
+     12.3,
+     "USDA SR28 07069 1 slice round"
+    ]
+   }
+  },
+  {
+   "chave": "linguica",
+   "regex": "lingui[çc]a|calabresa",
+   "alimento_id": "taco:421",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     100,
+     "estimativa do app (gomo)"
+    ]
+   }
+  },
+  {
+   "chave": "salsicha",
+   "regex": "salsichas?",
+   "alimento_id": "usda:07022",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     50.0,
+     "USDA SR28 07022 1 frankfurter"
+    ],
+    "pacote": [
+     446.0,
+     "USDA SR28 07022 1 package"
+    ]
+   }
+  },
+  {
+   "chave": "file mignon",
+   "regex": "fil[ée] mignon",
+   "alimento_id": "taco:357",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "frango peito",
+   "regex": "peito de frango|fil[ée] de frango|sobrecoxa|coxa de frango|frango",
+   "alimento_id": "taco:409",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     170,
+     "estimativa do app (filé de peito)"
+    ]
+   }
+  },
+  {
+   "chave": "carne bovina",
+   "regex": "alcatra|patinho|cox[ãa]o|contra[- ]fil[ée]|maminha|picanha|cupim|ac[ée]m|m[úu]sculo|fraldinha|carne",
+   "alimento_id": "taco:376",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "costela",
+   "regex": "costela",
+   "alimento_id": "taco:348",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "camarao",
+   "regex": "camar[ãa]o|camar[õo]es",
+   "alimento_id": "taco:285",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     15,
+     "estimativa do app (camarão médio)"
+    ]
+   }
+  },
+  {
+   "chave": "bacalhau",
+   "regex": "bacalhau",
+   "alimento_id": "taco:279",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "salmao",
+   "regex": "salm[ãa]o",
+   "alimento_id": "taco:316",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "tilapia",
+   "regex": "til[áa]pia|peixe|pescada|merluza",
+   "alimento_id": "usda:15261",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     116,
+     "USDA SR28 15261 1 fillet"
+    ],
+    "file": [
+     116,
+     "USDA SR28 15261 1 fillet"
+    ]
+   }
+  },
+  {
+   "chave": "atum",
+   "regex": "\\batum\\b",
+   "alimento_id": "taco:277",
+   "g_por_ml": 0.650887573964497,
+   "fonte_densidade": "USDA SR28 15121 (Fish, tuna, light, canned in water, drained solids)",
+   "unidades": {
+    "lata": [
+     120,
+     "estimativa do app (lata drenada)"
+    ]
+   }
+  },
+  {
+   "chave": "sardinha",
+   "regex": "sardinhas?",
+   "alimento_id": "taco:321",
+   "g_por_ml": 0.6297548605240914,
+   "fonte_densidade": "USDA SR28 15088 (Fish, sardine, Atlantic, canned in oil, drained solids with bone)",
+   "unidades": {
+    "lata": [
+     84,
+     "estimativa do app (lata drenada)"
+    ]
+   }
+  },
+  {
+   "chave": "lula",
+   "regex": "\\blulas?\\b",
+   "alimento_id": "usda:15175",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "polvo",
+   "regex": "polvo",
+   "alimento_id": "usda:15166",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "mexilhao",
+   "regex": "mexilh[ãa]o|mexilh[õo]es|marisco",
+   "alimento_id": "usda:15164",
+   "g_por_ml": 0.6339814032121724,
+   "fonte_densidade": "USDA SR28 15164 (Mollusks, mussel, blue, raw)",
+   "unidades": {
+    "unidade": [
+     20.0,
+     "USDA SR28 15164 1 large"
+    ]
+   }
+  },
+  {
+   "chave": "lagosta",
+   "regex": "lagosta",
+   "alimento_id": "usda:15147",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     150.0,
+     "USDA SR28 15147 1 lobster"
+    ]
+   }
+  },
+  {
+   "chave": "caranguejo",
+   "regex": "caranguejo|siri",
+   "alimento_id": "taco:287",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     21.0,
+     "USDA SR28 15139 1 crab"
+    ]
+   }
+  },
+  {
+   "chave": "morango",
+   "regex": "morangos?",
+   "alimento_id": "taco:239",
+   "g_por_ml": 0.6424344885883347,
+   "fonte_densidade": "USDA SR28 09316 (Strawberries, raw)",
+   "unidades": {
+    "unidade": [
+     18.0,
+     "USDA SR28 09316 1 large (1-3/8\" dia)"
+    ],
+    "caixa": [
+     250,
+     "estimativa do app (bandeja)"
+    ]
+   }
+  },
+  {
+   "chave": "abacaxi",
+   "regex": "abacaxi",
+   "alimento_id": "taco:164",
+   "g_por_ml": 0.6973795435333897,
+   "fonte_densidade": "USDA SR28 09266 (Pineapple, raw, all varieties)",
+   "unidades": {
+    "unidade": [
+     905,
+     "USDA SR28 09266 1 fruit"
+    ],
+    "fatia": [
+     166.0,
+     "USDA SR28 09266 1 slice (4-2/3\" dia x 3/4\" thick)"
+    ]
+   }
+  },
+  {
+   "chave": "maracuja",
+   "regex": "maracuj[áa]",
+   "alimento_id": "taco:233",
+   "g_por_ml": 1.043956043956044,
+   "fonte_densidade": "USDA SR28 09232 (Passion-fruit juice, purple, raw)",
+   "unidades": {
+    "unidade": [
+     18,
+     "USDA polpa de 1 maracujá: não verificado; estimativa do app"
+    ]
+   }
+  },
+  {
+   "chave": "manga",
+   "regex": "\\bmangas?\\b",
+   "alimento_id": "taco:231",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     336,
+     "USDA SR28 09176 1 fruit without refuse"
+    ]
+   }
+  },
+  {
+   "chave": "maca",
+   "regex": "\\bma[çc][ãa]s?\\b",
+   "alimento_id": "taco:222",
+   "g_por_ml": 0.5283178360101437,
+   "fonte_densidade": "USDA SR28 09003 (Apples, raw, with skin)",
+   "unidades": {
+    "unidade": [
+     223.0,
+     "USDA SR28 09003 1 large (3-1/4\" dia)"
+    ]
+   }
+  },
+  {
+   "chave": "abacate",
+   "regex": "abacate",
+   "alimento_id": "taco:163",
+   "g_por_ml": 0.6339814032121724,
+   "fonte_densidade": "USDA SR28 09037 (Avocados, raw, all commercial varieties)",
+   "unidades": {
+    "unidade": [
+     201.0,
+     "USDA SR28 09037 1 avocado, NS as to Florida or California"
+    ]
+   }
+  },
+  {
+   "chave": "laranja",
+   "regex": "laranjas?\\b",
+   "alimento_id": "taco:214",
+   "g_por_ml": 0.760777683854607,
+   "fonte_densidade": "USDA SR28 09200 (Oranges, raw, all commercial varieties)",
+   "unidades": {
+    "unidade": [
+     184.0,
+     "USDA SR28 09200 1 large (3-1/16\" dia)"
+    ]
+   }
+  },
+  {
+   "chave": "limao inteiro",
+   "regex": "lim[ãa]o( siciliano| tahiti| taiti)?$|lim[õo]es",
+   "alimento_id": "taco:220",
+   "g_por_ml": 0.8960270498732037,
+   "fonte_densidade": "USDA SR28 09150 (Lemons, raw, without peel)",
+   "unidades": {
+    "unidade": [
+     58.0,
+     "USDA SR28 09150 1 fruit (2-1/8\" dia)"
+    ],
+    "fatia": [
+     7.0,
+     "USDA SR28 09150 1 wedge or slice (1/8 of one 2-1/8\" dia lemon)"
+    ]
+   }
+  },
+  {
+   "chave": "uva",
+   "regex": "\\buvas?\\b",
+   "alimento_id": "taco:256",
+   "g_por_ml": 0.6382079459002536,
+   "fonte_densidade": "USDA SR28 09132 (Grapes, red or green (European type, such as Thompson seedless), raw)",
+   "unidades": {}
+  },
+  {
+   "chave": "kiwi",
+   "regex": "kiwi",
+   "alimento_id": "taco:207",
+   "g_por_ml": 0.760777683854607,
+   "fonte_densidade": "USDA SR28 09148 (Kiwifruit, green, raw)",
+   "unidades": {
+    "unidade": [
+     69.0,
+     "USDA SR28 09148 1 fruit (2\" dia)"
+    ]
+   }
+  },
+  {
+   "chave": "pera",
+   "regex": "\\bp[êe]ras?\\b",
+   "alimento_id": "taco:242",
+   "g_por_ml": 0.591715976331361,
+   "fonte_densidade": "USDA SR28 09252 (Pears, raw)",
+   "unidades": {
+    "unidade": [
+     178.0,
+     "USDA SR28 09252 1 medium"
+    ]
+   }
+  },
+  {
+   "chave": "pessego",
+   "regex": "p[êe]ssego",
+   "alimento_id": "taco:244",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     150.0,
+     "USDA SR28 09236 1 medium (2-2/3\" dia)"
+    ]
+   }
+  },
+  {
+   "chave": "ameixa seca",
+   "regex": "ameixas? (seca|preta)",
+   "alimento_id": "usda:09291",
+   "g_por_ml": 0.7354184277261201,
+   "fonte_densidade": "USDA SR28 09291 (Plums, dried (prunes), uncooked)",
+   "unidades": {
+    "unidade": [
+     9.5,
+     "USDA SR28 09291 1 prune, pitted"
+    ]
+   }
+  },
+  {
+   "chave": "damasco",
+   "regex": "damasco",
+   "alimento_id": "usda:09032",
+   "g_por_ml": 0.5494505494505495,
+   "fonte_densidade": "USDA SR28 09032 (Apricots, dried, sulfured, uncooked)",
+   "unidades": {}
+  },
+  {
+   "chave": "tamara",
+   "regex": "t[âa]maras?",
+   "alimento_id": "usda:09087",
+   "g_por_ml": 0.6213017751479291,
+   "fonte_densidade": "USDA SR28 09087 (Dates, deglet noor)",
+   "unidades": {
+    "unidade": [
+     7.1,
+     "USDA SR28 09087 1 date, pitted"
+    ]
+   }
+  },
+  {
+   "chave": "figo seco",
+   "regex": "figos? secos?",
+   "alimento_id": "usda:09094",
+   "g_por_ml": 0.6297548605240914,
+   "fonte_densidade": "USDA SR28 09094 (Figs, dried, uncooked)",
+   "unidades": {
+    "unidade": [
+     8.4,
+     "USDA SR28 09094 1 fig"
+    ]
+   }
+  },
+  {
+   "chave": "mirtilo",
+   "regex": "mirtilo|blueberr",
+   "alimento_id": "usda:09050",
+   "g_por_ml": 0.6255283178360102,
+   "fonte_densidade": "USDA SR28 09050 (Blueberries, raw)",
+   "unidades": {}
+  },
+  {
+   "chave": "framboesa",
+   "regex": "framboesa",
+   "alimento_id": "usda:09302",
+   "g_por_ml": 0.5198647506339814,
+   "fonte_densidade": "USDA SR28 09302 (Raspberries, raw)",
+   "unidades": {}
+  },
+  {
+   "chave": "cereja",
+   "regex": "cereja",
+   "alimento_id": "usda:09070",
+   "g_por_ml": 0.5832628909551987,
+   "fonte_densidade": "USDA SR28 09070 (Cherries, sweet, raw)",
+   "unidades": {
+    "unidade": [
+     8.2,
+     "USDA SR28 09070 1 cherry"
+    ]
+   }
+  },
+  {
+   "chave": "coco",
+   "regex": "\\bcocos?\\b(?! ralado)",
+   "alimento_id": "taco:590",
+   "g_por_ml": 0.33812341504649196,
+   "fonte_densidade": "USDA SR28 12104 (Nuts, coconut meat, raw)",
+   "unidades": {
+    "unidade": [
+     397.0,
+     "USDA SR28 12104 1 medium"
+    ]
+   }
+  },
+  {
+   "chave": "beterraba",
+   "regex": "beterraba",
+   "alimento_id": "taco:98",
+   "g_por_ml": 0.5748098055790364,
+   "fonte_densidade": "USDA SR28 11080 (Beets, raw)",
+   "unidades": {
+    "unidade": [
+     82,
+     "USDA SR28 11080 1 beet"
+    ]
+   }
+  },
+  {
+   "chave": "brocolis",
+   "regex": "br[óo]colis",
+   "alimento_id": "taco:101",
+   "g_por_ml": 0.3719357565511412,
+   "fonte_densidade": "USDA SR28 11090 (Broccoli, raw)",
+   "unidades": {
+    "maco": [
+     608,
+     "USDA SR28 11090 1 bunch"
+    ]
+   }
+  },
+  {
+   "chave": "couve-flor",
+   "regex": "couve[- ]flor",
+   "alimento_id": "taco:117",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     588.0,
+     "USDA SR28 11135 1 head medium (5-6\" dia.)"
+    ]
+   }
+  },
+  {
+   "chave": "berinjela",
+   "regex": "berinjela",
+   "alimento_id": "taco:96",
+   "g_por_ml": 0.34657650042265425,
+   "fonte_densidade": "USDA SR28 11209 (Eggplant, raw)",
+   "unidades": {
+    "unidade": [
+     548,
+     "USDA SR28 11209 1 eggplant unpeeled"
+    ]
+   }
+  },
+  {
+   "chave": "abobrinha",
+   "regex": "abobrinha",
+   "alimento_id": "taco:71",
+   "g_por_ml": 0.5240912933220626,
+   "fonte_densidade": "USDA SR28 11477 (Squash, summer, zucchini, includes skin, raw)",
+   "unidades": {
+    "unidade": [
+     323.0,
+     "USDA SR28 11477 1 large"
+    ],
+    "fatia": [
+     9.9,
+     "USDA SR28 11477 1 slice"
+    ]
+   }
+  },
+  {
+   "chave": "abobora",
+   "regex": "ab[óo]bora|jerimum",
+   "alimento_id": "taco:66",
+   "g_por_ml": 0.4902789518174134,
+   "fonte_densidade": "USDA SR28 11422 (Pumpkin, raw)",
+   "unidades": {}
+  },
+  {
+   "chave": "mandioca",
+   "regex": "mandioca|macaxeira|aipim",
+   "alimento_id": "taco:130",
+   "g_por_ml": 0.8706677937447168,
+   "fonte_densidade": "USDA SR28 11134 (Cassava, raw)",
+   "unidades": {}
+  },
+  {
+   "chave": "batata doce",
+   "regex": "batatas?[- ]doces?",
+   "alimento_id": "taco:89",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     130,
+     "USDA SR28 11507 1 medium (estimativa)"
+    ]
+   }
+  },
+  {
+   "chave": "milho verde",
+   "regex": "milho verde|milho em conserva|\\bmilho\\b(?! de pipoca)",
+   "alimento_id": "taco:45",
+   "g_por_ml": 0.6931530008453085,
+   "fonte_densidade": "USDA SR28 11172 (Corn, sweet, yellow, canned, whole kernel, drained solids)",
+   "unidades": {
+    "lata": [
+     170,
+     "Quero/Predilecta 170 g drenado; consulta em loja online, 02/12/2026"
+    ]
+   }
+  },
+  {
+   "chave": "milho de pipoca",
+   "regex": "milho de pipoca|milho para pipoca|pipoca",
+   "alimento_id": "taco:61",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "ervilha",
+   "regex": "ervilhas?",
+   "alimento_id": "taco:560",
+   "g_por_ml": 0.5663567202028741,
+   "fonte_densidade": "USDA SR28 11312 (Peas, green, frozen, unprepared)",
+   "unidades": {
+    "pacote": [
+     284.0,
+     "USDA SR28 11312 1 package"
+    ],
+    "lata": [
+     170,
+     "estimativa do app, como milho em lata"
+    ]
+   }
+  },
+  {
+   "chave": "tomate pelado",
+   "regex": "tomates? pelados?",
+   "alimento_id": "taco:157",
+   "g_por_ml": 1.0143702451394758,
+   "fonte_densidade": "USDA SR28 11531 (Tomatoes, red, ripe, canned, packed in tomato juice)",
+   "unidades": {
+    "lata": [
+     400,
+     "lata de 400 g (240 g drenado); consulta em loja online, 02/12/2026"
+    ],
+    "unidade": [
+     164.0,
+     "USDA SR28 11531 1 large"
+    ]
+   }
+  },
+  {
+   "chave": "alface",
+   "regex": "alface",
+   "alimento_id": "taco:78",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "folha": [
+     10,
+     "estimativa do app"
+    ],
+    "unidade": [
+     360,
+     "USDA SR28 11253 1 head"
+    ],
+    "maco": [
+     360,
+     "USDA SR28 11253 1 head"
+    ]
+   }
+  },
+  {
+   "chave": "rucula",
+   "regex": "r[úu]cula",
+   "alimento_id": "taco:152",
+   "g_por_ml": 0.08453085376162299,
+   "fonte_densidade": "USDA SR28 11959 (Arugula, raw)",
+   "unidades": {
+    "folha": [
+     2.0,
+     "USDA SR28 11959 1 leaf"
+    ],
+    "maco": [
+     100,
+     "estimativa do app"
+    ]
+   }
+  },
+  {
+   "chave": "agriao",
+   "regex": "agri[ãa]o",
+   "alimento_id": "taco:75",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "maco": [
+     100,
+     "estimativa do app"
+    ]
+   }
+  },
+  {
+   "chave": "espinafre",
+   "regex": "espinafre",
+   "alimento_id": "taco:119",
+   "g_por_ml": 0.12679628064243448,
+   "fonte_densidade": "USDA SR28 11457 (Spinach, raw)",
+   "unidades": {
+    "maco": [
+     340.0,
+     "USDA SR28 11457 1 bunch"
+    ],
+    "folha": [
+     10.0,
+     "USDA SR28 11457 1 leaf"
+    ]
+   }
+  },
+  {
+   "chave": "couve",
+   "regex": "\\bcouve\\b(?![- ]flor)",
+   "alimento_id": "taco:115",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "folha": [
+     30,
+     "estimativa do app"
+    ],
+    "maco": [
+     200,
+     "estimativa do app"
+    ]
+   }
+  },
+  {
+   "chave": "repolho",
+   "regex": "repolho",
+   "alimento_id": "taco:149",
+   "g_por_ml": 0.37616229923922234,
+   "fonte_densidade": "USDA SR28 11109 (Cabbage, raw)",
+   "unidades": {
+    "folha": [
+     33.0,
+     "USDA SR28 11109 1 leaf, large"
+    ],
+    "unidade": [
+     908.0,
+     "USDA SR28 11109 1 head, medium (about 5-3/4\" dia)"
+    ]
+   }
+  },
+  {
+   "chave": "pepino",
+   "regex": "pepinos?",
+   "alimento_id": "taco:142",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "vagem",
+   "regex": "vagens?",
+   "alimento_id": "taco:162",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "aspargos",
+   "regex": "aspargos?",
+   "alimento_id": "usda:11011",
+   "g_por_ml": 0.5663567202028741,
+   "fonte_densidade": "USDA SR28 11011 (Asparagus, raw)",
+   "unidades": {
+    "unidade": [
+     16.0,
+     "USDA SR28 11011 1 spear, medium (5-1/4\" to 7\" long)"
+    ]
+   }
+  },
+  {
+   "chave": "champignon",
+   "regex": "champignon|cogumelos?|shitake|shiitake|shimeji",
+   "alimento_id": "usda:11260",
+   "g_por_ml": 0.2958579881656805,
+   "fonte_densidade": "USDA SR28 11260 (Mushrooms, white, raw)",
+   "unidades": {
+    "unidade": [
+     23.0,
+     "USDA SR28 11260 1 large"
+    ],
+    "fatia": [
+     6.0,
+     "USDA SR28 11260 1 slice"
+    ],
+    "vidro": [
+     100,
+     "estimativa do app (drenado)"
+    ],
+    "lata": [
+     100,
+     "estimativa do app (drenado)"
+    ]
+   }
+  },
+  {
+   "chave": "palmito",
+   "regex": "palmito",
+   "alimento_id": "taco:139",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "vidro": [
+     300,
+     "estimativa do app (drenado)"
+    ]
+   }
+  },
+  {
+   "chave": "azeitona",
+   "regex": "azeitonas?",
+   "alimento_id": "taco:521",
+   "g_por_ml": 0.567951318458418,
+   "fonte_densidade": "USDA SR28 09193 (Olives, ripe, canned (small-extra large))",
+   "unidades": {
+    "unidade": [
+     4.4,
+     "USDA SR28 09193 1 large"
+    ]
+   }
+  },
+  {
+   "chave": "picles",
+   "regex": "picles|pepino em conserva",
+   "alimento_id": "usda:11941",
+   "g_por_ml": 0.6551141166525782,
+   "fonte_densidade": "USDA SR28 11941 (Pickles, cucumber, sour)",
+   "unidades": {
+    "unidade": [
+     135.0,
+     "USDA SR28 11941 1 large (4\" long)"
+    ],
+    "fatia": [
+     7.0,
+     "USDA SR28 11941 1 slice"
+    ]
+   }
+  },
+  {
+   "chave": "alcaparra",
+   "regex": "alcaparras?",
+   "alimento_id": "usda:02054",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "cebolinha verde",
+   "regex": "cebolinha",
+   "alimento_id": "taco:108",
+   "g_por_ml": 0.42265426880811496,
+   "fonte_densidade": "USDA SR28 11291 (Onions, spring or scallions (includes tops and bulb), raw)",
+   "unidades": {
+    "unidade": [
+     25.0,
+     "USDA SR28 11291 1 large"
+    ],
+    "maco": [
+     100,
+     "estimativa do app"
+    ],
+    "ramo": [
+     15,
+     "USDA SR28 11291 1 medium"
+    ]
+   }
+  },
+  {
+   "chave": "alho-poro",
+   "regex": "alho[- ]por[óo]",
+   "alimento_id": "taco:83",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     90,
+     "USDA SR28 11246 1 leek (estimativa)"
+    ]
+   }
+  },
+  {
+   "chave": "gengibre",
+   "regex": "gengibre",
+   "alimento_id": "usda:11216",
+   "g_por_ml": 0.40567951318458423,
+   "fonte_densidade": "USDA SR28 11216 (Ginger root, raw)",
+   "unidades": {
+    "fatia": [
+     2.2,
+     "USDA SR28 11216 5 slices (1\" dia)"
+    ],
+    "unidade": [
+     11,
+     "USDA SR28 11216 5 slices"
+    ],
+    "pedaco": [
+     11,
+     "estimativa do app"
+    ]
+   }
+  },
+  {
+   "chave": "gergelim",
+   "regex": "gergelim",
+   "alimento_id": "taco:593",
+   "g_por_ml": 0.6086221470836856,
+   "fonte_densidade": "USDA SR28 12023 (Seeds, sesame seeds, whole, dried)",
+   "unidades": {}
+  },
+  {
+   "chave": "chia",
+   "regex": "\\bchia\\b",
+   "alimento_id": "usda:12006",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "linhaca",
+   "regex": "linha[çc]a",
+   "alimento_id": "taco:594",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "quinoa",
+   "regex": "quinoa|quinua",
+   "alimento_id": "usda:20035",
+   "g_por_ml": 0.7185122569737955,
+   "fonte_densidade": "USDA SR28 20035 (Quinoa, uncooked)",
+   "unidades": {}
+  },
+  {
+   "chave": "grao-de-bico",
+   "regex": "gr[ãa]o[- ]de[- ]bico",
+   "alimento_id": "taco:575",
+   "g_por_ml": 0.8453085376162299,
+   "fonte_densidade": "USDA SR28 16056 (Chickpeas (garbanzo beans, bengal gram), mature seeds, raw)",
+   "unidades": {}
+  },
+  {
+   "chave": "lentilha",
+   "regex": "lentilhas?",
+   "alimento_id": "taco:578",
+   "g_por_ml": 0.8114961961115807,
+   "fonte_densidade": "USDA SR28 16069 (Lentils, raw)",
+   "unidades": {}
+  },
+  {
+   "chave": "polvilho",
+   "regex": "polvilho|f[ée]cula de mandioca|goma de tapioca",
+   "alimento_id": "taco:146",
+   "g_por_ml": 0.5409974640743872,
+   "fonte_densidade": "USDA SR28 20027 (Cornstarch)",
+   "unidades": {}
+  },
+  {
+   "chave": "tapioca granulada",
+   "regex": "tapioca granulada|sagu",
+   "alimento_id": "usda:20068",
+   "g_por_ml": 0.6424344885883347,
+   "fonte_densidade": "USDA SR28 20068 (Tapioca, pearl, dry)",
+   "unidades": {}
+  },
+  {
+   "chave": "macarrao",
+   "regex": "macarr[ãa]o|espaguete|talharim|penne|massa (seca|para|de )|fusilli|parafuso|lasanha",
+   "alimento_id": "taco:40",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "pacote": [
+     500,
+     "estimativa do app (pacote padrão)"
+    ]
+   }
+  },
+  {
+   "chave": "pao frances",
+   "regex": "p[ãa]es? franc[êe]s(es)?|p[ãa]ozinho|p[ãa]o de sal",
+   "alimento_id": "taco:53",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     50,
+     "POF/IBGE: pão de sal, unidade"
+    ]
+   }
+  },
+  {
+   "chave": "pao",
+   "regex": "\\bp[ãa]o\\b|p[ãa]es\\b",
+   "alimento_id": "taco:53",
+   "g_por_ml": 0.19019442096365174,
+   "fonte_densidade": "USDA SR28 18069 (Bread, white, commercially prepared (includes soft bread crumbs))",
+   "unidades": {
+    "fatia": [
+     25,
+     "POF/IBGE: pão de forma, fatia"
+    ]
+   }
+  },
+  {
+   "chave": "biscoito",
+   "regex": "biscoitos?|bolachas?|cookies?",
+   "alimento_id": "taco:8",
+   "g_por_ml": 0.33812341504649196,
+   "fonte_densidade": "USDA SR28 18212 (Cookies, vanilla wafers, lower fat)",
+   "unidades": {
+    "unidade": [
+     5,
+     "estimativa do app"
+    ],
+    "pacote": [
+     200,
+     "Tostines maisena 200 g; consulta em loja online, 02/12/2026"
+    ]
+   }
+  },
+  {
+   "chave": "torrada",
+   "regex": "torradas?",
+   "alimento_id": "taco:63",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     10,
+     "estimativa do app"
+    ]
+   }
+  },
+  {
+   "chave": "tortilla",
+   "regex": "tortilla|rap10|wrap",
+   "alimento_id": "usda:18364",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     48,
+     "USDA SR28 18364 1 tortilla"
+    ]
+   }
+  },
+  {
+   "chave": "pasta de amendoim",
+   "regex": "pasta de amendoim|manteiga de amendoim",
+   "alimento_id": "usda:16398",
+   "g_por_ml": 1.0818120351588911,
+   "fonte_densidade": "USDA SR28 16398 (Peanut butter, smooth style, without salt)",
+   "unidades": {}
+  },
+  {
+   "chave": "doce de leite",
+   "regex": "doce de leite",
+   "alimento_id": "taco:501",
+   "g_por_ml": 1.4327979712595098,
+   "fonte_densidade": "USDA SR28 19296 (Honey)",
+   "unidades": {
+    "lata": [
+     395,
+     "estimativa do app, como leite condensado"
+    ]
+   }
+  },
+  {
+   "chave": "goiabada",
+   "regex": "goiabada",
+   "alimento_id": "taco:198",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "geleia",
+   "regex": "gel[ée]ia",
+   "alimento_id": "usda:19297",
+   "g_por_ml": 1.352265043948614,
+   "fonte_densidade": "USDA SR28 19297 (Jams and preserves)",
+   "unidades": {}
+  },
+  {
+   "chave": "melado",
+   "regex": "melado|melaço",
+   "alimento_id": "taco:508",
+   "g_por_ml": 1.4243448858833474,
+   "fonte_densidade": "USDA SR28 19304 (Molasses)",
+   "unidades": {}
+  },
+  {
+   "chave": "xarope de bordo",
+   "regex": "maple|xarope de bordo",
+   "alimento_id": "usda:19353",
+   "g_por_ml": 1.352265043948614,
+   "fonte_densidade": "USDA SR28 19353 (Syrups, maple)",
+   "unidades": {}
+  },
+  {
+   "chave": "adocante",
+   "regex": "ado[çc]ante",
+   "alimento_id": "usda:19868",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     1,
+     "USDA SR28 19868 1 packet"
+    ]
+   }
+  },
+  {
+   "chave": "marshmallow",
+   "regex": "marshmallow",
+   "alimento_id": "usda:19116",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     7.2,
+     "USDA SR28 19116 1 regular"
+    ]
+   }
+  },
+  {
+   "chave": "chocolate ao leite",
+   "regex": "chocolate ao leite|bombons?|barra de chocolate|chocolate$|chocolate (picado|derretido|granulado|em barra)",
+   "alimento_id": "taco:495",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "barra": [
+     90,
+     "estimativa do app (barra de 90 g)"
+    ],
+    "unidade": [
+     20,
+     "estimativa do app (bombom)"
+    ]
+   }
+  },
+  {
+   "chave": "gordura vegetal",
+   "regex": "gordura vegetal|gordura hidrogenada",
+   "alimento_id": "usda:04615",
+   "g_por_ml": 0.865449628127113,
+   "fonte_densidade": "USDA SR28 04615 (Shortening, vegetable, household, composite)",
+   "unidades": {}
+  },
+  {
+   "chave": "pesto",
+   "regex": "pesto",
+   "alimento_id": "usda:06626",
+   "g_por_ml": 1.0650887573964498,
+   "fonte_densidade": "USDA SR28 06626 (Sauce, pesto, ready-to-serve, refrigerated)",
+   "unidades": {}
+  },
+  {
+   "chave": "molho barbecue",
+   "regex": "barbecue|barbecue",
+   "alimento_id": "usda:06150",
+   "g_por_ml": 1.149425287356322,
+   "fonte_densidade": "USDA SR28 06150 (Sauce, barbecue)",
+   "unidades": {}
+  },
+  {
+   "chave": "molho de pimenta",
+   "regex": "molho de pimenta|tabasco",
+   "alimento_id": "usda:06168",
+   "g_por_ml": 0.9533468559837729,
+   "fonte_densidade": "USDA SR28 06168 (Sauce, ready-to-serve, pepper or hot)",
+   "unidades": {}
+  },
+  {
+   "chave": "vinagre balsamico",
+   "regex": "bals[âa]mico",
+   "alimento_id": "usda:02069",
+   "g_por_ml": 1.0818120351588911,
+   "fonte_densidade": "USDA SR28 02069 (Vinegar, balsamic)",
+   "unidades": {}
+  },
+  {
+   "chave": "teriyaki",
+   "regex": "teriyaki|tar[êe]",
+   "alimento_id": "usda:06112",
+   "g_por_ml": 1.2170385395537526,
+   "fonte_densidade": "USDA SR28 06112 (Sauce, teriyaki, ready-to-serve)",
+   "unidades": {}
+  },
+  {
+   "chave": "agua de coco",
+   "regex": "[áa]gua de coco",
+   "alimento_id": "taco:478",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "suco de maracuja",
+   "regex": "suco de maracuj[áa]",
+   "alimento_id": "usda:09232",
+   "g_por_ml": 1.043956043956044,
+   "fonte_densidade": "USDA SR28 09232 (Passion-fruit juice, purple, raw)",
+   "unidades": {}
+  },
+  {
+   "chave": "tucupi",
+   "regex": "tucupi",
+   "alimento_id": "taco:552",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "caldo de legumes",
+   "regex": "caldo de legumes|caldo de camar[ãa]o|caldo de peixe|caldo caseiro|caldo$",
+   "alimento_id": "taco:325",
+   "g_por_ml": 1.0143702451394758,
+   "fonte_densidade": "USDA SR28 06172 (Soup, stock, chicken, home-prepared)",
+   "unidades": {
+    "tablete": [
+     9.5,
+     "Knorr/Maggi 57 g com 6 tabletes; consulta em loja online, 02/12/2026"
+    ]
+   }
+  },
+  {
+   "chave": "glutamato",
+   "regex": "glutamato|aji[- ]no[- ]moto",
+   "alimento_id": "usda:02047",
+   "g_por_ml": 1.2170385395537526,
+   "fonte_densidade": "USDA SR28 02047 (Salt, table)",
+   "unidades": {}
+  },
+  {
+   "chave": "leite de soja",
+   "regex": "leite de soja|bebida de soja|extrato de soja",
+   "alimento_id": "taco:582",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "tofu",
+   "regex": "tofu",
+   "alimento_id": "taco:584",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "iogurte grego",
+   "regex": "iogurte grego",
+   "alimento_id": "taco:448",
+   "g_por_ml": 1.0355029585798816,
+   "fonte_densidade": "USDA SR28 01116 (Yogurt, plain, whole milk, 8 grams protein per 8 ounce)",
+   "unidades": {
+    "pote": [
+     100,
+     "estimativa do app"
+    ],
+    "unidade": [
+     100,
+     "estimativa do app"
+    ]
+   }
+  },
+  {
+   "chave": "granola",
+   "regex": "granola",
+   "alimento_id": "taco:24",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "farinha integral",
+   "regex": "farinha (de trigo )?integral",
+   "alimento_id": "taco:35",
+   "g_por_ml": 0.5283178360101437,
+   "fonte_densidade": "USDA SR28 20081 (Wheat flour, white, all-purpose, enriched, bleached)",
+   "unidades": {}
+  },
+  {
+   "chave": "farinha generica",
+   "regex": "\\bfarinha\\b",
+   "alimento_id": "taco:35",
+   "g_por_ml": 0.5283178360101437,
+   "fonte_densidade": "USDA SR28 20081 (Wheat flour, white, all-purpose, enriched, bleached)",
+   "unidades": {}
+  },
+  {
+   "chave": "frutas cristalizadas",
+   "regex": "frutas? cristalizadas?",
+   "alimento_id": "taco:224",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {}
+  },
+  {
+   "chave": "ovos de codorna",
+   "regex": "ovos? de codorna",
+   "alimento_id": "taco:485",
+   "g_por_ml": null,
+   "fonte_densidade": null,
+   "unidades": {
+    "unidade": [
+     10,
+     "estimativa do app"
+    ]
+   }
+  }
+ ]
+}

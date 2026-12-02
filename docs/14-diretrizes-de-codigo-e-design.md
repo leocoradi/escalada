@@ -1,0 +1,109 @@
+# 14 · Diretrizes de código e design
+
+## Objetivo
+
+Registrar como o código do Escalada é escrito e como a interface é desenhada. O usuário pediu (02/12/2026) a lógica de programação do repositório [ponytail](https://github.com/DietrichGebert/ponytail) e, para a aparência, os repositórios [modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance), [taste-skill](https://github.com/Leonxlnx/taste-skill) e [impeccable](https://github.com/pbakaus/impeccable). Três deles são escritos para web; este documento traduz para Flutter o que se aplica e lista o que fica de fora. Cores e fontes pertencem ao manual da marca ([brand/manual](../brand/manual/manual-da-marca.html)); este documento só diz como elas entram no código.
+
+Versões lidas em 02/12/2026: ponytail 5 (skill `ponytail`, `ponytail-review`, `ponytail-debt`), impeccable 4.13.0, taste-skill 2.5.1, modern-web-guidance com `skill-version 2026_11_26`.
+
+## Decisões
+
+| Decisão | Motivo |
+|---|---|
+| O ponytail vale integralmente para o código | É um método de trabalho, sem stack própria; não conflita com Flutter. |
+| Da parte visual, a base é a referência Android do impeccable | É o único dos três com regras para app nativo (Material 3, Flutter incluído). |
+| Do taste-skill, só a camada de texto e de microinteração | O resto é para site de empresa (hero, seções, fotos de banco, efeitos de shader). |
+| Do modern-web-guidance, só os princípios de acessibilidade e cor | As APIs (CSS, `<dialog>`, `popover`, container queries) não existem em Flutter. |
+| Material 3 do pacote `material_ui`, tema em [`lib/tema.dart`](../lib/tema.dart) | No Flutter 3.50 o Material saiu do framework para esse pacote. Um tema único evita cor e raio soltos nas telas. |
+
+## Requisitos
+
+### 1. Código (ponytail)
+
+Antes de escrever, ler a tarefa e o código que ela toca e listar onde a mudança precisa chegar: chamadores, testes, migrações do drift, `AndroidManifest.xml`, documentação. Depois, parar no primeiro degrau que resolve por completo:
+
+1. Precisa existir? O que ninguém pediu fica fora e é citado em uma linha no PR.
+2. Já existe no projeto (repositório, helper, widget, padrão)? Usar do mesmo jeito.
+3. Flutter, Dart ou Material já fazem? Usar (`showDatePicker`, `showModalBottomSheet`, `SnackBar`, `Isolate.run`).
+4. Dependência já instalada? Usar. Não adicionar pacote para poucas linhas (exemplo: o UUID v4 está em [`lib/util/ids.dart`](../lib/util/ids.dart), 10 linhas, sem pacote `uuid`).
+5. Cabe em uma linha legível? Uma linha.
+6. Só então, o mínimo de código novo.
+
+Regras que valem sempre:
+
+- Terminar tudo que a tarefa exige, inclusive chamadores e testes quebrados pela mudança.
+- Sem abstração, interface com uma implementação só, opção ou configuração "para depois". Manter as camadas do doc [02](02-arquitetura.md): telas → regras de domínio (Dart puro) → repositórios → banco; Health Connect só pelo serviço dele.
+- Lógica não trivial (condicional, laço, parser, dinheiro, segurança, migração, importação de dados) leva um teste pequeno em `test/`.
+- Atalho com limite conhecido leva o comentário `// shortcut: <limite>, <quando evoluir>`. A lista de atalhos sai de `git grep -nE '// ?shortcut:'`.
+- Comentário explica só o porquê que o código não mostra, em português.
+- Nunca cortar: validação de dado externo (Health Connect, Open Food Facts, arquivo de backup), tratamento de erro que evita perda de dados, segurança, acessibilidade.
+- Revisão de PR na ordem do `ponytail-review`: correto, seguro, aguenta a carga (aqui: um usuário, um aparelho), testado, rápido, enxuto. Cada achado com um caso concreto.
+
+Nomes em português no domínio (tabelas, classes, telas), como nos docs. APIs de terceiros mantêm o nome original.
+
+### 2. Interface: o que vem do impeccable (Android)
+
+O app está no modo **Operate** do impeccable: a pessoa está numa tarefa (registrar comida, série, hábito). Familiaridade é qualidade; a marca aparece em detalhes precisos, não em decoração.
+
+| Regra do impeccable | Como fica no Flutter |
+|---|---|
+| Material 3 governa estrutura, navegação e interação | `NavigationBar` com 5 destinos (doc [03](03-ux-ui.md)), `AppBar`, `FloatingActionButton.extended` para a ação principal da tela, `showModalBottomSheet`, `AlertDialog` só para decisão que precisa interromper (restaurar backup, excluir). |
+| Voltar do sistema sempre funciona | Sem `PopScope(canPop: false)` fora de formulário com dado não salvo. |
+| Edge-to-edge e insets | `SafeArea` e `MediaQuery.viewInsetsOf(context)` nas folhas com teclado. |
+| Alvo de toque de 48 × 48 dp | `minimumSize: Size(64, 48)` nos botões do tema; `ListTile` já tem 48 dp. |
+| Escala de tipo do Material, em sp | Só `Theme.of(context).textTheme.<papel>`; nunca `fontSize` na tela. Mapeamento do manual: `headlineMedium` Cinzel 28, `titleLarge` Cinzel 20, `displaySmall` Inter 32 (número de destaque), `bodyLarge` Inter 16, `labelMedium` Inter 12. |
+| Papéis de cor, não hex na tela | `colorScheme.primary`, `onSurfaceVariant`, `surfaceContainer`... Cores dos macros por `Theme.of(context).extension<CoresMacros>()`. Hex só em `tema.dart`. |
+| Tema escuro de primeira classe | Dois esquemas completos no `tema.dart`; o escuro é o principal (manual). |
+| Dynamic Color (Material You) "onde couber" | **Não usado**: a paleta de mármore e louro é a identidade do app. |
+| Elevação tonal, sem sombra arbitrária | `Card(elevation: 0)` com `surfaceContainer`. |
+| Snackbar para aviso passageiro | `SnackBar` flutuante, com "Desfazer" onde a ação for reversível. |
+| Movimento Material, respeitando "Remover animações" | Transições padrão do `MaterialPageRoute`. Animação própria checa `MediaQuery.disableAnimationsOf(context)` (doc [03](03-ux-ui.md), fluxo 5). |
+| Todo componente tem estados (padrão, foco, desabilitado, carregando, erro, vazio) | Botão desabilitado durante tarefa longa, `LinearProgressIndicator` na `AppBar`, texto de lista vazia que ensina o próximo passo, erro do campo no `errorText`. |
+| Estado vazio ensina a interface | Exemplo: "Nenhum peso ainda. Registre o primeiro pelo botão abaixo...". |
+| Verificar no aparelho, com tema escuro e fonte 1,3× | Checklist do doc [15](15-build-e-assinatura.md). |
+
+Proibições do `craft-floor` do impeccable que valem para app: cards iguais de ícone + título + texto como estrutura da tela; card dentro de card; texto em gradiente; barra colorida de um lado só de um card; vidro e blur decorativos; emoji no lugar de ícone (usar `Icons.*` do Material, um traço só); fonte de display em botão, rótulo ou número (Cinzel só em título curto, como o manual já diz).
+
+### 3. Interface: o que vem do taste-skill
+
+| Regra | Como fica no app |
+|---|---|
+| Texto direto, sem frase de efeito; cada título nomeia uma coisa | Títulos de tela e seção são substantivos: "Peso", "Histórico", "Refeições". |
+| Botão = verbo + o que a pessoa recebe, 1 a 5 palavras | "Registrar peso", "Exportar backup", "Restaurar". Nunca "Saiba mais" ou "OK" solto. |
+| Uma ação principal por tela, com a mesma palavra em todo lugar | Um FAB por tela; o mesmo verbo no FAB, na folha e no aviso. |
+| Interface 90 a 95% neutra, um acento só | Louro (escuro) ou bronze (claro) só em botão principal, seleção e estado; macros têm as cores de dados do manual. |
+| Nunca violeta ou lavanda | Já garantido pela paleta. |
+| Microinteração com tempos curtos (150 ms entrada, 120 ms saída, 90 ms toque) | O ripple e as transições do Material já ficam nessa faixa; animação própria usa `Durations.short3`/`short4` (150/200 ms). |
+| Movimento só com propósito; nada se move ao rolar | Sem animação de entrada em lista nem parallax. |
+| Erro abaixo do campo, só ao enviar | `errorText` preenchido no "Salvar", não a cada tecla. |
+| Rótulo visível em todo campo | `InputDecoration(labelText: ...)` sempre; sem campo só com placeholder. |
+
+### 4. Interface: o que vem do modern-web-guidance
+
+| Princípio | Como fica no app |
+|---|---|
+| Contraste 4,5:1 em texto e 3:1 em borda de componente e ícone | Pares conferidos no manual; os tons do tema claro que não estão no manual foram calculados: `onSurfaceVariant` #4A5058 sobre Calcário 7,2:1, erro #9A3B2A 6,1:1, `outline` #6B7178 4,4:1. |
+| Respeitar o tamanho de texto do sistema | Tipos em sp pelo `textTheme`; nada de `textScaler` fixo. |
+| Nome acessível para todo controle | `tooltip` em botão só de ícone; `semanticsLabel` em indicador de progresso. |
+| Anúncio de erro e mudança de estado | `SnackBar` e `errorText` são lidos pelo TalkBack. |
+| Informação não depende só de cor | Barra de macro acima da meta muda de padrão, não só de cor (doc [03](03-ux-ui.md)). |
+| Gráfico tem tabela equivalente | "Ver dados" em cada gráfico do Progresso (doc [03](03-ux-ui.md)). |
+
+## Fora de escopo (não se aplica ao Flutter)
+
+- **modern-web-guidance**: quase todo o conteúdo é API de navegador: `<dialog>`, `popover`, `:has()`, container queries, `@layer`, view transitions, scroll-driven animations, `color-scheme`, `forced-colors`, `<meta name="text-scale">`, Core Web Vitals, PWA, WebMCP, web components, extensões do Chrome. A ferramenta `npx modern-web-guidance` também não se aplica, porque só busca guias para web.
+- **taste-skill**: estrutura de site (hero, "uma seção por tela", bordas iguais em 1440 px), fotografias e ícones de marcas reais, efeitos de shader e WebGL, "momentos" de página, hover (não existe em toque), endereço e contato, o portão de verificação `gate.mjs` que roda num Chrome.
+- **impeccable**: comandos que dependem do navegador (`live`, `generate`, `impeccable shot`, detector de CSS), modos Persuade e Experience, conselho de tablet e dobráveis (o app roda em um celular; a tela continua sem quebrar em outros tamanhos porque usa só layouts flexíveis do Material).
+- **ponytail**: os hooks e a barra de status são para o agente de código, não para o app.
+
+## Em aberto
+
+- Trocar tema claro/escuro manualmente em Ajustes (doc [03](03-ux-ui.md)) entra na fase 1.
+- Ícone monocromático do Android 13+ ainda não existe (brand/final/LEIA-ME.md).
+
+## Fontes
+
+- ponytail, `skills/ponytail/SKILL.md`, `skills/ponytail-review/SKILL.md`, `skills/ponytail-debt/SKILL.md`: https://github.com/DietrichGebert/ponytail
+- impeccable, `reference/android.md`, `reference/operate.md`, `reference/craft-floor.md`, `reference/audit.native.md`: https://github.com/pbakaus/impeccable
+- taste-skill, `references/copy.md`, `references/system.md`, `references/motion.md`: https://github.com/Leonxlnx/taste-skill
+- modern-web-guidance, `guides/accessibility/accessibility.md`, `guides/visual-design/color.md`, `guides/accessibility/respect-os-text-scale.md`: https://github.com/GoogleChrome/modern-web-guidance

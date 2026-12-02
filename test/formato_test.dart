@@ -1,0 +1,31 @@
+import 'package:escalada/util/formato.dart';
+import 'package:escalada/util/ids.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('lerDecimal aceita vírgula e ponto e recusa texto', () {
+    expect(lerDecimal('82,4'), 82.4);
+    expect(lerDecimal(' 82.4 '), 82.4);
+    expect(lerDecimal('80'), 80);
+    expect(lerDecimal(''), isNull);
+    expect(lerDecimal('8,2,4'), isNull);
+    expect(lerDecimal('abc'), isNull);
+  });
+
+  test('decimal usa vírgula e arredonda', () {
+    expect(decimal(82.44), '82,4');
+    expect(decimal(82.46), '82,5');
+  });
+
+  test('novoId gera UUID v4 válido e único', () {
+    final re = RegExp(
+        r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$');
+    final ids = List.generate(1000, (_) => novoId());
+    expect(ids.every(re.hasMatch), isTrue);
+    expect(ids.toSet(), hasLength(1000));
+  });
+
+  test('dataLocal usa o dia local', () {
+    expect(dataLocal(DateTime(2026, 1, 5, 23, 59)), '2026-01-05');
+  });
+}
