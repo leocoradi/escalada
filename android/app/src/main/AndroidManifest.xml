@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Health Connect: só os tipos usados (doc 05). Fase 0: peso. -->
     <uses-permission android:name="android.permission.health.READ_WEIGHT" />
     <uses-permission android:name="android.permission.health.WRITE_WEIGHT" />
@@ -73,6 +74,17 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- O ML Kit (código de barras e texto do rótulo) manda métricas de uso ao
+             Google pelo backend "cct" da biblioteca datatransport (doc 05). Sem o
+             registro do backend, a biblioteca descarta os eventos sem enviar. -->
+        <service
+            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
+                tools:node="remove" />
+        </service>
     </application>
     <queries>
         <intent>
