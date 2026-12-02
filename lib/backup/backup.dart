@@ -11,10 +11,11 @@ import 'formato_backup.dart';
 class ResumoBackup {
   ResumoBackup(this.conteudo)
       : geradoEm = DateTime.parse(conteudo['gerado_em'] as String),
-        pesos = (conteudo['medidas'] as List).length;
+        pesos = (conteudo['medidas'] as List).length,
+        alimentos = ((conteudo['alimentos'] as List?) ?? const []).length;
   final Map<String, Object?> conteudo;
   final DateTime geradoEm;
-  final int pesos;
+  final int pesos, alimentos;
 }
 
 /// Exporta e restaura os dados do usuário. O arquivo é o JSON das tabelas,
@@ -25,6 +26,9 @@ class Backup {
 
   static const chaveUltimoBackup = 'ultimo_backup_em';
 
+  /// Catálogos vêm no APK e não entram no backup (doc 04).
+  static const _catalogos = ['taco', 'pof'];
+
   Future<Uint8List> exportar(String senha) async {
     final conteudo = <String, Object?>{
       'formato': 1,
@@ -34,6 +38,13 @@ class Backup {
       'vinculos_hc': [
         for (final v in await db.select(db.vinculosHc).get()) v.toJson()
       ],
+      'alimentos': [
+        for (final a in await (db.select(db.alimentos)
+                  ..where((a) => a.origem.isNotIn(_catalogos)))
+                .get())
+          a.toJson()
+      ],
+      'porcoes': [for (final p in await db.select(db.porcoes).get()) p.toJson()],
     };
     // PBKDF2 leva segundos: fora da thread da interface.
     final arquivo =
@@ -70,12 +81,16 @@ class Backup {
     await File('${pasta.path}/antes-da-restauracao.escalada')
         .writeAsBytes(copia, flush: true);
 
-    final (medidas, vinculos) = _linhas(r.conteudo);
+    final (medidas, vinculos, alimentos, porcoes) = _linhas(r.conteudo);
     await db.transaction(() async {
       await db.delete(db.vinculosHc).go();
       await db.delete(db.medidas).go();
+      await db.delete(db.porcoes).go();
+      await (db.delete(db.alimentos)..where((a) => a.origem.isNotIn(_catalogos))).go();
       await db.batch((b) {
         b.insertAll(db.medidas, medidas);
+        b.insertAll(db.alimentos, alimentos);
+        b.insertAll(db.porcoes, porcoes);
         // Registros do app voltam como pendentes e são reenviados ao Health
         // Connect com o mesmo clientRecordId, sem duplicar (doc 04, item 5).
         b.insertAll(db.vinculosHc, [
@@ -86,7 +101,10 @@ class Backup {
     });
   }
 
-  static (List<Medida>, List<VinculosHcData>) _linhas(Map<String, Object?> c) => (
+  // Backup do esquema 1 não tem alimentos nem porções.
+  static (List<Medida>, List<VinculosHcData>, List<Alimento>, List<Porcao>) _linhas(
+          Map<String, Object?> c) =>
+      (
         [
           for (final m in c['medidas'] as List)
             Medida.fromJson(m as Map<String, dynamic>)
@@ -94,6 +112,14 @@ class Backup {
         [
           for (final v in c['vinculos_hc'] as List)
             VinculosHcData.fromJson(v as Map<String, dynamic>)
+        ],
+        [
+          for (final a in (c['alimentos'] as List?) ?? const [])
+            Alimento.fromJson(a as Map<String, dynamic>)
+        ],
+        [
+          for (final p in (c['porcoes'] as List?) ?? const [])
+            Porcao.fromJson(p as Map<String, dynamic>)
         ],
       );
 }

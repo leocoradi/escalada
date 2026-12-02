@@ -103,7 +103,7 @@ Licença é informativa; o critério é manutenção recente.
 | [plus_plugins](https://github.com/fluttercommunity/plus_plugins) (`share_plus`, `package_info_plus`) | BSD-3-Clause | 2026-11-30 | Exportar backup, versão do app | — |
 | [flutter_local_notifications](https://github.com/MaikuB/flutter_local_notifications) | API retornou sem licença (não verificado) | 2026-11-30 | Lembretes (Depois) | — |
 | [mobile_scanner](https://github.com/juliansteenbakker/mobile_scanner) | BSD-3-Clause | 2026-12-01 | Código de barras (MVP) | CameraX/ML Kit |
-| [openfoodfacts-dart](https://github.com/openfoodfacts/openfoodfacts-dart) | Apache-2.0 | 2026-11-30 | Cliente da API Open Food Facts (MVP) | Biblioteca oficial |
+| [openfoodfacts-dart](https://github.com/openfoodfacts/openfoodfacts-dart) | Apache-2.0 | 2026-11-30 | Cliente da API Open Food Facts (MVP) | Biblioteca oficial. **Não usada** (02/12/2026): o app faz uma só chamada GET, escrita com `dart:io` |
 | [Tabler Icons](https://github.com/tabler/tabler-icons) | MIT | 2026-12-01 | Ícones extras, se os Material Icons não bastarem | Opcional |
 
 As bibliotecas web levantadas na primeira versão (Vite, Dexie, uPlot, Chart.js e outras) saíram desta tabela com a troca para Flutter; continuam citadas em [11](11-referencias-open-source.md) quando aparecem nos projetos de referência.

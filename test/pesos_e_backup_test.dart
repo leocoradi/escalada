@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:escalada/backup/backup.dart';
+import 'package:escalada/dados/alimentos.dart';
 import 'package:escalada/dados/banco.dart';
 import 'package:escalada/dados/pesos.dart';
+import 'package:escalada/externo/open_food_facts.dart';
 import 'package:escalada/saude/health_connect.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -92,5 +94,25 @@ void main() {
     expect(lista.map((m) => m.valor), [82.0, 82.4]);
     expect((await vinculos()).map((v) => v.estado).toSet(), {'pendente'});
   }, timeout: const Timeout(Duration(minutes: 2)));
-}
 
+  test('produto do Open Food Facts vira alimento não conferido com porção, '
+      'e entra no backup', () async {
+    final repo = RepositorioAlimentos(db);
+    const p = ProdutoOff(
+        codigo: '7891000100103', nome: 'Biscoito', base: '100g',
+        kcal: 500, proteinaG: 10, carboidratoG: 60, gorduraG: 20,
+        porcaoNome: '30 g', porcaoG: 30);
+    final a = await repo.salvarDoOff(p);
+    expect(a.conferido, isFalse);
+    expect((await repo.porCodigo('7891000100103'))!.id, a.id);
+    expect((await db.select(db.porcoes).get()).single.gramas, 30);
+    expect(await repo.observarContagemOff().first, (total: 1, completos: 1));
+
+    final backup = Backup(db);
+    final resumo =
+        await backup.abrir(await backup.exportar('senha-de-teste-longa'), 'senha-de-teste-longa');
+    expect(resumo.alimentos, 1);
+    await backup.restaurar(resumo, 'senha-de-teste-longa', Directory.systemTemp.createTempSync());
+    expect((await db.select(db.porcoes).get()).single.alimentoId, a.id);
+  }, timeout: const Timeout(Duration(minutes: 2)));
+}

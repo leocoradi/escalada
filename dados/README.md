@@ -13,6 +13,7 @@ Base de alimentos e pratos pronta para importar no build do app. Gerada em 02/12
 | `medidas_conferencia.csv` | Comparação da tabela com 680 pesos declarados nas próprias receitas do afrodite. |
 | `alimentos_usda_complemento.json` | Macros por 100 g da USDA SR28 para 89 ingredientes que a TACO não tem (leite fluido, queijos importados, ervas, bebidas, frutas secas e outros). |
 | `receitas_afrodite_calculadas.json` | 585 receitas do afrodite com macros estimados (424 completas, 161 parciais), alérgenos e tipo de refeição. |
+| `exercicios.json` | 876 exercícios do free-exercise-db (Unlicense) com músculos, equipamento, categoria, força, nível e mecânica traduzidos; nome e instruções em inglês. Versão = SHA-256 do arquivo de origem. Gerado por `scripts/importar_exercicios.py` (teste em `scripts/test_importar_exercicios.py`). As imagens não estão aqui: ficam para a fase 1, quando o catálogo entra no app. |
 | `scripts/` | `norm_taco.py` (normaliza a TACO), `pratos_spec.py` (lista de pratos e gramas), `build_base.py` (calcula pratos e alérgenos), `validar.py` (conferências). |
 
 Fonte dos valores: TACO 4ª ed. revisada e ampliada, NEPA/UNICAMP, 2011, "reprodução parcial ou total permitida, desde que citada a fonte", via conversão em JSON de https://github.com/IgorFZ/taco-br.

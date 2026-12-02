@@ -14,7 +14,8 @@ Definir a modelagem de ameaças, autenticação, criptografia em repouso e em tr
 | Backup automático do Android desligado (`android:allowBackup="false"`) | Evita cópia do banco para a nuvem do Google fora do controle do usuário; o banco seria ilegível sem a chave do Keystore. |
 | Permissões do Health Connect pedidas por tipo de dado, só as usadas no MVP | Menor exposição; o usuário vê e revoga cada uma nas configurações do Health Connect. |
 | Nenhuma telemetria, analytics, crash reporting externo ou SDK de anúncios | Dado de saúde não sai do aparelho. |
-| Permissão `INTERNET` usada só pelo cliente do Open Food Facts | A leitura de código de barras entrou no MVP (02/12/2026). O código de rede fica isolado em um único serviço, que envia só o código de barras ou o termo de busca. |
+| Permissão `INTERNET` usada só pelo cliente do Open Food Facts e pela atualização do app | A leitura de código de barras entrou no MVP (02/12/2026). O código de rede fica em dois serviços (`lib/externo/`, `lib/atualizacao/`): um envia só o código de barras, o outro só o token do GitHub. |
+| Atualização pelo próprio app a partir das releases do GitHub (pedido do usuário em 02/12/2026) | Evita copiar APK à mão. O Android só instala por cima com a mesma assinatura; o app ainda confere o SHA-256 publicado pelo GitHub. Exige `REQUEST_INSTALL_PACKAGES` e confirmação do usuário a cada instalação. |
 
 ## Requisitos
 
@@ -50,7 +51,7 @@ Definir a modelagem de ameaças, autenticação, criptografia em repouso e em tr
 ### Criptografia em trânsito
 
 - Só HTTPS; `usesCleartextTraffic="false"` e Network Security Config sem exceções.
-- MVP: único destino é a API do Open Food Facts; USDA entra na fase 2.
+- Destinos: API do Open Food Facts e `api.github.com` (atualização); USDA entra na fase 2.
 
 ### Código e build
 
@@ -65,6 +66,7 @@ Definir a modelagem de ameaças, autenticação, criptografia em repouso e em tr
 |---|---|
 | Chave do banco | Android Keystore, gerada no aparelho |
 | Chave de assinatura do APK e senhas da keystore | Fora do repositório; cópia cifrada em dois lugares (ex.: gerenciador de senhas e mídia offline) |
+| Token do GitHub para a atualização | Token *fine-grained* só de leitura (Contents: Read-only) e só do repositório do app, colado em "Atualizar app" e guardado no `flutter_secure_storage`. Vazado, dá leitura do código-fonte, que não tem dado de saúde; revogar no GitHub |
 | Chave da API USDA (fase 2) | Informada em Ajustes e guardada no `flutter_secure_storage`; nunca no repositório. Chave sem custo e com limite; exposição aceita como risco baixo |
 | Senha do backup | Só na memória do usuário ou no gerenciador de senhas dele |
 

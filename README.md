@@ -12,11 +12,15 @@ Fase 0 do [roadmap](docs/10-roadmap.md), validação técnica. O app tem uma tel
 | Peso gravado, editado, excluído e importado no Health Connect sem duplicar | [`lib/saude/health_connect.dart`](lib/saude/health_connect.dart) | Regra de importação testada; troca real só no aparelho |
 | Backup cifrado com senha (AES-256-GCM, PBKDF2-SHA-256 com 600 mil iterações) | [`lib/backup/`](lib/backup) | [`test/formato_backup_test.dart`](test/formato_backup_test.dart) e restauração completa |
 
-Falta na fase 0: importação do free-exercise-db, leitura de código de barras com Open Food Facts em 20 produtos, conferência de 20 alimentos contra o PDF da TACO e o roteiro de teste no aparelho ([docs/15](docs/15-build-e-assinatura.md#5-roteiro-de-teste-da-fase-0-no-aparelho)).
+| Leitura de código de barras com Open Food Facts, produto salvo para uso sem rede | [`lib/externo/`](lib/externo), [`lib/telas/codigo_barras_tela.dart`](lib/telas/codigo_barras_tela.dart) | [`test/open_food_facts_test.dart`](test/open_food_facts_test.dart) |
+| Atualização do app pelas releases do GitHub | [`lib/atualizacao/`](lib/atualizacao), `MainActivity.kt` | [`test/atualizador_test.dart`](test/atualizador_test.dart) |
+| Catálogo de exercícios (free-exercise-db) em JSON versionado | [`dados/exercicios.json`](dados/exercicios.json) | [`dados/scripts/test_importar_exercicios.py`](dados/scripts/test_importar_exercicios.py) |
 
-## Como gerar e instalar o APK
+Falta na fase 0, e depende do usuário: conferência de 20 alimentos contra o PDF da TACO e o roteiro de teste no aparelho ([docs/15](docs/15-build-e-assinatura.md#6-roteiro-de-teste-da-fase-0-no-aparelho)).
 
-O workflow [`APK`](.github/workflows/apk.yml) roda análise, testes e gera o APK a cada push e pull request; o arquivo fica nos artefatos da execução. A chave de assinatura entra como segredo do repositório. Passo a passo em [docs/15-build-e-assinatura.md](docs/15-build-e-assinatura.md).
+## Como gerar, instalar e atualizar o APK
+
+O workflow [`APK`](.github/workflows/apk.yml) roda análise, testes e gera o APK a cada push e pull request; o arquivo fica nos artefatos da execução. A chave de assinatura entra como segredo do repositório. Cada push na main publica uma release, e o app instalado oferece a atualização sozinho. Passo a passo em [docs/15-build-e-assinatura.md](docs/15-build-e-assinatura.md).
 
 ## Estrutura
 
@@ -27,10 +31,13 @@ lib/
   dados/               banco (drift), chave do banco, repositório de peso
   saude/               serviço do Health Connect
   backup/              formato do arquivo cifrado e exportação/restauração
+  externo/             cliente do Open Food Facts
+  atualizacao/         busca e instalação da versão nova
   telas/               telas
   util/                UUID, datas e números em português
 test/                  testes de unidade
-android/               projeto Android (manifesto, ícone, assinatura)
+android/               projeto Android (manifesto, ícone, assinatura, canal do instalador)
+drift_schemas/         snapshots do esquema do banco por versão
 assets/fonts/          Inter e Cinzel (SIL Open Font License), embutidas
 docs/                  planejamento (01 a 13) e diretrizes (14, 15)
 dados/                 base de alimentos, pratos e receitas pronta para importar
