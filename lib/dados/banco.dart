@@ -108,6 +108,71 @@ class RegistrosAlimento extends Table with RegistroDoUsuario {
   BoolColumn get energiaEstimada => boolean().withDefault(const Constant(false))();
 }
 
+/// Exercício do catálogo free-exercise-db (id `fed:<id original>`) ou do
+/// usuário (doc 09). Músculos separados por vírgula; instruções por linha.
+@DataClassName('Exercicio')
+@TableIndex(name: 'exercicio_nome', columns: {#nome})
+class Exercicios extends Table with RegistroDoUsuario {
+  TextColumn get origem => text()(); // 'free-exercise-db' | 'usuario'
+  TextColumn get origemId => text().nullable()();
+  TextColumn get nome => text()(); // o usuário pode renomear
+  TextColumn get nomeOriginal => text().nullable()();
+  TextColumn get tipo => text()(); // 'forca' | 'cardio' | 'mobilidade'
+  TextColumn get equipamento => text().nullable()();
+  TextColumn get musculosPrimarios => text().withDefault(const Constant(''))();
+  TextColumn get musculosSecundarios => text().withDefault(const Constant(''))();
+  TextColumn get instrucoes => text().nullable()();
+  BoolColumn get oculto => boolean().withDefault(const Constant(false))();
+  IntColumn get descansoS => integer().nullable()(); // null = padrão do app
+  TextColumn get termosBusca => text().nullable()();
+  TextColumn get versaoCatalogo => text().nullable()();
+}
+
+/// Modelo de treino (doc 06) e seus exercícios, em ordem.
+@DataClassName('ModeloTreino')
+class ModelosTreino extends Table with RegistroDoUsuario {
+  TextColumn get nome => text()();
+}
+
+@DataClassName('ItemModelo')
+@TableIndex(name: 'item_modelo_modelo', columns: {#modeloId})
+class ItensModelo extends Table with RegistroDoUsuario {
+  TextColumn get modeloId => text().references(ModelosTreino, #id)();
+  TextColumn get exercicioId => text().references(Exercicios, #id)();
+  IntColumn get ordem => integer()();
+  IntColumn get seriesPlanejadas => integer().withDefault(const Constant(3))();
+  IntColumn get repsAlvo => integer().nullable()();
+  RealColumn get cargaAlvo => real().nullable()();
+}
+
+/// Sessão de treino; o dia é o do início (doc 09, regra 5).
+@DataClassName('SessaoTreino')
+@TableIndex(name: 'sessao_data_local', columns: {#dataLocal})
+class SessoesTreino extends Table with RegistroDoUsuario {
+  TextColumn get modeloId => text().nullable().references(ModelosTreino, #id)();
+  TextColumn get nome => text()(); // nome do modelo no início, ou "Treino livre"
+  DateTimeColumn get inicio => dateTime()();
+  DateTimeColumn get fim => dateTime().nullable()();
+  TextColumn get dataLocal => text()();
+  TextColumn get fuso => text()();
+  TextColumn get observacao => text().nullable()();
+}
+
+/// Série de um exercício numa sessão (doc 04 e 09).
+@DataClassName('Serie')
+@TableIndex(name: 'serie_sessao', columns: {#sessaoId})
+@TableIndex(name: 'serie_exercicio', columns: {#exercicioId})
+class Series extends Table with RegistroDoUsuario {
+  TextColumn get sessaoId => text().references(SessoesTreino, #id)();
+  TextColumn get exercicioId => text().references(Exercicios, #id)();
+  IntColumn get ordem => integer()();
+  TextColumn get tipo => text().withDefault(const Constant('trabalho'))(); // 'aquecimento'|'trabalho'|'falha'
+  RealColumn get cargaKg => real().nullable()();
+  IntColumn get repeticoes => integer().nullable()();
+  RealColumn get rpe => real().nullable()();
+  BoolColumn get concluida => boolean().withDefault(const Constant(false))();
+}
+
 /// Estado de cada registro trocado com o Health Connect (doc 04).
 @TableIndex(name: 'vinculo_hc_id', columns: {#hcId}, unique: true)
 class VinculosHc extends Table {
@@ -134,6 +199,7 @@ class AppMeta extends Table {
 
 @DriftDatabase(tables: [
   Medidas, VinculosHc, AppMeta, Alimentos, Porcoes, Metas, Refeicoes, RegistrosAlimento,
+  Exercicios, ModelosTreino, ItensModelo, SessoesTreino, Series,
 ])
 class Banco extends _$Banco {
   Banco(super.e);
@@ -158,7 +224,7 @@ class Banco extends _$Banco {
   /// Histórico do esquema em drift_schemas/. Toda versão nova tem migração
   /// e teste em test/migracoes_test.dart (doc 04, "Versionamento do esquema").
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -189,6 +255,14 @@ class Banco extends _$Banco {
             await m.createIndex(metaVigenteDesde);
             await m.createIndex(refeicaoDataLocal);
             await m.createIndex(registroRefeicao);
+          }
+          if (de < 4) {
+            for (final TableInfo t in [exercicios, modelosTreino, itensModelo, sessoesTreino, series]) {
+              await m.createTable(t);
+            }
+            for (final i in [exercicioNome, itemModeloModelo, sessaoDataLocal, serieSessao, serieExercicio]) {
+              await m.createIndex(i);
+            }
           }
         },
         beforeOpen: (d) async {

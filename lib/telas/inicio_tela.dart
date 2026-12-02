@@ -5,6 +5,7 @@ import '../dados/banco.dart';
 import '../dados/diario.dart';
 import '../dados/metas.dart';
 import '../dados/pesos.dart';
+import '../dados/treinos.dart';
 import '../dominio/nutricao.dart';
 import '../util/formato.dart';
 import '../util/ids.dart';
@@ -13,9 +14,10 @@ import 'diario_tela.dart';
 import 'meta_tela.dart';
 import 'peso_tela.dart';
 import 'privacidade_tela.dart';
+import 'treino_tela.dart';
 
-/// Barra inferior com as abas (doc 03). Treino e Hábitos entram quando forem
-/// construídos (fase 1, passos 2 e 4), para não mostrar aba vazia.
+/// Barra inferior com as abas (doc 03). Hábitos entra quando for construído
+/// (fase 1, passo 4), para não mostrar aba vazia.
 class PrincipalTela extends StatefulWidget {
   const PrincipalTela({super.key, required this.db});
   final Banco db;
@@ -25,7 +27,7 @@ class PrincipalTela extends StatefulWidget {
 }
 
 class _PrincipalTelaState extends State<PrincipalTela> {
-  static const _alimentacao = 1, _progresso = 2;
+  static const _alimentacao = 1, _treino = 2, _progresso = 3;
   final _dia = ValueNotifier(DateUtils.dateOnly(DateTime.now()));
   int _aba = 0;
 
@@ -40,6 +42,7 @@ class _PrincipalTelaState extends State<PrincipalTela> {
         body: IndexedStack(index: _aba, children: [
           InicioTela(db: widget.db, dia: _dia, abrirAba: (i) => setState(() => _aba = i)),
           DiarioTela(db: widget.db, dia: _dia),
+          TreinoTela(db: widget.db),
           PesoTela(db: widget.db),
         ]),
         bottomNavigationBar: NavigationBar(
@@ -49,6 +52,7 @@ class _PrincipalTelaState extends State<PrincipalTela> {
             NavigationDestination(icon: Icon(TablerIcons.home), selectedIcon: Icon(TablerIcons.home_filled), label: 'Início'),
             NavigationDestination(
                 icon: Icon(TablerIcons.tools_kitchen_2), selectedIcon: Icon(TablerIcons.tools_kitchen_2), label: 'Alimentação'),
+            NavigationDestination(icon: Icon(TablerIcons.barbell), label: 'Treino'),
             NavigationDestination(
                 icon: Icon(TablerIcons.chart_line), label: 'Progresso'),
           ],
@@ -127,6 +131,8 @@ class InicioTela extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
+                  _CartaoTreino(db: db, dia: d, abrir: () => abrirAba(_PrincipalTelaState._treino)),
+                  const SizedBox(height: 12),
                   StreamBuilder(
                     stream: Pesos(db).observar(),
                     builder: (context, p) {
@@ -149,6 +155,45 @@ class InicioTela extends StatelessWidget {
             },
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Treino do dia no Início: em andamento, feito hoje ou nenhum.
+class _CartaoTreino extends StatelessWidget {
+  const _CartaoTreino({required this.db, required this.dia, required this.abrir});
+  final Banco db;
+  final DateTime dia;
+  final VoidCallback abrir;
+
+  @override
+  Widget build(BuildContext context) {
+    final treinos = Treinos(db);
+    return StreamBuilder(
+      stream: treinos.observarAberta(),
+      builder: (context, aberta) => StreamBuilder(
+        stream: treinos.observarHistorico(limite: 10),
+        builder: (context, h) {
+          final doDia = (h.data ?? const <SessaoResumo>[])
+              .where((s) => s.sessao.dataLocal == dataLocal(dia))
+              .map((s) => s.sessao.nome)
+              .toList();
+          final texto = aberta.data != null
+              ? '${aberta.data!.nome} em andamento'
+              : doDia.isEmpty
+                  ? 'Nenhum treino neste dia'
+                  : 'Feito: ${doDia.join(', ')}';
+          return Card(
+            color: Theme.of(context).colorScheme.surfaceContainer,
+            child: ListTile(
+              title: const Text('Treino'),
+              subtitle: Text(texto),
+              trailing: const Icon(TablerIcons.chevron_right),
+              onTap: aberta.data != null ? () => abrirSessao(context, db, aberta.data!.id) : abrir,
+            ),
+          );
+        },
       ),
     );
   }

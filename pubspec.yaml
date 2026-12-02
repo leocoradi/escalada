@@ -33,6 +33,7 @@ flutter:
   assets:
     - dados/alimentos_taco.json
     - dados/medidas_caseiras.json
+    - dados/exercicios.json
   fonts:
     - family: Inter
       fonts:

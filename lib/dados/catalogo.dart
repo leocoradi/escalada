@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import '../dominio/nutricao.dart' show normalizar;
 import 'banco.dart';
 
 /// Importa a TACO e as medidas caseiras que vêm no APK (dados/README.md).
@@ -17,14 +18,68 @@ class Catalogo {
   // medidas_caseiras.json. Evoluir para hash do arquivo se mudar com frequência.
   static const versao = 'taco4-2011+medidas-2026-12-02';
 
-  /// Importa só se a versão gravada no banco for outra.
+  static const chaveExercicios = 'catalogo_exercicios';
+
+  // shortcut: igual a `versao_catalogo` de dados/exercicios.json, copiada à mão
+  // para não ler 1 MB a cada abertura; aumente junto com o arquivo.
+  static const versaoExercicios = 'fed-5bb747e3fc65';
+
+  /// Importa cada catálogo só se a versão gravada no banco for outra.
   Future<bool> garantir(Future<String> Function(String caminho) ler) async {
-    if (await db.lerMeta(chaveVersao) == versao) return false;
-    await importar(
-      await ler('dados/alimentos_taco.json'),
-      await ler('dados/medidas_caseiras.json'),
-    );
-    return true;
+    var mudou = false;
+    if (await db.lerMeta(chaveVersao) != versao) {
+      await importar(
+        await ler('dados/alimentos_taco.json'),
+        await ler('dados/medidas_caseiras.json'),
+      );
+      mudou = true;
+    }
+    if (await db.lerMeta(chaveExercicios) != versaoExercicios) {
+      await importarExercicios(await ler('dados/exercicios.json'));
+      mudou = true;
+    }
+    return mudou;
+  }
+
+  /// free-exercise-db (doc 09). Reimportar atualiza o catálogo e mantém o que
+  /// é do usuário: nome dado por ele, "oculto" e descanso.
+  Future<void> importarExercicios(String json) async {
+    final agora = DateTime.now().toUtc();
+    final d = jsonDecode(json) as Map<String, Object?>;
+    final versaoArquivo = d['versao_catalogo'] as String?;
+    final linhas = [
+      for (final e in (d['exercicios'] as List).cast<Map<String, Object?>>())
+        ExerciciosCompanion.insert(
+          id: 'fed:${e['origem_id']}',
+          criadoEm: agora,
+          atualizadoEm: agora,
+          origem: 'free-exercise-db',
+          origemId: Value(e['origem_id'] as String),
+          nome: e['nome_original'] as String,
+          nomeOriginal: Value(e['nome_original'] as String),
+          tipo: e['tipo'] as String,
+          equipamento: Value(e['equipamento'] as String?),
+          musculosPrimarios: Value((e['musculos_primarios'] as List).join(',')),
+          musculosSecundarios: Value((e['musculos_secundarios'] as List).join(',')),
+          instrucoes: Value((e['instrucoes'] as List?)?.join('\n')),
+          termosBusca: Value(normalizar('${e['nome_original']} '
+              '${(e['musculos_primarios'] as List).join(' ')} ${e['equipamento'] ?? ''}')),
+          versaoCatalogo: Value(versaoArquivo),
+        ),
+    ];
+    await db.transaction(() async {
+      await db.batch((b) {
+        for (final l in linhas) {
+          b.insert(db.exercicios, l,
+              onConflict: DoUpdate((_) => l.copyWith(
+                    nome: const Value.absent(),
+                    criadoEm: const Value.absent(),
+                    termosBusca: const Value.absent(),
+                  )));
+        }
+      });
+      await db.gravarMeta(chaveExercicios, versaoExercicios);
+    });
   }
 
   Future<void> importar(String tacoJson, String medidasJson) async {

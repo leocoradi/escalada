@@ -10,7 +10,7 @@ Definir o catálogo de exercícios, o registro de séries, cargas e repetições
 |---|---|
 | Catálogo inicial do free-exercise-db | Unlicense (domínio público), JSON com músculos, equipamento e imagens, mais de 800 exercícios segundo o README. Ver [12](12-bibliotecas-e-bases-de-dados.md). |
 | Nome em português dado pelo usuário, mantendo o nome original | O catálogo está em inglês; traduzir 800 itens antes do uso não vale o esforço. Busca procura nos dois nomes. |
-| Imagens do catálogo exibidas, com opção de ocultar | Uso individual, licença não bloqueia. O README não informa a origem das imagens; revisar se mostram o exercício certo ([12](12-bibliotecas-e-bases-de-dados.md)). |
+| Imagens do catálogo ficam fora do APK por enquanto | São 1.746 arquivos; o nome e os músculos bastam para achar o exercício. Licença não bloqueia; o README não informa a origem das imagens ([12](12-bibliotecas-e-bases-de-dados.md)). |
 | Carga sempre em kg, com 0,5 kg de precisão mínima | Uma unidade; anilhas pequenas cabem. |
 | Métricas calculadas só com séries do tipo "trabalho" e marcadas como concluídas | Aquecimento distorce volume e recordes. |
 | Todo gráfico tem tabela equivalente | Acessibilidade ([03](03-ux-ui.md)). |
@@ -20,16 +20,24 @@ Definir o catálogo de exercícios, o registro de séries, cargas e repetições
 ### Catálogo
 
 1. Importação do `exercises.json` do free-exercise-db para `exercicio` ([04](04-armazenamento-de-dados.md)), com `origem_id` igual ao `id` original.
-2. Mapeamento dos músculos e equipamentos para português feito em uma tabela fixa no código (lista fechada do esquema do free-exercise-db).
+2. Mapeamento dos músculos e equipamentos para português feito em uma tabela fixa em [`dados/scripts/importar_exercicios.py`](../dados/scripts/importar_exercicios.py), que gera `dados/exercicios.json` (lista fechada do esquema do free-exercise-db).
 3. O usuário pode criar exercícios, renomear e ocultar exercícios do catálogo; ocultar não apaga histórico.
+4. A busca procura no nome dado pelo usuário, no nome original, nos músculos primários e no equipamento, sem acento nem caixa; exercícios próprios vêm primeiro.
+5. Reimportar o catálogo (versão nova do JSON no APK) atualiza músculos, equipamento e instruções e mantém nome, oculto e descanso dados pelo usuário.
 
 ### Registro de séries
 
 1. Campos da série: tipo (`aquecimento`, `trabalho`, `falha`), carga (kg), repetições, RPE opcional (1 a 10), concluída.
 2. Exercício de peso corporal: carga opcional; a carga registrada é a adicional (colete, cinto).
-3. Validação: repetições inteiras de 0 a 100; carga de 0 a 500 kg; acima disso pede confirmação.
+3. Validação: repetições inteiras de 0 a 100; carga de 0 a 500 kg; acima disso pede confirmação, e acima de 1.000 kg é recusada como erro de digitação.
 4. Nova série copia carga e repetições da série anterior do mesmo exercício na sessão.
 5. A sessão guarda `data_local` do início; uma sessão que passa da meia-noite continua no dia em que começou.
+6. Só uma sessão em andamento por vez; o Início e a aba Treino oferecem "Continuar treino".
+7. Sessão a partir de modelo: cria as séries planejadas com a carga alvo do modelo ou, sem ela, com carga e repetições da última execução do exercício, ainda não concluídas.
+8. Botões − e + mudam a carga em 2,5 kg (mínimo 0) e as repetições em 1; tocar na carga abre o campo para digitar.
+9. Descanso: ao marcar uma série como feita, começa a contagem com o descanso do exercício (padrão 90 s, ajustável de 60 s a 5 min no menu do exercício). No fim, o aparelho vibra e toca o som de alerta do sistema.
+   - Atalho: a contagem só roda com a tela da sessão aberta; não há notificação com o app em segundo plano. Evoluir para notificação agendada se o uso mostrar que o aviso se perde.
+10. Na primeira sessão de um exercício não há recorde: só há recorde contra histórico anterior com carga.
 
 ### Métricas de treino
 
@@ -77,7 +85,7 @@ Peso corporal: volume usa só as repetições (série × reps) e é exibido sepa
 - Escolha da fórmula de 1RM (Epley é suposição; Brzycki é alternativa comum). Ambas são estimativas e divergem em repetições altas.
 - Regra para mais de um peso no mesmo dia (primeiro do dia é suposição).
 - Semana começando na segunda-feira é suposição.
-- Verificar a origem das imagens do free-exercise-db (para saber o que mostram e se são consistentes; licença não bloqueia, uso é individual).
+- Verificar a origem das imagens do free-exercise-db e decidir se entram no APK (aumentam o tamanho) ou se ficam de fora de vez.
 
 ## Fontes
 
