@@ -52,7 +52,7 @@ O repositório é público (decisão do usuário em 02/12/2026), então o app co
 2. "Atualizar" lembra do backup, baixa o APK, confere o SHA-256 publicado pelo GitHub e abre o instalador do Android. Na primeira vez, o Android pede para permitir que o Escalada instale apps.
 3. O número da versão (`versionCode`) é o número da execução do Actions; o app só oferece release com número maior que o instalado.
 
-Limite: o APK de teste com chave de debug (antes dos segredos) não aceita atualização por cima. Nesse caso, faça backup, desinstale, instale a versão assinada e restaure.
+Limite: o APK de teste com chave de debug (antes dos segredos) não aceita atualização por cima; o Android só diz "App não instalado". O app confere a assinatura do APK baixado antes de abrir o instalador e, se for outra chave, explica o caminho: faça backup, desinstale, instale a versão assinada da página de releases (`https://github.com/leocoradi/escalada/releases/latest`) e restaure. Aconteceu em 02/12/2026 com o APK das execuções 3 e 5, geradas antes dos segredos; a release `build-6` foi a primeira assinada.
 
 ### 5. Build local (opcional)
 
