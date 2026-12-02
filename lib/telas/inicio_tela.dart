@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../dados/banco.dart';
 import '../dados/diario.dart';
 import '../dados/metas.dart';
-import '../dados/pesos.dart';
+import '../dados/medidas.dart';
 import '../dados/receitas.dart';
 import '../dados/alimentos.dart';
 import '../dados/treinos.dart';
@@ -77,7 +77,7 @@ class _PrincipalTelaState extends State<PrincipalTela> with WidgetsBindingObserv
     try {
       final r = await _hc.sincronizar();
       final partes = [
-        if (r.pesos > 0) '${r.pesos} peso(s)',
+        if (r.medidas > 0) '${r.medidas} medida(s)',
         if (r.agua > 0) '${r.agua} registro(s) de água',
         if (r.sono > 0) '${r.sono} sono(s)',
       ];
@@ -221,7 +221,7 @@ class InicioTela extends StatelessWidget {
                   CartaoHabitos(db: db, dia: dataLocal(d), abrir: () => abrirAba(_PrincipalTelaState._habitos)),
                   const SizedBox(height: 12),
                   StreamBuilder(
-                    stream: Pesos(db).observar(),
+                    stream: RepositorioMedidas(db).observar(),
                     builder: (context, p) {
                       final ultimo = p.data?.firstOrNull;
                       return Card(

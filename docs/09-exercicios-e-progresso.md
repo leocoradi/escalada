@@ -84,12 +84,13 @@ A aba Progresso abre com os gráficos e, abaixo deles, Health Connect, backup e 
 - **Hábitos**: taxa de cumprimento de cada hábito ativo no período, com toque para o detalhe. No detalhe de hábito de quantidade ou duração, barras por dia do mês com a linha tracejada da meta (duração em horas).
 - **Acessibilidade**: o gráfico fica oculto para o leitor de tela, que lê o resumo em texto; "Ver dados" abre a tabela (mais recente primeiro). A duração da animação vai a zero com "Remover animações". Tendência em louro/bronze e pontos na cor do texto, os dois acima de 3:1 contra o fundo nos dois temas.
 
+- **Medidas (parte 2)**: cartão "Medidas" com o último valor de cada tipo no período e a variação desde o primeiro registro do período (`resumoMedida`); toque abre a tela da medida, com gráfico, tabela e a lista para editar. "Registrar medida" pergunta o tipo: peso, % de gordura, cintura, quadril, peito, braços e coxas (direito e esquerdo). Faixas aceitas em `tiposMedida` (`lib/dados/medidas.dart`); as de circunferência são suposição larga, só para barrar erro de digitação. O tipo "outra" do esquema fica sem tela, porque a tabela não guarda o nome.
+
 Diferenças do requisito, a revisar com o uso:
 
 - Frequência mostra barras semanais no lugar do "calendário do mês"; o hábito automático "Treino" já tem esse calendário ([13](13-habitos.md)).
 - "Séries por grupo muscular na semana" aparece como total do período e média semanal.
 - Melhor carga por faixa e marcador de recorde no gráfico ficam no resumo da sessão; ainda não estão no gráfico de 1RM.
-- Medidas e % de gordura entram na parte 2 do passo 6.
 
 ## Fora de escopo
 

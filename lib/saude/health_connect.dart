@@ -3,7 +3,7 @@ import 'package:health/health.dart';
 
 import '../dados/banco.dart';
 import '../dados/diario.dart';
-import '../dados/pesos.dart';
+import '../dados/medidas.dart';
 import '../dominio/habitos.dart' show somarDias;
 import '../dominio/nutricao.dart';
 import '../util/ids.dart';
@@ -17,6 +17,7 @@ enum EstadoHc { indisponivel, precisaInstalar, semPermissao, conectado }
 /// Tipos trocados com o Health Connect (doc 02, tabela). A ordem é a da tela.
 const tiposHc = <({HealthDataType tipo, HealthDataAccess acesso, String rotulo})>[
   (tipo: HealthDataType.WEIGHT, acesso: HealthDataAccess.READ_WRITE, rotulo: 'Peso'),
+  (tipo: HealthDataType.BODY_FAT_PERCENTAGE, acesso: HealthDataAccess.READ_WRITE, rotulo: '% de gordura'),
   (tipo: HealthDataType.NUTRITION, acesso: HealthDataAccess.WRITE, rotulo: 'Refeições'),
   (tipo: HealthDataType.WORKOUT, acesso: HealthDataAccess.WRITE, rotulo: 'Treinos'),
   (tipo: HealthDataType.WATER, acesso: HealthDataAccess.READ_WRITE, rotulo: 'Água'),
@@ -25,7 +26,7 @@ const tiposHc = <({HealthDataType tipo, HealthDataAccess acesso, String rotulo})
 ];
 
 /// Quantos registros vieram do Health Connect numa troca.
-typedef Importados = ({int pesos, int agua, int sono});
+typedef Importados = ({int medidas, int agua, int sono});
 
 /// Único componente que fala com o Health Connect (doc 02). Toda troca roda
 /// em fila, uma de cada vez, mesmo com mais de uma instância.
@@ -89,11 +90,14 @@ class ServicoHealthConnect {
   /// pendente e importa peso, água, sono e passos de outros apps. Cada tipo
   /// só roda com a permissão dele.
   Future<Importados> sincronizar() => _emFila(() async {
-        if (await _estadoSdk() != HealthConnectSdkStatus.sdkAvailable) return (pesos: 0, agua: 0, sono: 0);
+        if (await _estadoSdk() != HealthConnectSdkStatus.sdkAvailable) return (medidas: 0, agua: 0, sono: 0);
         final p = await permissoes();
         await _enviarPendentes(p, comErros: true);
         final r = (
-          pesos: p[HealthDataType.WEIGHT]! ? await _importarPesos() : 0,
+          medidas: (p[HealthDataType.WEIGHT]! ? await _importarMedidas(HealthDataType.WEIGHT, 'peso') : 0) +
+              (p[HealthDataType.BODY_FAT_PERCENTAGE]!
+                  ? await _importarMedidas(HealthDataType.BODY_FAT_PERCENTAGE, 'gordura_pct')
+                  : 0),
           agua: p[HealthDataType.WATER]! ? await _importarHabito(HealthDataType.WATER, 'agua') : 0,
           sono: p[HealthDataType.SLEEP_SESSION]! ? await _importarHabito(HealthDataType.SLEEP_SESSION, 'sono') : 0,
         );
@@ -117,11 +121,19 @@ class ServicoHealthConnect {
   // Envio ----------------------------------------------------------------
 
   static const _tipoDaEntidade = {
-    'medida': HealthDataType.WEIGHT,
     'refeicao': HealthDataType.NUTRITION,
     'sessao_treino': HealthDataType.WORKOUT,
     'registro_habito': HealthDataType.WATER,
   };
+
+  /// Peso ou % de gordura; a medida excluída continua na tabela (exclusão
+  /// lógica), então o tipo serve também para apagar.
+  Future<HealthDataType?> _tipoDaMedida(String id) async =>
+      switch ((await (db.select(db.medidas)..where((t) => t.id.equals(id))).getSingleOrNull())?.tipo) {
+        'peso' => HealthDataType.WEIGHT,
+        'gordura_pct' => HealthDataType.BODY_FAT_PERCENTAGE,
+        _ => null,
+      };
 
   /// Falha de um registro não para os outros; o erro fica no vínculo.
   Future<void> _enviarPendentes(Map<HealthDataType, bool> p, {required bool comErros}) async {
@@ -130,7 +142,7 @@ class ServicoHealthConnect {
           ..where((v) => v.estado.isIn(['pendente', if (comErros) 'erro'])))
         .get();
     for (final v in pendentes) {
-      final tipo = _tipoDaEntidade[v.entidade];
+      final tipo = v.entidade == 'medida' ? await _tipoDaMedida(v.registroId) : _tipoDaEntidade[v.entidade];
       if (tipo == null || p[tipo] != true || (v.entidade == 'refeicao' && !refeicoes)) continue;
       try {
         final r = await _enviar(v, tipo);
@@ -159,7 +171,7 @@ class ServicoHealthConnect {
         return (
           ok: await _health.writeHealthData(
             value: m.valor,
-            unit: HealthDataUnit.KILOGRAM,
+            unit: tipo == HealthDataType.WEIGHT ? HealthDataUnit.KILOGRAM : HealthDataUnit.PERCENT,
             type: tipo,
             startTime: m.instante.toLocal(),
             clientRecordId: id,
@@ -262,9 +274,10 @@ class ServicoHealthConnect {
         for (final v in await (db.select(db.vinculosHc)..where((v) => v.hcId.isNotNull())).get()) v.hcId!,
       };
 
-  Future<int> _importarPesos() async {
-    final novos = paraImportar(await _ler(HealthDataType.WEIGHT), await _conhecidos(),
-        min: Pesos.faixaKg.min, max: Pesos.faixaKg.max);
+  /// Peso (kg) ou % de gordura de outros apps, uma vez cada, dentro da faixa do tipo.
+  Future<int> _importarMedidas(HealthDataType tipoHc, String tipo) async {
+    final faixa = tiposMedida[tipo]!;
+    final novos = paraImportar(await _ler(tipoHc), await _conhecidos(), min: faixa.min, max: faixa.max);
     await db.transaction(() async {
       for (final p in novos) {
         final id = novoId();
@@ -273,9 +286,9 @@ class ServicoHealthConnect {
               id: id,
               criadoEm: t,
               atualizadoEm: t,
-              tipo: 'peso',
+              tipo: tipo,
               valor: p.valor,
-              unidade: 'kg',
+              unidade: faixa.unidade,
               instante: p.inicio.toUtc(),
               dataLocal: dataLocal(p.inicio),
               fuso: fusoAtual(),

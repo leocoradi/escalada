@@ -112,7 +112,7 @@ Regras:
 - Refeição: um registro de nutrição por refeição do diário, com kcal e macros somados, no horário da refeição, nome "Almoço" etc. Refeição esvaziada é apagada no Health Connect.
 - Treino: sessão finalizada vira exercício `STRENGTH_TRAINING` com início, fim e o nome do treino.
 - Leitura para os hábitos ([13](13-habitos.md)): só com um hábito ativo do modelo (água, sono, passos); sem ele, nada é lido. Água e sono de outros apps entram uma vez cada (vínculo `importado`). Passos: total do dia, regravado no mesmo registro a cada troca; relê do último dia lido até hoje, no máximo 30 dias.
-- Ainda não: % de gordura (entra com a tela de medidas, passo 6).
+- % de gordura (passo 6): mesma regra do peso. Medida do app vai com `clientRecordId` = id; a de outro app entra uma vez, dentro da faixa de 2 a 75 %. Circunferências (cintura, braço etc.) ficam só no app ([04](04-armazenamento-de-dados.md), fora de escopo).
 
 ### Funcionamento offline
 

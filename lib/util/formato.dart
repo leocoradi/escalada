@@ -19,6 +19,9 @@ String diaCurto(DateTime d) => '${_dias[d.weekday - 1]}, ${d.day} ${_meses[d.mon
 String decimal(double v, {int casas = 1}) =>
     v.toStringAsFixed(casas).replaceAll('.', ',');
 
+/// −0,4 / +1,2, com o sinal de menos tipográfico.
+String sinalDecimal(double v) => '${v < 0 ? '−' : '+'}${decimal(v.abs())}';
+
 /// Lê número digitado com vírgula ou ponto decimal ("82,4", "82.4", " 82 ").
 /// Devolve null se não for um número.
 double? lerDecimal(String texto) =>

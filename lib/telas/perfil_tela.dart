@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../dados/banco.dart';
 import '../dados/metas.dart';
-import '../dados/pesos.dart';
+import '../dados/medidas.dart';
 import '../dominio/calculo_meta.dart';
 import '../util/formato.dart';
 import '../util/ids.dart';
@@ -21,7 +21,7 @@ class PerfilTela extends StatefulWidget {
 
 class _PerfilTelaState extends State<PerfilTela> {
   late final metas = RepositorioMetas(widget.db);
-  late final pesos = Pesos(widget.db);
+  late final pesos = RepositorioMedidas(widget.db);
   final _altura = TextEditingController();
   final _peso = TextEditingController();
   final _gordura = TextEditingController();

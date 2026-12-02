@@ -142,7 +142,7 @@ class _HealthConnectTelaState extends State<HealthConnectTela> {
                           final r = await hc.sincronizar();
                           if (context.mounted) {
                             avisar(context,
-                                'Troca feita. Importados: ${r.pesos} peso(s), ${r.agua} água, ${r.sono} sono.');
+                                'Troca feita. Importados: ${r.medidas} medida(s), ${r.agua} água, ${r.sono} sono.');
                           }
                         }),
                 child: const Text('Trocar agora'),
