@@ -14,7 +14,7 @@ Definir navegação, fluxos principais, wireframes em texto, uso com uma mão e 
 | Registro rápido antes de busca: recentes e favoritos aparecem primeiro | A maior parte das refeições se repete (suposição); reduz o tempo de registro. |
 | Componentes padrão do Material 3 no Flutter (`NavigationBar`, `showModalBottomSheet`, `TextField` com teclado numérico, `showDatePicker`) | Acessíveis com TalkBack por padrão, sem biblioteca extra. |
 | Tema claro e escuro pelo sistema, com troca manual em Ajustes | Uso em academia e à noite. |
-| Um único sistema visual: um estilo de botão, um de card, uma escala de raio | Consistência; definido uma vez no `ThemeData`. |
+| Um único sistema visual: um estilo de botão, um de card, uma escala de raio | Consistência; definido uma vez no `ThemeData`. Com o vidro: campos 12, cartões 20, folhas e diálogos 28, botões em cápsula ([14](14-diretrizes-de-codigo-e-design.md), seção 6). |
 
 ## Requisitos
 

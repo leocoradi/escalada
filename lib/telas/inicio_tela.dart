@@ -190,7 +190,6 @@ class InicioTela extends StatelessWidget {
                 children: [
                   if (ms.hasData && meta == null)
                     Card(
-                      color: Theme.of(context).colorScheme.surfaceContainer,
                       child: ListTile(
                         title: const Text('Defina a meta diária'),
                         subtitle: const Text('Com a meta, as barras mostram quanto falta de cada macro.'),
@@ -201,7 +200,6 @@ class InicioTela extends StatelessWidget {
                     ),
                   const SizedBox(height: 8),
                   Card(
-                    color: Theme.of(context).colorScheme.surfaceContainer,
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       onTap: () => abrirAba(_PrincipalTelaState._alimentacao),
@@ -225,7 +223,6 @@ class InicioTela extends StatelessWidget {
                     builder: (context, p) {
                       final ultimo = p.data?.firstOrNull;
                       return Card(
-                        color: Theme.of(context).colorScheme.surfaceContainer,
                         child: ListTile(
                           title: const Text('Peso'),
                           subtitle: Text(ultimo == null
@@ -307,7 +304,6 @@ class _CartaoFecharDiaState extends State<_CartaoFecharDia> {
           return Padding(
             padding: const EdgeInsets.only(top: 12),
             child: Card(
-              color: Theme.of(context).colorScheme.surfaceContainer,
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 ListTile(title: Text('Para fechar o dia', style: Theme.of(context).textTheme.titleMedium)),
                 for (final x in l)
@@ -349,7 +345,6 @@ class _CartaoTreino extends StatelessWidget {
                   ? 'Nenhum treino neste dia'
                   : 'Feito: ${doDia.join(', ')}';
           return Card(
-            color: Theme.of(context).colorScheme.surfaceContainer,
             child: ListTile(
               title: const Text('Treino'),
               subtitle: Text(texto),
