@@ -53,6 +53,17 @@ class Diario {
     });
   }
 
+  /// kcal de cada dia com registro (doc 07: valor por 100 × gramas ÷ 100).
+  /// Dia sem registro não aparece; é o "dia registrado" da aderência.
+  Future<Map<String, double>> kcalPorDia() async => {
+        for (final x in await db.customSelect(
+                'SELECT f.data_local AS d, SUM(COALESCE(a.snap_kcal, 0) * a.gramas / 100.0) AS kcal '
+                'FROM registros_alimento a JOIN refeicoes f ON f.id = a.refeicao_id '
+                'WHERE a.excluido_em IS NULL AND f.excluido_em IS NULL GROUP BY f.data_local')
+            .get())
+          x.read<String>('d'): x.read<double>('kcal')
+      };
+
   /// Registra [quantidade] de [alimento] em g/ml ou em porções, com cópia dos
   /// valores por 100 do momento (doc 04). Devolve o id do registro.
   Future<String> registrar({

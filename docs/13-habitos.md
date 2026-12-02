@@ -81,9 +81,10 @@ Regras em [`lib/dominio/habitos.dart`](../lib/dominio/habitos.dart), sem banco; 
 - O backup leva hábitos e registros.
 - **Health Connect (passo 5)**: o primeiro hábito ativo de cada modelo recebe os dados. Água registrada no app (unidade ml) é gravada no Health Connect; água de outro app entra uma vez e **soma** com a do app. Sono e passos do Health Connect entram como registros com origem `health_connect`; se houver valor digitado no mesmo dia, **vale o maior** (regra 4, estendida ao sono para não contar a mesma noite duas vezes). O detalhe do hábito lista os registros de cada origem. Regras da troca em [02](02-arquitetura.md#como-está-no-app-fase-1-passo-5).
 
+- **Gráfico diário (passo 6)**: o detalhe de hábito de quantidade ou duração mostra barras por dia do mês com a linha tracejada da meta e "Ver dados"; a aba Progresso lista a taxa de cada hábito no período ([09](09-exercicios-e-progresso.md#como-está-no-app-fase-1-passo-6-parte-1)).
+
 Ainda não feito neste passo:
 
-- Gráfico diário com a linha da meta: vem com os gráficos do passo 6 (o app ainda não tem biblioteca de gráfico).
 - Os botões de água são +250 e +500 fixos (`// shortcut:` no código); torná-los editáveis se o usuário pedir.
 
 ## Fora de escopo
