@@ -1,6 +1,9 @@
 package app.escalada.escalada
 
 import android.content.Intent
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import android.content.pm.Signature
 import android.os.Build
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterFragmentActivity
@@ -31,6 +34,19 @@ class MainActivity : FlutterFragmentActivity() {
                             result.error("ARQUIVO", "APK não encontrado", null)
                             return@setMethodCallHandler
                         }
+                        // O Android só instala por cima com a mesma chave e, se não for,
+                        // mostra só "App não instalado". Confere antes para explicar.
+                        val novo = packageManager.getPackageArchiveInfo(
+                            arquivo.path, PackageManager.GET_SIGNING_CERTIFICATES)
+                        val atual = packageManager.getPackageInfo(
+                            packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+                        val chavesNovo = novo?.let { assinaturas(it) }
+                        // Sem conseguir ler a assinatura do arquivo, deixa o Android decidir.
+                        if (chavesNovo != null && chavesNovo.isNotEmpty() &&
+                            chavesNovo.intersect(assinaturas(atual)).isEmpty()) {
+                            result.error("ASSINATURA", "Chave diferente da instalada", null)
+                            return@setMethodCallHandler
+                        }
                         val uri = FileProvider.getUriForFile(this, "$packageName.atualizacao", arquivo)
                         // O Android mostra a confirmação; na primeira vez, pede para
                         // permitir "instalar apps desconhecidos" para o Escalada.
@@ -43,5 +59,12 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    // Certificados de quem assinou; com rotação de chave, inclui o histórico.
+    private fun assinaturas(info: PackageInfo): Set<Signature> {
+        val s = info.signingInfo ?: return emptySet()
+        return (if (s.hasMultipleSigners()) s.apkContentsSigners
+            else s.signingCertificateHistory).orEmpty().toSet()
     }
 }
