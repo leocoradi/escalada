@@ -13,13 +13,15 @@ App pessoal de saúde para Android: dieta com macros, receitas, treino de força
 
 Capturas geradas pelo próprio código das telas, com dados de exemplo (como gerar de novo em [Desenvolvimento](#desenvolvimento)). O tema escuro é o principal; o claro acompanha o do sistema.
 
-| Início | Início, tema claro | Alimentação |
+| Início | Alimentação | Receitas |
 |:-:|:-:|:-:|
-| <img src="docs/capturas/inicio.png" width="240" alt="Início com barras de calorias, proteína, carboidrato e gordura contra a meta, cartões de treino e peso"> | <img src="docs/capturas/inicio-claro.png" width="240" alt="Início no tema claro"> | <img src="docs/capturas/alimentacao.png" width="240" alt="Diário com as barras do dia e as refeições registradas"> |
+| <img src="docs/capturas/inicio.png" width="240" alt="Início com barras de calorias e macros contra a meta e sugestões para fechar o dia"> | <img src="docs/capturas/alimentacao.png" width="240" alt="Diário com as barras do dia e as refeições registradas"> | <img src="docs/capturas/receitas.png" width="240" alt="Carta de receita do almoço com a porção calculada pelo que falta da meta e os botões Agora não e Quero"> |
 | **Buscar alimento** | **Seus dados** | **Meta diária** |
 | <img src="docs/capturas/buscar-alimento.png" width="240" alt="Busca por frango na TACO, com favorito marcado"> | <img src="docs/capturas/seus-dados.png" width="240" alt="Dados do corpo usados no cálculo da meta"> | <img src="docs/capturas/meta.png" width="240" alt="Meta calculada com gasto basal, gasto do dia e ajuste pelo objetivo"> |
-| **Treino** | **Sessão** | **Progresso** |
-| <img src="docs/capturas/treino.png" width="240" alt="Modelos de treino e histórico com séries e volume"> | <img src="docs/capturas/sessao.png" width="240" alt="Sessão em andamento com a última execução de cada exercício"> | <img src="docs/capturas/progresso.png" width="240" alt="Gráficos de peso com tendência, aderência à dieta e treino"> |
+| **Treino** | **Sessão** | **Hábitos** |
+| <img src="docs/capturas/treino.png" width="240" alt="Modelos de treino e histórico com séries e volume"> | <img src="docs/capturas/sessao.png" width="240" alt="Sessão em andamento com a última execução de cada exercício"> | <img src="docs/capturas/habitos.png" width="240" alt="Hábitos de água, leitura, alongamento e os automáticos de dieta e treino, com a semana em pontos"> |
+| **Progresso** | **Início, tema claro** |  |
+| <img src="docs/capturas/progresso.png" width="240" alt="Gráficos de peso com tendência, aderência à dieta e treino"> | <img src="docs/capturas/inicio-claro.png" width="240" alt="Início no tema claro"> |  |
 
 ## Estado
 
@@ -72,7 +74,7 @@ flutter build apk --release   # só com Android SDK 37; assinatura em docs/15
 
 O código gerado do drift (`*.g.dart`) fica no repositório; o workflow falha se ele estiver desatualizado.
 
-As capturas da seção [Telas](#telas) saem de [`tool/capturas/capturas_test.dart`](tool/capturas/capturas_test.dart), que monta as telas de verdade sobre um banco em memória com dados de exemplo (refeições da TACO, pesos de um mês, dois treinos). Depois de mudar uma tela:
+As capturas da seção [Telas](#telas) saem de [`tool/capturas/capturas_test.dart`](tool/capturas/capturas_test.dart), que monta as telas de verdade sobre um banco em memória com dados de exemplo (refeições da TACO, meta calculada, pesos de um mês, dois treinos e cinco hábitos). Depois de mudar uma tela:
 
 ```sh
 flutter test tool/capturas --update-goldens
