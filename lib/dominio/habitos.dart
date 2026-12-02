@@ -50,6 +50,12 @@ class HabitoDados {
 /// Soma dos registros de um dia e a meta guardada no último deles.
 typedef DiaHabito = ({double valor, double? meta});
 
+/// Valor do dia com registros do app e do Health Connect (doc 13, regras 3
+/// e 4). Água de outro app é outra bebida e soma; passos e sono do Health
+/// Connect medem o mesmo dia que o valor digitado, então vale o maior.
+double valorDoDia(String? modelo, double usuario, double healthConnect) =>
+    modelo == 'agua' ? usuario + healthConnect : (usuario > healthConnect ? usuario : healthConnect);
+
 /// Cumprimento do dia (doc 13, "Cumprimento do dia", regra 2). Sim/não:
 /// valor 1 marca o dia.
 bool cumpriuDia(HabitoDados h, double valor, double? meta) {

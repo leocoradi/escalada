@@ -103,6 +103,17 @@ Regras:
 5. Por padrão, o Health Connect limita a leitura a 30 dias antes da concessão da permissão; histórico mais antigo exige `READ_HEALTH_DATA_HISTORY` (README do plugin). O MVP não pede essa permissão: o usuário ainda não tem dados de outros apps.
 6. Permissão negada ou Health Connect indisponível não bloqueia nada: o app funciona igual, e Ajustes mostra o estado da integração.
 
+#### Como está no app (fase 1, passo 5)
+
+- Código em [`lib/saude/health_connect.dart`](../lib/saude/health_connect.dart); testes do que roda sem aparelho em `test/health_connect_test.dart`.
+- Fila de envio: a tabela `vinculo_hc`. Cada repositório marca o registro como pendente ao salvar, editar ou excluir (`Banco.marcarPendenteHc`): peso; refeição (cada mudança nos itens sobe a `versao` da refeição, que vira o `clientRecordVersion`); sessão de treino ao finalizar; registro de água em ml do hábito com modelo "água".
+- Quando roda (regra 4): troca completa ao abrir e ao voltar ao app (envia pendentes e com erro, importa); envio só dos pendentes logo depois de qualquer mudança na fila. Registro com erro só volta na troca completa, para um erro não disparar outro envio em seguida. Uma troca por vez, em fila.
+- Permissão por tipo: cada tipo só é trocado com a permissão dele. Ajustes > Health Connect mostra cada tipo, pede as permissões, desliga o envio de refeições (doc 06) e roda a troca na hora.
+- Refeição: um registro de nutrição por refeição do diário, com kcal e macros somados, no horário da refeição, nome "Almoço" etc. Refeição esvaziada é apagada no Health Connect.
+- Treino: sessão finalizada vira exercício `STRENGTH_TRAINING` com início, fim e o nome do treino.
+- Leitura para os hábitos ([13](13-habitos.md)): só com um hábito ativo do modelo (água, sono, passos); sem ele, nada é lido. Água e sono de outros apps entram uma vez cada (vínculo `importado`). Passos: total do dia, regravado no mesmo registro a cada troca; relê do último dia lido até hoje, no máximo 30 dias.
+- Ainda não: % de gordura (entra com a tela de medidas, passo 6).
+
 ### Funcionamento offline
 
 Todas as funções do MVP funcionam sem rede: banco local, catálogos no APK e Health Connect (local ao aparelho). Rede só é usada na consulta de código de barras ao Open Food Facts (MVP) e, na fase 2, para Open Food Facts e USDA.

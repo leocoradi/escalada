@@ -381,6 +381,17 @@ class Banco extends _$Banco {
               .getSingleOrNull())
           ?.valor;
 
+  /// Registro a enviar, substituir ou apagar no Health Connect na próxima
+  /// troca (doc 02, regras 1 e 4). [entidade]: 'medida', 'refeicao',
+  /// 'sessao_treino' ou 'registro_habito'.
+  Future<void> marcarPendenteHc(String entidade, String registroId) =>
+      into(vinculosHc).insertOnConflictUpdate(VinculosHcCompanion.insert(
+        entidade: entidade,
+        registroId: registroId,
+        estado: 'pendente',
+        atualizadoEm: DateTime.now().toUtc(),
+      ));
+
   Future<void> gravarMeta(String chave, String valor) =>
       into(appMeta).insertOnConflictUpdate(
           AppMetaCompanion.insert(chave: chave, valor: valor));

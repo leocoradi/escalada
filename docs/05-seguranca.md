@@ -73,7 +73,7 @@ Definir a modelagem de ameaças, autenticação, criptografia em repouso e em tr
 
 - Peso, medidas e dieta são dados pessoais sensíveis relativos à saúde segundo a LGPD (art. 5º, II). Com titular e controlador sendo a mesma pessoa em uso pessoal, a LGPD tende a não se aplicar (art. 4º, I), mas o app segue os mesmos princípios: mínimo de dados, sem compartilhamento, exportação e exclusão completas. Leitura jurídica é inferência, não parecer.
 - O Health Connect exige uma tela de política de privacidade ligada ao app (README do plugin `health`). O app inclui uma tela local, em português, dizendo quais tipos lê e escreve e que nada sai do aparelho.
-- Permissões do MVP: leitura e escrita de peso, % de gordura e água; escrita de nutrição e de exercício; leitura de sono e de passos (com a permissão de reconhecimento de atividade que o plugin exige para passos). Nenhuma permissão de histórico ou de segundo plano.
+- Permissões do MVP: leitura e escrita de peso, % de gordura e água; escrita de nutrição e de exercício; leitura de sono e de passos. Nenhuma permissão de histórico ou de segundo plano. Declaradas no `AndroidManifest.xml` (fase 1, passo 5): `READ/WRITE_WEIGHT`, `WRITE_NUTRITION`, `WRITE_EXERCISE`, `READ/WRITE_HYDRATION`, `READ_STEPS`, `READ_SLEEP`. % de gordura entra com a tela de medidas (passo 6). O README do plugin cita `ACTIVITY_RECOGNITION` para passos; o Health Connect pede só `READ_STEPS`, então o app não declara a outra. Se a leitura de passos falhar no aparelho, rever (não verificado).
 - "Apagar tudo" em Ajustes apaga o banco, a chave do Keystore e, se o usuário marcar, os registros que o app escreveu no Health Connect.
 
 ### Backup e restauração

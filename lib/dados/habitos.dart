@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../dominio/habitos.dart';
 import '../dominio/nutricao.dart';
 import '../util/ids.dart';
+import '../util/ids.dart' as ids show dataLocal;
 import 'banco.dart';
 import 'metas.dart';
 
@@ -61,18 +62,33 @@ class RepositorioHabitos {
           ..where((r) => r.excluidoEm.isNull())
           ..orderBy([(r) => OrderingTerm.asc(r.instante)]))
         .get();
-    final manuais = <String, Map<String, DiaHabito>>{};
+    // Por hábito e dia: soma do app, soma do Health Connect e a meta do
+    // último registro (o mais recente).
+    final somas = <String, Map<String, ({double usuario, double hc, double? meta})>>{};
     for (final r in registros) {
-      final dias = manuais.putIfAbsent(r.habitoId, () => {});
-      final antes = dias[r.dataLocal];
-      // Soma do dia; a meta é a do último registro (o mais recente).
-      dias[r.dataLocal] = (valor: (antes?.valor ?? 0) + r.valor, meta: r.metaVigente ?? antes?.meta);
+      final dias = somas.putIfAbsent(r.habitoId, () => {});
+      final a = dias[r.dataLocal] ?? (usuario: 0.0, hc: 0.0, meta: null);
+      final hc = r.origem == 'health_connect';
+      dias[r.dataLocal] = (
+        usuario: a.usuario + (hc ? 0 : r.valor),
+        hc: a.hc + (hc ? r.valor : 0),
+        meta: r.metaVigente ?? a.meta,
+      );
     }
     final modelos = {for (final h in habitos) if (h.fonte == 'automatico') h.modelo};
     final auto = {for (final m in modelos) m: await _automatico(m)};
     return [
       for (final h in habitos)
-        SituacaoHabito(h, h.fonte == 'automatico' ? auto[h.modelo] ?? const {} : manuais[h.id] ?? const {}, hoje)
+        SituacaoHabito(
+          h,
+          h.fonte == 'automatico'
+              ? auto[h.modelo] ?? const {}
+              : {
+                  for (final MapEntry(key: d, value: s) in (somas[h.id] ?? const {}).entries)
+                    d: (valor: valorDoDia(h.modelo, s.usuario, s.hc), meta: s.meta)
+                },
+          hoje,
+        )
     ];
   }
 
@@ -189,19 +205,28 @@ class RepositorioHabitos {
     if (h.fonte == 'automatico') throw ArgumentError('Hábito automático não aceita registro.');
     if (!valor.isFinite || valor < 0) throw ArgumentError('Valor inválido.');
     final agora = DateTime.now().toUtc(), id = novoId();
-    await db.into(db.registrosHabito).insert(RegistrosHabitoCompanion.insert(
-          id: id,
-          criadoEm: agora,
-          atualizadoEm: agora,
-          habitoId: h.id,
-          dataLocal: dataLocal,
-          valor: valor,
-          metaVigente: Value(h.meta),
-          instante: agora,
-          fuso: fusoAtual(),
-        ));
+    // Dia passado: meio-dia local, como no diário, para o Health Connect
+    // pôr a água no dia certo.
+    final instante = dataLocal == ids.dataLocal(agora) ? agora : DateTime.parse('${dataLocal}T12:00:00').toUtc();
+    await db.transaction(() async {
+      await db.into(db.registrosHabito).insert(RegistrosHabitoCompanion.insert(
+            id: id,
+            criadoEm: agora,
+            atualizadoEm: agora,
+            habitoId: h.id,
+            dataLocal: dataLocal,
+            valor: valor,
+            metaVigente: Value(h.meta),
+            instante: instante,
+            fuso: fusoAtual(),
+          ));
+      if (vaiParaHc(h)) await db.marcarPendenteHc('registro_habito', id);
+    });
     return id;
   }
+
+  /// Só a água em ml do app vai para o Health Connect (doc 13, regra 5).
+  static bool vaiParaHc(Habito h) => h.modelo == 'agua' && h.unidade == 'ml';
 
   /// Marca ou desmarca um hábito sim/não no dia. Devolve os ids mudados,
   /// para "Desfazer" com [restaurar] ou [excluirRegistros].
@@ -226,7 +251,16 @@ class RepositorioHabitos {
   Future<void> excluirRegistros(List<String> ids) => _marcar(ids, DateTime.now().toUtc());
   Future<void> restaurar(List<String> ids) => _marcar(ids, null);
 
-  Future<void> _marcar(List<String> ids, DateTime? quando) => (db.update(db.registrosHabito)
-        ..where((r) => r.id.isIn(ids)))
-      .write(RegistrosHabitoCompanion(excluidoEm: Value(quando), atualizadoEm: Value(DateTime.now().toUtc())));
+  Future<void> _marcar(List<String> ids, DateTime? quando) => db.transaction(() async {
+        await (db.update(db.registrosHabito)..where((r) => r.id.isIn(ids))).write(RegistrosHabitoCompanion(
+            excluidoEm: Value(quando), atualizadoEm: Value(DateTime.now().toUtc())));
+        final q = db.select(db.registrosHabito).join(
+            [innerJoin(db.habitos, db.habitos.id.equalsExp(db.registrosHabito.habitoId))])
+          ..where(db.registrosHabito.id.isIn(ids) & db.registrosHabito.origem.equals('usuario'));
+        for (final l in await q.get()) {
+          if (vaiParaHc(l.readTable(db.habitos))) {
+            await db.marcarPendenteHc('registro_habito', l.readTable(db.registrosHabito).id);
+          }
+        }
+      });
 }
