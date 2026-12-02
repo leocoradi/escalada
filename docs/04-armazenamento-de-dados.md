@@ -142,7 +142,8 @@ vinculo_hc
 app_meta
   chave, valor   -- versao_esquema, ultimo_backup_em, catalogo_taco (versão),
                  -- hc_ultima_leitura_em, perfil (JSON dos dados do corpo, doc 07;
-                 -- entra no backup), tema (sistema|claro|escuro; fica no aparelho)
+                 -- entra no backup), tema (sistema|claro|escuro; fica no aparelho),
+                 -- bloqueio_min (1|5|15|desligado; fica no aparelho)
 ```
 
 Índices principais: `refeicao.data_local`, `registro_alimento.refeicao_id`, `sessao_treino.data_local`, `serie.sessao_id`, `serie.exercicio_id`, `item_modelo.modelo_id`, `exercicio.nome`, `medida.[tipo+data_local]`, `alimento.nome`, `meta.vigente_desde`, `receita.nome`, `ingrediente_receita.receita_id`, `avaliacao_receita.[receita_id+tipo_refeicao+data_local]`, `registro_habito.[habito_id+data_local]`, `vinculo_hc.[entidade+registro_id]` (único), `vinculo_hc.hc_id` (único quando presente).

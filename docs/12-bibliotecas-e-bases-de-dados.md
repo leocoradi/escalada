@@ -100,7 +100,7 @@ Licença é informativa; o critério é manutenção recente.
 | [cryptography](https://github.com/dint-dev/cryptography) | Apache-2.0 | 2025-11-21 | AES-GCM e PBKDF2 do backup | Push há pouco mais de 12 meses; aceito por ser biblioteca de algoritmos estáveis, mas reavaliar na fase 0 (alternativa: chamar `javax.crypto` via canal de plataforma) |
 | [fl_chart](https://github.com/imaNNeo/fl_chart) | MIT | 2026-11-27 | Gráficos | — |
 | [Riverpod](https://github.com/rrousselGit/riverpod) | MIT | 2026-11-23 | Estado e injeção de dependência | Alternativa: [bloc](https://github.com/felangel/bloc) (MIT, 2026-12-01) |
-| [flutter/packages](https://github.com/flutter/packages) (`local_auth`, `path_provider`) | BSD-3-Clause | 2026-12-02 | Biometria (fase 2), caminhos de arquivo | Mantido pelo time do Flutter |
+| [flutter/packages](https://github.com/flutter/packages) (`local_auth`, `path_provider`) | BSD-3-Clause | 2026-12-02 | Bloqueio do app (fase 2, `local_auth` 3.0.2), caminhos de arquivo | Mantido pelo time do Flutter |
 | [plus_plugins](https://github.com/fluttercommunity/plus_plugins) (`share_plus`, `package_info_plus`) | BSD-3-Clause | 2026-11-30 | Exportar backup, versão do app | — |
 | [flutter_local_notifications](https://github.com/MaikuB/flutter_local_notifications) | API retornou sem licença (não verificado) | 2026-11-30 | Lembretes (Depois) | — |
 | [mobile_scanner](https://github.com/juliansteenbakker/mobile_scanner) | BSD-3-Clause | 2026-12-01 | Código de barras (MVP) | CameraX/ML Kit |

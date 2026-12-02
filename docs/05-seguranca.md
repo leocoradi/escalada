@@ -24,7 +24,7 @@ Definir a modelagem de ameaças, autenticação, criptografia em repouso e em tr
 
 | Ativo | Ameaça | Cenário | Controle |
 |---|---|---|---|
-| Diário, peso e medidas | Divulgação | Alguém pega o celular desbloqueado | Bloqueio de tela do sistema; bloqueio do app por biometria na próxima fase |
+| Diário, peso e medidas | Divulgação | Alguém pega o celular desbloqueado | Bloqueio de tela do sistema; bloqueio do app (digital, rosto ou senha do aparelho), opcional em Ajustes |
 | Diário, peso e medidas | Divulgação | Extração do arquivo do banco (aparelho com root, backup ADB, perícia) | Banco cifrado; chave no Keystore; `allowBackup=false` |
 | Diário, peso e medidas | Divulgação | Arquivo de backup vazado (nuvem pessoal, e-mail) | Backup cifrado; senha de no mínimo 12 caracteres |
 | Peso, % de gordura, água, refeições, treinos | Divulgação | Outro app instalado lê os dados no Health Connect | Leitura exige permissão por tipo concedida pelo usuário; revisar permissões no Health Connect periodicamente; escrita de refeições pode ser desligada |
@@ -40,7 +40,13 @@ Definir a modelagem de ameaças, autenticação, criptografia em repouso e em tr
 ### Autenticação
 
 - MVP: sem login. O app confia no bloqueio de tela do aparelho; o banco é aberto com a chave do Keystore.
-- Próxima fase: bloqueio do app ao abrir com biometria ou credencial do aparelho (`local_auth`), com opção de exigir após X minutos em segundo plano.
+- Bloqueio do app (fase 2, item 2; `lib/telas/bloqueio.dart`): opcional, em Ajustes > "Bloquear o app". Pede a digital, o rosto ou a senha do aparelho (`local_auth`, sem exigir biometria) ao abrir e ao voltar depois de 1, 5 ou 15 minutos fora do app (padrão 5). Regras:
+  - Para ligar, a pessoa desbloqueia uma vez; sem bloqueio de tela no Android, o app avisa e não liga.
+  - A cobertura fica acima de todas as telas e as mantém montadas: o que estava aberto ou sendo digitado continua lá depois do desbloqueio. O leitor de tela não vê o conteúdo enquanto travado.
+  - A tela de senha do sistema não conta como saída do app. Câmera, seletor de arquivos e a tela do Health Connect contam: voltar depois do tempo escolhido pede de novo.
+  - Se o bloqueio de tela do aparelho for removido depois, o app destrava em vez de ficar inacessível (o aparelho já está sem proteção).
+  - A escolha fica em `app_meta` (`bloqueio_min`) e não entra no backup.
+  - Limites: é um bloqueio de interface; o banco continua aberto pela chave do Keystore, como antes. A miniatura do app na tela de recentes do Android ainda mostra a última tela (não usa `FLAG_SECURE`, que também bloquearia capturas de tela).
 
 ### Criptografia em repouso
 
@@ -93,7 +99,7 @@ Definir a modelagem de ameaças, autenticação, criptografia em repouso e em tr
 
 ## Em aberto
 
-- Bloqueio do app por biometria no MVP ou na próxima fase (assumido: próxima fase).
+- Esconder a miniatura nos recentes (`FLAG_SECURE`) quando o bloqueio estiver ligado: bloqueia também capturas de tela do app.
 - Lista de apps de origem permitidos para importar peso do Health Connect, quando houver balança.
 
 ## Fontes

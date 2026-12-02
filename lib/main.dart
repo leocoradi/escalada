@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'dados/banco.dart';
 import 'dados/catalogo.dart';
 import 'dados/chave_banco.dart';
+import 'telas/bloqueio.dart';
 import 'telas/inicio_tela.dart';
 import 'tema.dart';
 
@@ -17,6 +18,7 @@ Future<void> main() async {
     // Primeira abertura ou catálogo novo no APK: grava a TACO no banco.
     await Catalogo(db).garantir(rootBundle.loadString);
     modoTema.value = temaDe(await db.lerMeta(chaveTema));
+    minutosBloqueio.value = bloqueioDe(await db.lerMeta(chaveBloqueio));
     inicio = PrincipalTela(db: db);
   } catch (e) {
     inicio = _FalhaAoAbrir(mensagem: '$e');
@@ -40,6 +42,7 @@ class EscaladaApp extends StatelessWidget {
           supportedLocales: const [Locale('pt', 'BR')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: inicio,
+          builder: (context, child) => TravaDoApp(child: child!),
         ),
       );
 }
