@@ -228,6 +228,36 @@ class AvaliacoesReceita extends Table with RegistroDoUsuario {
   TextColumn get dataLocal => text()();
 }
 
+/// Hábito configurado pelo usuário (doc 13). Regras em lib/dominio/habitos.dart.
+@DataClassName('Habito')
+class Habitos extends Table with RegistroDoUsuario {
+  TextColumn get nome => text()();
+  TextColumn get icone => text().nullable()(); // chave de iconesHabito
+  TextColumn get tipo => text()(); // 'quantidade' | 'duracao' | 'sim_nao'
+  TextColumn get unidade => text().nullable()(); // duração: sempre minutos
+  RealColumn get meta => real().nullable()();
+  TextColumn get direcao => text().withDefault(const Constant('no_minimo'))(); // ou 'no_maximo'
+  TextColumn get frequencia => text().withDefault(const Constant('diaria'))(); // 'dias_semana' | 'vezes_semana'
+  TextColumn get diasSemana => text().withDefault(const Constant(''))(); // 1 = segunda ... 7 = domingo, por vírgula
+  IntColumn get vezesSemana => integer().nullable()();
+  TextColumn get fonte => text().withDefault(const Constant('manual'))(); // 'health_connect' | 'automatico'
+  TextColumn get modelo => text().nullable()(); // 'agua'|'sono'|'passos'|'dieta_registrada'|'dentro_meta'|'treino'
+  DateTimeColumn get arquivadoEm => dateTime().nullable()();
+}
+
+/// Valor de um hábito num dia; o dia soma os registros (doc 13).
+@DataClassName('RegistroHabito')
+@TableIndex(name: 'registro_habito_chave', columns: {#habitoId, #dataLocal})
+class RegistrosHabito extends Table with RegistroDoUsuario {
+  TextColumn get habitoId => text().references(Habitos, #id)();
+  TextColumn get dataLocal => text()();
+  RealColumn get valor => real()(); // unidade do hábito, minutos ou 1
+  RealColumn get metaVigente => real().nullable()();
+  TextColumn get origem => text().withDefault(const Constant('usuario'))(); // ou 'health_connect'
+  DateTimeColumn get instante => dateTime()();
+  TextColumn get fuso => text()();
+}
+
 /// Estado de cada registro trocado com o Health Connect (doc 04).
 @TableIndex(name: 'vinculo_hc_id', columns: {#hcId}, unique: true)
 class VinculosHc extends Table {
@@ -256,6 +286,7 @@ class AppMeta extends Table {
   Medidas, VinculosHc, AppMeta, Alimentos, Porcoes, Metas, Refeicoes, RegistrosAlimento,
   Exercicios, ModelosTreino, ItensModelo, SessoesTreino, Series,
   Receitas, IngredientesReceita, Preferencias, AvaliacoesReceita,
+  Habitos, RegistrosHabito,
 ])
 class Banco extends _$Banco {
   Banco(super.e);
@@ -280,7 +311,7 @@ class Banco extends _$Banco {
   /// Histórico do esquema em drift_schemas/. Toda versão nova tem migração
   /// e teste em test/migracoes_test.dart (doc 04, "Versionamento do esquema").
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -327,6 +358,11 @@ class Banco extends _$Banco {
             for (final i in [receitaNome, ingredienteReceitaReceita, avaliacaoReceitaChave]) {
               await m.createIndex(i);
             }
+          }
+          if (de < 6) {
+            await m.createTable(habitos);
+            await m.createTable(registrosHabito);
+            await m.createIndex(registroHabitoChave);
           }
         },
         beforeOpen: (d) async {

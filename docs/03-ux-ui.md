@@ -83,7 +83,7 @@ Progresso → seletor de período (4 semanas, 3 meses, 1 ano, tudo) → cards: p
 
 #### 7. Registrar hábito
 
-No Início ou na aba Hábitos: toque no hábito sim/não marca o dia; em água, botões +250 ml e +500 ml; toque longo abre o valor exato. Regras em [13](13-habitos.md).
+No Início ou na aba Hábitos: toque no hábito sim/não marca o dia; em água, botões +250 ml e +500 ml; nos outros, o botão + abre o valor exato (no Início, o toque longo também). Para dias passados, escolha o dia no seletor do Início ou no calendário do detalhe do hábito. Regras em [13](13-habitos.md).
 
 #### 8. Conectar ao Health Connect
 

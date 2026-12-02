@@ -120,6 +120,9 @@ String nomeRefeicao(String tipo) => switch (tipo) {
 /// kcal: inteiro, meio para cima (doc 07, Arredondamento).
 String formatarKcal(double kcal) => _milhar((kcal + 0.5).floor());
 
+/// Inteiro com separador de milhar: 1250 → "1.250".
+String formatarInteiro(double v) => _milhar((v + 0.5).floor());
+
 /// Macro: inteiro; entre 0 e 0,5 g vira "< 1"; zero exato "0".
 String formatarGramas(double g) {
   if (g > 0 && g < 0.5) return '< 1';

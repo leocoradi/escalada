@@ -98,6 +98,8 @@ class Backup {
                 .get())
           r.id
       ],
+      'habitos': [for (final h in await db.select(db.habitos).get()) h.toJson()],
+      'registros_habito': [for (final r in await db.select(db.registrosHabito).get()) r.toJson()],
     };
     // PBKDF2 leva segundos: fora da thread da interface.
     final arquivo =
@@ -136,6 +138,8 @@ class Backup {
 
     final l = _linhas(r.conteudo);
     await db.transaction(() async {
+      await db.delete(db.registrosHabito).go();
+      await db.delete(db.habitos).go();
       await db.delete(db.avaliacoesReceita).go();
       await db.customStatement(
           "DELETE FROM ingredientes_receita WHERE receita_id IN (SELECT id FROM receitas WHERE origem = 'usuario')");
@@ -194,6 +198,8 @@ class Backup {
         b.insertAll(db.receitas, l.receitas);
         b.insertAll(db.ingredientesReceita, l.ingredientes);
         b.insertAll(db.avaliacoesReceita, [for (final a in l.avaliacoes) if (existentes.contains(a.receitaId)) a]);
+        b.insertAll(db.habitos, l.habitos);
+        b.insertAll(db.registrosHabito, l.registrosHabito);
         final perfil = r.conteudo['perfil'];
         if (perfil is String) {
           b.insert(db.appMeta, AppMetaCompanion.insert(chave: RepositorioMetas.chavePerfil, valor: perfil),
@@ -210,7 +216,7 @@ class Backup {
   }
 
   // Backup do esquema 1 não tem alimentos nem porções; o do 2, nem diário;
-  // o do 3, nem treino; o do 4, nem receitas e preferências.
+  // o do 3, nem treino; o do 4, nem receitas e preferências; o do 5, nem hábitos.
   static ({
     List<Medida> medidas,
     List<VinculosHcData> vinculos,
@@ -231,6 +237,8 @@ class Backup {
     List<IngredienteReceita> ingredientes,
     List<AvaliacaoReceita> avaliacoes,
     List<String> nuncaMostrar,
+    List<Habito> habitos,
+    List<RegistroHabito> registrosHabito,
   }) _linhas(Map<String, Object?> c) {
     List<T> lista<T>(String chave, T Function(Map<String, dynamic>) ler) => [
           for (final x in (c[chave] as List?) ?? const []) ler(x as Map<String, dynamic>)
@@ -265,6 +273,8 @@ class Backup {
       ingredientes: lista('ingredientes_receita', IngredienteReceita.fromJson),
       avaliacoes: lista('avaliacoes_receita', AvaliacaoReceita.fromJson),
       nuncaMostrar: [for (final x in (c['receitas_nunca_mostrar'] as List?) ?? const []) x as String],
+      habitos: lista('habitos', Habito.fromJson),
+      registrosHabito: lista('registros_habito', RegistroHabito.fromJson),
     );
   }
 }

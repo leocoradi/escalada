@@ -129,8 +129,10 @@ habito
   arquivado_em?    -- regras em 13
 
 registro_habito
-  id, habito_id, data_local, valor (quantidade em unidade, minutos ou 1/0),
-  meta_vigente, origem ('usuario'|'health_connect'|'automatico'), instante, fuso
+  id, habito_id, data_local, valor (quantidade em unidade, minutos ou 1),
+  meta_vigente?, origem ('usuario'|'health_connect'), instante, fuso
+  -- vários registros no mesmo dia somam; hábito automático não grava registro
+  -- (o dia é calculado dos dados de origem, doc 13)
 
 vinculo_hc
   entidade ('refeicao'|'sessao_treino'|'medida'|'registro_habito'), registro_id,
@@ -173,7 +175,7 @@ app_meta
 
 ### Versionamento do esquema
 
-- `versao_esquema` inteira, começando em 1, gerenciada pelo drift (`schemaVersion`). Esquema 1: medidas, vínculos com o Health Connect, app_meta. Esquema 2: alimentos e porções. Esquema 3: `termos_busca` em alimentos, metas, refeições e registros de alimento. Esquema 4: exercícios, modelos de treino e seus itens, sessões e séries. Esquema 5: receitas, ingredientes de receita, preferências e avaliações de receita. Snapshots em `drift_schemas/`, teste em `test/migracoes_test.dart`.
+- `versao_esquema` inteira, começando em 1, gerenciada pelo drift (`schemaVersion`). Esquema 1: medidas, vínculos com o Health Connect, app_meta. Esquema 2: alimentos e porções. Esquema 3: `termos_busca` em alimentos, metas, refeições e registros de alimento. Esquema 4: exercícios, modelos de treino e seus itens, sessões e séries. Esquema 5: receitas, ingredientes de receita, preferências e avaliações de receita. Esquema 6: hábitos e registros de hábito. Snapshots em `drift_schemas/`, teste em `test/migracoes_test.dart`.
 - Cada mudança cria uma nova versão com função de migração; migrações só avançam.
 - O drift gera snapshots do esquema por versão; cada migração tem teste com dados da versão anterior.
 - Backup carrega a versão; importar backup antigo roda as migrações em sequência. Backup de versão mais nova que o app é recusado com mensagem clara.

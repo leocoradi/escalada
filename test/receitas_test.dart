@@ -6,6 +6,7 @@ import 'package:escalada/dados/alimentos.dart';
 import 'package:escalada/dados/banco.dart';
 import 'package:escalada/dados/catalogo.dart';
 import 'package:escalada/dados/diario.dart';
+import 'package:escalada/dados/habitos.dart';
 import 'package:escalada/dados/receitas.dart';
 import 'package:escalada/dominio/nutricao.dart';
 import 'package:escalada/util/ids.dart';
@@ -125,8 +126,11 @@ void main() {
     expect(s.map((x) => x.alimento.id), isNot(contains('taco:410')));
   });
 
-  test('backup leva preferências, receitas próprias, avaliações e "Nunca mostrar"', () async {
+  test('backup leva preferências, receitas próprias, avaliações, "Nunca mostrar" e hábitos', () async {
     final al = RepositorioAlimentos(db);
+    final habitos = RepositorioHabitos(db);
+    final agua = await habitos.salvar(nome: 'Água', tipo: 'quantidade', unidade: 'ml', meta: 2000);
+    await habitos.registrar((await habitos.situacoes(hoje)).single.habito, dataLocal: hoje, valor: 500);
     await rec.adicionarPreferencia(alvoTipo: 'termo', alvo: 'coentro', rotulo: 'coentro', tipo: 'excluir');
     final propria = await rec.salvarReceita(
         nome: 'Cuscuz da casa', tipos: ['cafe'], porcoes: 1, ingredientes: [((await al.porId('taco:3'))!, 100)]);
@@ -138,6 +142,7 @@ void main() {
     final resumo = await backup.abrir(await backup.exportar(senha), senha);
 
     await db.delete(db.avaliacoesReceita).go();
+    await habitos.excluir(agua);
     await rec.excluirReceita(propria);
     await rec.definirNuncaMostrar('prato:pao-frances-com-manteiga-e-cafe', false);
     await rec.definirNuncaMostrar('prato:cuscuz-com-manteiga-e-cafe', true);
@@ -148,5 +153,6 @@ void main() {
     expect((await rec.completa(propria))!.ingredientes, hasLength(1));
     expect(await db.select(db.avaliacoesReceita).get(), hasLength(1));
     expect((await rec.observarNuncaMostrar().first).map((r) => r.id), ['prato:pao-frances-com-manteiga-e-cafe']);
+    expect((await habitos.situacoes(hoje)).single.valor(hoje), 500);
   }, timeout: const Timeout(Duration(minutes: 2)));
 }
