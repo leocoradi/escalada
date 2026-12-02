@@ -64,7 +64,7 @@ Início e Diário, sem toque adicional. Mostra kcal e os três macros como valor
 
 #### 4. Ver progresso
 
-Progresso → seletor de período (4 semanas, 3 meses, 1 ano, tudo) → cards: peso, medidas, aderência à dieta, volume semanal, progressão por exercício. Cada gráfico tem uma tabela equivalente acessível por "Ver dados".
+Progresso → seletor de período (28 dias, 3 meses, 1 ano, tudo) → cards: peso, medidas, aderência à dieta, volume semanal, progressão por exercício. Cada gráfico tem uma tabela equivalente acessível por "Ver dados".
 
 #### 5. Escolher receita (deslizar)
 

@@ -5,6 +5,7 @@ import '../dominio/nutricao.dart';
 import '../util/ids.dart';
 import '../util/ids.dart' as ids show dataLocal;
 import 'banco.dart';
+import 'diario.dart';
 import 'metas.dart';
 
 /// Hábito com os dias já somados e as regras do doc 13 prontas para a tela.
@@ -99,15 +100,7 @@ class RepositorioHabitos {
           'SELECT DISTINCT data_local AS d FROM sessoes_treino WHERE fim IS NOT NULL AND excluido_em IS NULL').get();
       return {for (final x in l) x.read<String>('d'): (valor: 1, meta: null)};
     }
-    // Mesma conta do diário: valor por 100 × gramas ÷ 100 (doc 07).
-    final kcal = {
-      for (final x in await db.customSelect(
-              'SELECT f.data_local AS d, SUM(COALESCE(a.snap_kcal, 0) * a.gramas / 100.0) AS kcal '
-              'FROM registros_alimento a JOIN refeicoes f ON f.id = a.refeicao_id '
-              'WHERE a.excluido_em IS NULL AND f.excluido_em IS NULL GROUP BY f.data_local')
-          .get())
-        x.read<String>('d'): x.read<double>('kcal')
-    };
+    final kcal = await Diario(db).kcalPorDia();
     if (modelo == 'dieta_registrada') return {for (final d in kcal.keys) d: (valor: 1, meta: null)};
     if (modelo != 'dentro_meta') return const {};
     final metas = await RepositorioMetas(db).observar().first;

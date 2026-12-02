@@ -68,10 +68,28 @@ Peso corporal: volume usa só as repetições (série × reps) e é exibido sepa
 ### Gráficos
 
 1. Biblioteca: fl_chart ([12](12-bibliotecas-e-bases-de-dados.md)).
-2. Períodos: 4 semanas, 3 meses, 1 ano, tudo.
+2. Períodos: 28 dias (rótulo curto para caber em 360 dp), 3 meses, 1 ano, tudo.
 3. Cada gráfico tem título, unidade no eixo, resumo em texto e botão "Ver dados" com tabela.
 4. Cores com contraste mínimo 3:1 contra o fundo nos dois temas; séries diferenciadas também por forma de marcador.
 5. Sem animação quando "Remover animações" estiver ativo no Android ([03](03-ux-ui.md)).
+
+## Como está no app (fase 1, passo 6, parte 1)
+
+A aba Progresso abre com os gráficos e, abaixo deles, Health Connect, backup e histórico de peso. Código: regras em `lib/dominio/progresso.dart` (testes em `test/progresso_dominio_test.dart`), leituras em `lib/dados/progresso.dart`, tela em `lib/telas/progresso_graficos.dart`.
+
+- **Período**: um seletor no topo vale para todos os cartões. "Tudo" começa no primeiro dado de cada cartão.
+- **Peso**: pontos diários (círculo = app, quadrado = Health Connect) e a linha da tendência. Tendência e variação são calculadas com o histórico inteiro; o período só recorta o que aparece. A variação de N dias compara a tendência atual com a do último ponto até N dias atrás.
+- **Aderência à dieta**: percentual e dias com registro no período, sem o dia de hoje ([07](07-nutricao-e-macros.md), regra 3); barras com a fração de dias dentro da meta por semana; calendário das **últimas 4 semanas** com ícone por estado (dentro, fora, sem registro) e rótulo para leitor de tela. Dias antes da primeira meta não entram.
+- **Treino**: frequência em barras de sessões por semana (semanas sem treino aparecem com zero); séries por músculo no período com a média por semana; um seletor de exercício (o mais feito no período vem primeiro) para o 1RM por sessão e o volume semanal daquele exercício. Exercício sem carga mostra repetições por semana no lugar do volume em kg.
+- **Hábitos**: taxa de cumprimento de cada hábito ativo no período, com toque para o detalhe. No detalhe de hábito de quantidade ou duração, barras por dia do mês com a linha tracejada da meta (duração em horas).
+- **Acessibilidade**: o gráfico fica oculto para o leitor de tela, que lê o resumo em texto; "Ver dados" abre a tabela (mais recente primeiro). A duração da animação vai a zero com "Remover animações". Tendência em louro/bronze e pontos na cor do texto, os dois acima de 3:1 contra o fundo nos dois temas.
+
+Diferenças do requisito, a revisar com o uso:
+
+- Frequência mostra barras semanais no lugar do "calendário do mês"; o hábito automático "Treino" já tem esse calendário ([13](13-habitos.md)).
+- "Séries por grupo muscular na semana" aparece como total do período e média semanal.
+- Melhor carga por faixa e marcador de recorde no gráfico ficam no resumo da sessão; ainda não estão no gráfico de 1RM.
+- Medidas e % de gordura entram na parte 2 do passo 6.
 
 ## Fora de escopo
 
