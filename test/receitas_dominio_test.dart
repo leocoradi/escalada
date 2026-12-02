@@ -126,11 +126,35 @@ void main() {
     // Frango: 60 g de proteína pedem 187,5 g; 500 kcal permitem 312 g → 180 g.
     expect(s.first.gramas, 180);
     expect(s.first.motivo, 'fecha proteína');
-    expect(s.last.gramas, 340); // ovo: limitado pelas kcal
+    expect(s.last.gramas, 200); // ovo: 340 g pelas kcal, limitado ao teto de 200 g
+    expect(s.last.motivo, 'ajuda na proteína · comido em 20 dias do último mês');
     for (final x in s) {
       expect(x.valores.kcal!, lessThanOrEqualTo(500));
     }
     expect(sugerirAlimentos(meta: meta, consumido: const Macros(kcal: 1950), candidatos: [frango], prefs: const []),
         isEmpty);
+  });
+
+  test('fechar o dia com muito restante: nenhuma sugestão passa do teto; "1 dia" no singular', () {
+    // Caso da captura do Início: 1.097 de 2.800 kcal.
+    const meta = Meta(vigenteDesde: '2026-01-01', kcal: 2800, proteinaG: 180, carboidratoG: 330, gorduraG: 85);
+    const consumido = Macros(kcal: 1097, proteinaG: 50, carboidratoG: 120, gorduraG: 40);
+    const brocolis = AlimentoDados(
+        id: 'b', nome: 'Brócolis, cozido', por100: Macros(kcal: 25, proteinaG: 2.1, carboidratoG: 4.4, gorduraG: 0.5),
+        diasComRegistro: 1);
+    const ovo = AlimentoDados(id: 'o', nome: 'Ovo', por100: Macros(kcal: 146, proteinaG: 13, carboidratoG: 1, gorduraG: 10));
+    const aveia = AlimentoDados(
+        id: 'a', nome: 'Aveia', por100: Macros(kcal: 394, proteinaG: 14, carboidratoG: 67, gorduraG: 8.5),
+        diasComRegistro: 1);
+    final s = sugerirAlimentos(meta: meta, consumido: consumido, candidatos: [brocolis, ovo, aveia], prefs: const []);
+    // Brócolis: 200 g trazem 4 g dos 130 g de proteína que faltam (< 10%), sai.
+    expect(s.map((x) => x.alimento.id), unorderedEquals(['o', 'a']));
+    for (final x in s) {
+      expect(x.gramas, lessThanOrEqualTo(gramasMaximasSugestao));
+      expect(x.valores.kcal!, lessThanOrEqualTo(kcalMaximaSugestao));
+      expect(x.motivo, startsWith('ajuda na'));
+    }
+    expect(s.firstWhere((x) => x.alimento.id == 'a').gramas, 120); // 500 kcal
+    expect(s.firstWhere((x) => x.alimento.id == 'a').motivo, endsWith('comido em 1 dia do último mês'));
   });
 }
