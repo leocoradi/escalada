@@ -48,7 +48,7 @@ Critério para avançar:
 Entregas (ordem sugerida, ajustável pela lista de atritos):
 1. Leitura de rótulo por foto (reconhecimento de texto no aparelho) para cadastrar produto que o Open Food Facts não tem. **Feito** (02/12/2026): botões no formulário do rótulo; regras em [06](06-funcionalidades.md), leitor em `lib/dominio/rotulo.dart`.
 2. Bloqueio do app por biometria ([05](05-seguranca.md)).
-3. Cardio simples.
+3. Cardio simples. **Feito** (02/12/2026): duração e distância nas séries de exercício de cardio ([09](09-exercicios-e-progresso.md), regra 11).
 4. Busca na USDA.
 5. Importação de receitas do TheMealDB ([12](12-bibliotecas-e-bases-de-dados.md)).
 

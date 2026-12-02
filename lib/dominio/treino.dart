@@ -3,15 +3,64 @@ library;
 
 /// O que as métricas precisam de uma série.
 class SerieDados {
-  const SerieDados({this.cargaKg, this.repeticoes, this.tipo = 'trabalho', this.concluida = true});
+  const SerieDados({this.cargaKg, this.repeticoes, this.tipo = 'trabalho', this.concluida = true, this.duracaoS, this.distanciaM});
   final double? cargaKg;
   final int? repeticoes;
   final String tipo;
   final bool concluida;
+  final int? duracaoS;
+  final double? distanciaM;
 
   /// Só séries de trabalho concluídas entram nas métricas (doc 09).
   bool get conta => tipo == 'trabalho' && concluida && (repeticoes ?? 0) > 0;
   bool get comCarga => (cargaKg ?? 0) > 0;
+
+  /// Série de cardio feita: de trabalho, concluída e com duração ou distância.
+  bool get contaCardio => tipo == 'trabalho' && concluida && ((duracaoS ?? 0) > 0 || (distanciaM ?? 0) > 0);
+}
+
+/// Cardio: até 24 h por série e até 1.000 km (acima disso é erro de digitação).
+const limitesCardio = (duracaoMaxS: 24 * 3600, distanciaMaxM: 1000000.0);
+
+/// Mensagem de erro de uma série de cardio, ou null.
+String? erroCardio(int? duracaoS, double? distanciaM) {
+  if (duracaoS != null && (duracaoS < 0 || duracaoS > limitesCardio.duracaoMaxS)) {
+    return 'Duração entre 0 e 24 h.';
+  }
+  if (distanciaM != null && (distanciaM < 0 || distanciaM > limitesCardio.distanciaMaxM)) {
+    return 'Distância entre 0 e 1.000 km.';
+  }
+  return null;
+}
+
+/// Soma de duração e distância das séries de cardio feitas.
+({int duracaoS, double distanciaM}) totalCardio(Iterable<SerieDados> series) => series
+    .where((s) => s.contaCardio)
+    .fold((duracaoS: 0, distanciaM: 0.0),
+        (t, s) => (duracaoS: t.duracaoS + (s.duracaoS ?? 0), distanciaM: t.distanciaM + (s.distanciaM ?? 0)));
+
+/// 1.900 s → "32 min"; 4.500 s → "1 h 15"; segundos arredondados ao minuto.
+String formatarTempo(int segundos) {
+  final m = (segundos / 60).round();
+  if (m < 60) return '$m min';
+  return m % 60 == 0 ? '${m ~/ 60} h' : '${m ~/ 60} h ${(m % 60).toString().padLeft(2, '0')}';
+}
+
+/// 5.230 m → "5,23 km"; 800 m → "800 m".
+String formatarDistancia(double metros) {
+  if (metros < 1000) return '${metros.round()} m';
+  final km = (metros / 10).round() / 100;
+  final t = km.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
+  return '${t.replaceAll('.', ',')} km';
+}
+
+/// "32 min · 5,2 km" do total de cardio; vazio sem cardio feito.
+String resumoCardio(Iterable<SerieDados> series) {
+  final t = totalCardio(series);
+  return [
+    if (t.duracaoS > 0) formatarTempo(t.duracaoS),
+    if (t.distanciaM > 0) formatarDistancia(t.distanciaM),
+  ].join(' · ');
 }
 
 const tiposSerie = ['aquecimento', 'trabalho', 'falha'];
@@ -71,7 +120,7 @@ List<String> recordes(Iterable<SerieDados> anteriores, Iterable<SerieDados> sess
 /// "3×8 @ 60 kg" quando as séries são iguais; senão "60 kg×8, 62,5 kg×6".
 String resumoSeries(Iterable<SerieDados> series) {
   final l = series.where((s) => s.conta).toList();
-  if (l.isEmpty) return '';
+  if (l.isEmpty) return resumoCardio(series);
   String kg(double? c) => c == null || c == 0
       ? 'peso corporal'
       : '${c == c.roundToDouble() ? c.toInt() : c.toString().replaceAll('.', ',')} kg';

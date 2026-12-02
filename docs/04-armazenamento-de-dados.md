@@ -87,8 +87,8 @@ sessao_treino
 
 serie
   id, sessao_id, exercicio_id, ordem, tipo ('aquecimento'|'trabalho'|'falha'),
-  carga_kg?, repeticoes?, rpe?, concluida (bool)
-  -- duracao_s e distancia_m entram com o cardio simples (fase 2)
+  carga_kg?, repeticoes?, rpe?, concluida (bool), duracao_s?, distancia_m?
+  -- duracao_s e distancia_m: cardio simples (fase 2, esquema 7); nulos na força
 
 medida
   id, tipo ('peso'|'cintura'|'quadril'|'peito'|'braco_d'|'braco_e'|'coxa_d'|'coxa_e'|'gordura_pct'|'outra'),
@@ -172,11 +172,11 @@ app_meta
 - CSV do diário (uma linha por registro de alimento, com data_local, refeição, alimento, gramas, kcal e macros calculados).
 - CSV de séries e de medidas.
 - Exportação legível sai sem cifra, com aviso antes de salvar.
-- Como está no app (passo 6): Ajustes > Exportar CSV, com tipo (diário, séries, medidas) e período (28 dias, 3 meses, 1 ano, tudo). Formato para planilha em português: `;` entre campos, vírgula decimal, UTF-8 com BOM, CRLF, aspas só em campo com `;`, aspas ou quebra de linha. Só registros não excluídos; séries só de sessões finalizadas. Código em `lib/dados/exportacao.dart`, teste em `test/exportacao_test.dart`.
+- Como está no app (passo 6): Ajustes > Exportar CSV, com tipo (diário, séries, medidas) e período (28 dias, 3 meses, 1 ano, tudo). Formato para planilha em português: `;` entre campos, vírgula decimal, UTF-8 com BOM, CRLF, aspas só em campo com `;`, aspas ou quebra de linha. Só registros não excluídos; séries só de sessões finalizadas, com `duracao_min` e `distancia_km` para o cardio. Código em `lib/dados/exportacao.dart`, teste em `test/exportacao_test.dart`.
 
 ### Versionamento do esquema
 
-- `versao_esquema` inteira, começando em 1, gerenciada pelo drift (`schemaVersion`). Esquema 1: medidas, vínculos com o Health Connect, app_meta. Esquema 2: alimentos e porções. Esquema 3: `termos_busca` em alimentos, metas, refeições e registros de alimento. Esquema 4: exercícios, modelos de treino e seus itens, sessões e séries. Esquema 5: receitas, ingredientes de receita, preferências e avaliações de receita. Esquema 6: hábitos e registros de hábito. Snapshots em `drift_schemas/`, teste em `test/migracoes_test.dart`.
+- `versao_esquema` inteira, começando em 1, gerenciada pelo drift (`schemaVersion`). Esquema 1: medidas, vínculos com o Health Connect, app_meta. Esquema 2: alimentos e porções. Esquema 3: `termos_busca` em alimentos, metas, refeições e registros de alimento. Esquema 4: exercícios, modelos de treino e seus itens, sessões e séries. Esquema 5: receitas, ingredientes de receita, preferências e avaliações de receita. Esquema 6: hábitos e registros de hábito. Esquema 7: `duracao_s` e `distancia_m` em séries. Snapshots em `drift_schemas/`, teste em `test/migracoes_test.dart`.
 - Cada mudança cria uma nova versão com função de migração; migrações só avançam.
 - O drift gera snapshots do esquema por versão; cada migração tem teste com dados da versão anterior.
 - Backup carrega a versão; importar backup antigo roda as migrações em sequência. Backup de versão mais nova que o app é recusado com mensagem clara.

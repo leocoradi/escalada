@@ -4,6 +4,7 @@ import 'package:health/health.dart';
 import '../dados/banco.dart';
 import '../dados/diario.dart';
 import '../dados/medidas.dart';
+import '../dados/treinos.dart' show dadosDaSerie;
 import '../dominio/habitos.dart' show somarDias;
 import '../dominio/nutricao.dart';
 import '../util/ids.dart';
@@ -228,9 +229,17 @@ class ServicoHealthConnect {
       case 'sessao_treino':
         final s = await (db.select(db.sessoesTreino)..where((t) => t.id.equals(id))).getSingleOrNull();
         if (s == null || s.excluidoEm != null || s.fim == null) return apagar();
+        final series = (await (db.select(db.series)
+                  ..where((x) => x.sessaoId.equals(id) & x.excluidoEm.isNull()))
+                .get())
+            .map(dadosDaSerie);
+        // Só cardio vai como "outro treino"; com força, treino de força. A distância
+        // não vai: o plugin a grava como DistanceRecord no mesmo pedido, e sem a
+        // permissão WRITE_DISTANCE o pedido inteiro falharia.
+        final soCardio = series.any((x) => x.contaCardio) && !series.any((x) => x.conta);
         return (
           ok: await _health.writeWorkoutData(
-            activityType: HealthWorkoutActivityType.STRENGTH_TRAINING,
+            activityType: soCardio ? HealthWorkoutActivityType.OTHER : HealthWorkoutActivityType.STRENGTH_TRAINING,
             start: s.inicio.toLocal(),
             end: s.fim!.toLocal(),
             title: s.nome,

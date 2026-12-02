@@ -114,6 +114,34 @@ void main() {
     expect(await t.observarHistorico().first, isEmpty);
   });
 
+  test('cardio: duração e distância, cópia para a série nova, resumo e validação', () async {
+    final esteira = await t.criarExercicio(nome: 'Esteira', tipo: 'cardio');
+    final sessao = await t.iniciar();
+    await t.adicionarSerie(sessao, esteira.id);
+    var serie = (await t.observarSessao(sessao).first).single.series.single;
+    await t.atualizarSerie(serie, duracaoS: 1800, distanciaM: 4200);
+    serie = (await t.observarSessao(sessao).first).single.series.single;
+    await t.atualizarSerie(serie, concluida: true);
+    await t.adicionarSerie(sessao, esteira.id);
+    final series = (await t.observarSessao(sessao).first).single.series;
+    expect(series.map((s) => (s.duracaoS, s.distanciaM, s.cargaKg)), [(1800, 4200, null), (1800, 4200, null)]);
+
+    // 0 apaga só o campo pedido.
+    await t.atualizarSerie(series.last, distanciaM: 0);
+    expect((await t.observarSessao(sessao).first).single.series.last.distanciaM, isNull);
+    expect(() => t.atualizarSerie(series.last, duracaoS: 25 * 3600), throwsArgumentError);
+
+    final r = await t.finalizar(sessao);
+    expect((r.volume, r.cardio), (0, '30 min · 4,2 km'));
+    final h = (await t.observarHistorico().first).single;
+    expect((h.seriesFeitas, h.cardio), (1, '30 min · 4,2 km'));
+
+    // A primeira série da próxima sessão vem da última execução.
+    final outra = await t.iniciar();
+    await t.adicionarSerie(outra, esteira.id);
+    expect((await t.observarSessao(outra).first).single.series.single.duracaoS, 1800);
+  });
+
   test('exercício próprio e modelo inválido', () async {
     final e = await t.criarExercicio(nome: 'Remada no banco', tipo: 'forca', musculos: ['dorsais']);
     expect((await t.buscar('remada')).first.id, e.id);

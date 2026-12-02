@@ -111,8 +111,12 @@ class TreinoTela extends StatelessWidget {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(h.sessao.nome),
-                    subtitle: Text('${dataHora(h.sessao.inicio)} · ${h.seriesFeitas} séries · '
-                        '${formatarInteiro(h.volume)} kg'),
+                    subtitle: Text([
+                      dataHora(h.sessao.inicio),
+                      '${h.seriesFeitas} séries',
+                      if (h.volume > 0 || h.cardio.isEmpty) '${formatarInteiro(h.volume)} kg',
+                      if (h.cardio.isNotEmpty) h.cardio,
+                    ].join(' · ')),
                   ),
               ]);
             },
@@ -217,6 +221,24 @@ class _SessaoTelaState extends State<SessaoTela> {
     await _salvar(() => treinos.atualizarSerie(s, carga: v, limparCarga: v == 0));
   }
 
+  Future<void> _excluir(BuildContext context, Serie s) async {
+    await treinos.excluirSeries([s.id]);
+    if (context.mounted) {
+      avisar(context, 'Série excluída.', desfazer: () => treinos.restaurarSeries([s.id]));
+    }
+  }
+
+  /// Duração em minutos (aceita "32,5") ou distância em km; 0 apaga.
+  Future<void> _digitarCardio(Serie s, {required bool duracao}) async {
+    final v = duracao
+        ? await _pedirNumero(context, 'Duração (min)', s.duracaoS == null ? null : s.duracaoS! / 60)
+        : await _pedirNumero(context, 'Distância (km)', s.distanciaM == null ? null : s.distanciaM! / 1000);
+    if (v == null) return;
+    await _salvar(() => duracao
+        ? treinos.atualizarSerie(s, duracaoS: (v * 60).round())
+        : treinos.atualizarSerie(s, distanciaM: (v * 1000).roundToDouble()));
+  }
+
   Future<void> _adicionarExercicio() async {
     final e = await Navigator.of(context).push<Exercicio>(
         MaterialPageRoute(builder: (_) => EscolherExercicioTela(db: widget.db)));
@@ -232,7 +254,8 @@ class _SessaoTelaState extends State<SessaoTela> {
       builder: (c) => AlertDialog(
         title: const Text('Treino finalizado'),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Volume: ${formatarInteiro(r.volume)} kg', style: t.bodyLarge),
+          if (r.volume > 0 || r.cardio.isEmpty) Text('Volume: ${formatarInteiro(r.volume)} kg', style: t.bodyLarge),
+          if (r.cardio.isNotEmpty) Text('Cardio: ${r.cardio}', style: t.bodyLarge),
           if (r.repsSemCarga > 0) Text('Peso corporal: ${r.repsSemCarga} repetições', style: t.bodyLarge),
           if (r.recordes.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -335,7 +358,18 @@ class _SessaoTelaState extends State<SessaoTela> {
                 ),
                 if ((_ultima[ex.exercicio.id] ?? '').isNotEmpty)
                   Text(_ultima[ex.exercicio.id]!, style: t.bodySmall),
-                for (final (i, s) in ex.series.indexed) _LinhaSerie(
+                for (final (i, s) in ex.series.indexed)
+                  if (ex.exercicio.tipo == 'cardio')
+                    _LinhaCardio(
+                      numero: i + 1,
+                      serie: s,
+                      aoDigitarDuracao: () => _digitarCardio(s, duracao: true),
+                      aoDigitarDistancia: () => _digitarCardio(s, duracao: false),
+                      aoMarcar: () => _marcar(s, ex.exercicio),
+                      aoExcluir: () => _excluir(context, s),
+                    )
+                  else
+                    _LinhaSerie(
                   numero: i + 1,
                   serie: s,
                   aoMudarCarga: (passo) =>
@@ -345,12 +379,7 @@ class _SessaoTelaState extends State<SessaoTela> {
                       reps: ((s.repeticoes ?? 0) + d).clamp(0, limites.repsMax))),
                   aoMarcar: () => _marcar(s, ex.exercicio),
                   aoTipo: (tipo) => _salvar(() => treinos.atualizarSerie(s, tipo: tipo)),
-                  aoExcluir: () async {
-                    await treinos.excluirSeries([s.id]);
-                    if (context.mounted) {
-                      avisar(context, 'Série excluída.', desfazer: () => treinos.restaurarSeries([s.id]));
-                    }
-                  },
+                  aoExcluir: () => _excluir(context, s),
                 ),
                 Align(
                   alignment: Alignment.centerLeft,
@@ -432,6 +461,55 @@ class _LinhaSerie extends StatelessWidget {
         child: ExcludeSemantics(child: SizedBox(width: 28, child: Center(child: Text(reps, style: t.bodyLarge)))),
       ),
       IconButton(tooltip: 'Uma repetição a mais', icon: const Icon(TablerIcons.plus), onPressed: () => aoMudarReps(1)),
+      IconButton(
+        tooltip: serie.concluida ? 'Feita. Toque para desmarcar' : 'Marcar como feita',
+        isSelected: serie.concluida,
+        icon: const Icon(TablerIcons.circle),
+        selectedIcon: const Icon(TablerIcons.circle_check_filled),
+        onPressed: aoMarcar,
+      ),
+    ]);
+  }
+}
+
+/// Série de cardio: duração e distância digitadas, sem carga nem repetições.
+class _LinhaCardio extends StatelessWidget {
+  const _LinhaCardio({
+    required this.numero,
+    required this.serie,
+    required this.aoDigitarDuracao,
+    required this.aoDigitarDistancia,
+    required this.aoMarcar,
+    required this.aoExcluir,
+  });
+  final int numero;
+  final Serie serie;
+  final VoidCallback aoDigitarDuracao, aoDigitarDistancia, aoMarcar, aoExcluir;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final tempo = serie.duracaoS == null ? '— min' : formatarTempo(serie.duracaoS!);
+    final distancia = serie.distanciaM == null ? '— km' : formatarDistancia(serie.distanciaM!);
+    Widget campo(String texto, String rotulo, VoidCallback aoTocar) => Expanded(
+          child: InkWell(
+            onTap: aoTocar,
+            child: Semantics(
+              label: '$rotulo $texto. Toque para digitar',
+              button: true,
+              child: ExcludeSemantics(child: SizedBox(height: 48, child: Center(child: Text(texto, style: t.bodyLarge)))),
+            ),
+          ),
+        );
+    return Row(children: [
+      PopupMenuButton<String>(
+        tooltip: 'Série $numero. Excluir',
+        onSelected: (_) => aoExcluir(),
+        itemBuilder: (_) => const [PopupMenuItem(value: 'excluir', child: Text('Excluir série'))],
+        child: SizedBox(width: 36, height: 48, child: Center(child: Text('$numero', style: t.bodyLarge))),
+      ),
+      campo(tempo, 'Duração', aoDigitarDuracao),
+      campo(distancia, 'Distância', aoDigitarDistancia),
       IconButton(
         tooltip: serie.concluida ? 'Feita. Toque para desmarcar' : 'Marcar como feita',
         isSelected: serie.concluida,

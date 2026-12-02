@@ -9,6 +9,7 @@ import 'generated_migrations/schema_v2.dart' as v2;
 import 'generated_migrations/schema_v3.dart' as v3;
 import 'generated_migrations/schema_v4.dart' as v4;
 import 'generated_migrations/schema_v5.dart' as v5;
+import 'generated_migrations/schema_v6.dart' as v6;
 
 /// Cada versão do esquema migra para a atual e o resultado bate com o
 /// snapshot em drift_schemas/ (gere com `dart run drift_dev schema dump`).
@@ -102,6 +103,28 @@ void main() {
     expect((await db.select(db.preferencias).getSingle()).alvo, 'coentro');
     expect(await db.select(db.habitos).get(), isEmpty);
     expect(await db.select(db.registrosHabito).get(), isEmpty);
+    await db.close();
+  });
+
+  test('v6 → atual acrescenta duração e distância às séries e mantém as antigas', () async {
+    final esquema = await verificador.schemaAt(6);
+    final antigo = v6.DatabaseAtV6(esquema.newConnection());
+    const t = "'2026-12-01T10:00:00.000Z'";
+    await antigo.customStatement(
+        'INSERT INTO exercicios (id, criado_em, atualizado_em, versao, origem, nome, tipo) '
+        "VALUES ('e1', $t, $t, 1, 'usuario', 'Agachamento', 'forca')");
+    await antigo.customStatement(
+        'INSERT INTO sessoes_treino (id, criado_em, atualizado_em, versao, nome, inicio, data_local, fuso) '
+        "VALUES ('s1', $t, $t, 1, 'Treino A', $t, '2026-12-01', '-03')");
+    await antigo.customStatement(
+        'INSERT INTO series (id, criado_em, atualizado_em, versao, sessao_id, exercicio_id, ordem, carga_kg, repeticoes) '
+        "VALUES ('x1', $t, $t, 1, 's1', 'e1', 0, 80, 5)");
+    await antigo.close();
+
+    final db = Banco(esquema.newConnection());
+    await verificador.migrateAndValidate(db, db.schemaVersion);
+    final x = await db.select(db.series).getSingle();
+    expect((x.cargaKg, x.repeticoes, x.duracaoS, x.distanciaM), (80, 5, null, null));
     await db.close();
   });
 }
