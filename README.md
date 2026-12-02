@@ -34,6 +34,7 @@ Partes do app e onde são testadas:
 | Banco SQLite cifrado (SQLite3MultipleCiphers via drift), chave de 256 bits no Android Keystore | [`lib/dados/`](lib/dados) | Repositório em [`test/pesos_e_backup_test.dart`](test/pesos_e_backup_test.dart); a cifra em si só roda no aparelho |
 | Health Connect: peso, refeições, treinos e água gravados sem duplicar; peso, água, passos e sono importados | [`lib/saude/health_connect.dart`](lib/saude/health_connect.dart), [`lib/telas/health_connect_tela.dart`](lib/telas/health_connect_tela.dart) | [`test/health_connect_test.dart`](test/health_connect_test.dart) (fila de envio e conversões); troca real só no aparelho ([docs/15](docs/15-build-e-assinatura.md)) |
 | Backup cifrado com senha (AES-256-GCM, PBKDF2-SHA-256 com 600 mil iterações) | [`lib/backup/`](lib/backup) | [`test/formato_backup_test.dart`](test/formato_backup_test.dart) e restauração completa |
+| Leitura da tabela nutricional por foto (texto reconhecido no aparelho) | [`lib/dominio/rotulo.dart`](lib/dominio/rotulo.dart), [`lib/telas/adicionar_alimento_tela.dart`](lib/telas/adicionar_alimento_tela.dart) | [`test/rotulo_test.dart`](test/rotulo_test.dart) |
 | Leitura de código de barras com Open Food Facts, produto salvo para uso sem rede | [`lib/externo/`](lib/externo), [`lib/telas/codigo_barras_tela.dart`](lib/telas/codigo_barras_tela.dart) | [`test/open_food_facts_test.dart`](test/open_food_facts_test.dart) |
 | Atualização do app pelas releases do GitHub | [`lib/atualizacao/`](lib/atualizacao), `MainActivity.kt` | [`test/atualizador_test.dart`](test/atualizador_test.dart) |
 | Diário, metas e catálogo TACO importado do APK | [`lib/dados/`](lib/dados), [`lib/telas/`](lib/telas) | [`test/diario_test.dart`](test/diario_test.dart), [`test/diario_tela_test.dart`](test/diario_tela_test.dart), [`test/migracoes_test.dart`](test/migracoes_test.dart) |
@@ -135,7 +136,7 @@ Cada assunto tem um documento dono; os outros só apontam para ele. Índice com 
 
 ## Privacidade
 
-Os dados ficam só no aparelho, num banco SQLite cifrado com chave guardada no Android Keystore. O app não tem conta nem servidor. A rede só é usada por dois serviços: o do Open Food Facts, que manda apenas o código de barras lido, e o de atualização, que consulta a release mais nova no GitHub e baixa o APK. O backup é um arquivo cifrado com a senha escolhida na hora. Detalhes em [docs/05](docs/05-seguranca.md).
+Os dados ficam só no aparelho, num banco SQLite cifrado com chave guardada no Android Keystore. O app não tem conta nem servidor. A rede só é usada por dois serviços: o do Open Food Facts, que manda apenas o código de barras lido, e o de atualização, que consulta a release mais nova no GitHub e baixa o APK. A leitura do código de barras e da foto do rótulo roda no aparelho (ML Kit); as métricas de uso que o ML Kit mandaria ao Google estão desligadas no manifesto, o que ainda não foi conferido com captura de rede. O backup é um arquivo cifrado com a senha escolhida na hora. Detalhes em [docs/05](docs/05-seguranca.md).
 
 ## Licenças de terceiros
 

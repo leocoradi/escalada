@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../dados/alimentos.dart';
@@ -7,6 +11,7 @@ import '../dados/diario.dart';
 import '../dados/receitas.dart';
 import '../dominio/nutricao.dart';
 import '../dominio/receitas.dart';
+import '../dominio/rotulo.dart';
 import '../util/formato.dart';
 import 'codigo_barras_tela.dart';
 import 'comum.dart';
@@ -593,7 +598,52 @@ class _NovoAlimentoTelaState extends State<NovoAlimentoTela> {
   final _c = {for (final k in ['nome', 'porcao', 'kcal', 'p', 'c', 'g']) k: TextEditingController()};
   String _base = '100g';
   bool _porPorcao = false;
+  bool _lendo = false;
   String? _erro;
+
+  /// Leitura de rótulo por foto (doc 06, "Cadastro pelo rótulo"): o texto é
+  /// reconhecido no aparelho (ML Kit), a foto é apagada em seguida e os
+  /// valores só preenchem o formulário, para a pessoa conferir e salvar.
+  Future<void> _lerFoto(ImageSource fonte) async {
+    setState(() {
+      _lendo = true;
+      _erro = null;
+    });
+    final leitor = TextRecognizer();
+    XFile? foto;
+    try {
+      foto = await ImagePicker().pickImage(source: fonte, maxWidth: 2000, maxHeight: 2000);
+      if (foto == null) return;
+      final texto = await leitor.processImage(InputImage.fromFilePath(foto.path));
+      final r = lerRotulo(linhasDaFoto([
+        for (final b in texto.blocks)
+          for (final l in b.lines)
+            (x: l.boundingBox.left, topo: l.boundingBox.top, base: l.boundingBox.bottom, texto: l.text),
+      ]));
+      if (!mounted) return;
+      if (r == null) {
+        avisar(context, 'Não achei a tabela nutricional na foto. Tente com a tabela reta, inteira e bem iluminada.');
+        return;
+      }
+      String numero(double v) => decimal(v, casas: v == v.roundToDouble() ? 0 : 1);
+      setState(() {
+        _base = r.unidade == 'ml' ? '100ml' : '100g';
+        _porPorcao = !r.por100;
+        if (r.porcao != null) _c['porcao']!.text = numero(r.porcao!);
+        for (final (k, v) in [('kcal', r.kcal), ('p', r.proteinaG), ('c', r.carboidratoG), ('g', r.gorduraG)]) {
+          if (v != null) _c[k]!.text = numero(v);
+        }
+      });
+      avisar(context, 'Li ${r.encontrados} de 4 valores ${r.por100 ? 'por 100 ${r.unidade}' : 'por porção'}. '
+          'Confira com o rótulo antes de salvar.');
+    } catch (e) {
+      if (mounted) avisar(context, 'Não foi possível ler a foto: $e');
+    } finally {
+      await leitor.close();
+      if (foto != null) File(foto.path).delete().ignore();
+      if (mounted) setState(() => _lendo = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -645,7 +695,29 @@ class _NovoAlimentoTelaState extends State<NovoAlimentoTela> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (widget.codigoBarras != null) Text('Código ${widget.codigoBarras}'),
+          if (widget.codigoBarras != null) ...[Text('Código ${widget.codigoBarras}'), const SizedBox(height: 8)],
+          Row(children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: _lendo ? null : () => _lerFoto(ImageSource.camera),
+                icon: const Icon(TablerIcons.camera),
+                label: const Text('Tirar foto'),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: _lendo ? null : () => _lerFoto(ImageSource.gallery),
+                icon: const Icon(TablerIcons.photo),
+                label: const Text('Da galeria'),
+              ),
+            ),
+          ]),
+          if (_lendo) const LinearProgressIndicator(),
+          const SizedBox(height: 4),
+          Text('Preencha pela foto da tabela nutricional: a leitura é feita no aparelho e a foto é apagada em seguida.',
+              style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 8),
           TextField(controller: _c['nome'], decoration: const InputDecoration(labelText: 'Nome')),
           const SizedBox(height: 12),
           SegmentedButton<String>(

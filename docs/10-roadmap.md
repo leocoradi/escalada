@@ -46,7 +46,7 @@ Critério para avançar:
 ### Fase 2: reduzir atrito
 
 Entregas (ordem sugerida, ajustável pela lista de atritos):
-1. Leitura de rótulo por foto (reconhecimento de texto no aparelho) para cadastrar produto que o Open Food Facts não tem.
+1. Leitura de rótulo por foto (reconhecimento de texto no aparelho) para cadastrar produto que o Open Food Facts não tem. **Feito** (02/12/2026): botões no formulário do rótulo; regras em [06](06-funcionalidades.md), leitor em `lib/dominio/rotulo.dart`.
 2. Bloqueio do app por biometria ([05](05-seguranca.md)).
 3. Cardio simples.
 4. Busca na USDA.
