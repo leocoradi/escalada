@@ -12,7 +12,7 @@ Base de alimentos e pratos pronta para importar no build do app. Gerada em 02/12
 | `medidas_caseiras.csv` / `.json` | Tabela de conversão de medidas caseiras para gramas: 207 ingredientes, 1.142 linhas, cada uma com a fonte do peso. |
 | `medidas_conferencia.csv` | Comparação da tabela com 680 pesos declarados nas próprias receitas do afrodite. |
 | `alimentos_usda_complemento.json` | Macros por 100 g da USDA SR28 para 89 ingredientes que a TACO não tem (leite fluido, queijos importados, ervas, bebidas, frutas secas e outros). |
-| `receitas_afrodite_calculadas.json` | 585 receitas do afrodite com macros estimados (424 completas, 161 parciais), alérgenos e tipo de refeição. |
+| `receitas_afrodite_calculadas.json` | 585 receitas do afrodite com macros estimados (424 completas, 161 parciais), alérgenos, tipo de refeição e o modo de preparo do afrodite.json (`modo_preparo`, 546 com texto; numeração dos passos retirada). |
 | `exercicios.json` | 876 exercícios do free-exercise-db (Unlicense) com músculos, equipamento, categoria, força, nível e mecânica traduzidos; nome e instruções em inglês. Versão = SHA-256 do arquivo de origem. Gerado por `scripts/importar_exercicios.py` (teste em `scripts/test_importar_exercicios.py`). As imagens não estão aqui: ficam para a fase 1, quando o catálogo entra no app. |
 | `scripts/` | `norm_taco.py` (normaliza a TACO), `pratos_spec.py` (lista de pratos e gramas), `build_base.py` (calcula pratos e alérgenos), `validar.py` (conferências). |
 
@@ -68,6 +68,7 @@ python3 scripts/norm_taco.py taco4.json alimentos_taco.json
 python3 scripts/build_base.py alimentos_taco.json taco4.json scripts/pratos_spec.py pratos_app.json
 python3 scripts/validar.py taco4.json alimentos_taco.json pratos_app.json
 python3 scripts/build_medidas.py scripts/medidas_spec.py <pasta USDA SR28>  # lê também scripts/medidas_extra.py; alimentos_taco.json afrodite.json .
+python3 scripts/adicionar_preparo.py afrodite.json receitas_afrodite_calculadas.json
 ```
 
 USDA SR28 (WEIGHT.txt, FOOD_DES.txt, NUT_DATA.txt) copiada de https://github.com/maxsu/USDA-SR28. A planilha da POF de medidas referidas está em https://github.com/brolesi/taco (`data/processed/pof/pof_medidas_caseiras.csv`, gerada do arquivo oficial do IBGE `tabelamedidas_bd.zip`).

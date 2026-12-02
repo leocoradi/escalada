@@ -1,3 +1,6 @@
+import 'dart:math' show max;
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,15 +8,23 @@ import '../dados/banco.dart';
 import '../dados/diario.dart';
 import '../dados/metas.dart';
 import '../dados/pesos.dart';
+import '../dados/receitas.dart';
+import '../dados/alimentos.dart';
 import '../dados/treinos.dart';
 import '../dominio/nutricao.dart';
+import '../dominio/receitas.dart';
+import '../tema.dart';
 import '../util/formato.dart';
 import '../util/ids.dart';
 import 'comum.dart';
+import 'adicionar_alimento_tela.dart';
 import 'diario_tela.dart';
 import 'meta_tela.dart';
 import 'peso_tela.dart';
+import 'preferencias_tela.dart';
 import 'privacidade_tela.dart';
+import 'receita_tela.dart';
+import 'receitas_tela.dart';
 import 'treino_tela.dart';
 
 /// Barra inferior com as abas (doc 03). Hábitos entra quando for construído
@@ -38,26 +49,57 @@ class _PrincipalTelaState extends State<PrincipalTela> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        body: IndexedStack(index: _aba, children: [
-          InicioTela(db: widget.db, dia: _dia, abrirAba: (i) => setState(() => _aba = i)),
-          DiarioTela(db: widget.db, dia: _dia),
-          TreinoTela(db: widget.db),
-          PesoTela(db: widget.db),
-        ]),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _aba,
-          onDestinationSelected: (i) => setState(() => _aba = i),
-          destinations: const [
-            NavigationDestination(icon: Icon(TablerIcons.home), selectedIcon: Icon(TablerIcons.home_filled), label: 'Início'),
-            NavigationDestination(
-                icon: Icon(TablerIcons.tools_kitchen_2), selectedIcon: Icon(TablerIcons.tools_kitchen_2), label: 'Alimentação'),
-            NavigationDestination(icon: Icon(TablerIcons.barbell), label: 'Treino'),
-            NavigationDestination(
-                icon: Icon(TablerIcons.chart_line), label: 'Progresso'),
-          ],
-        ),
+  Widget build(BuildContext context) {
+    final cores = Theme.of(context).colorScheme;
+    // Vidro só na camada que flutua sobre o conteúdo, a barra de abas (doc 14,
+    // seção 6). Com alto contraste ligado no Android, a barra fica sólida.
+    final vidro = !MediaQuery.highContrastOf(context);
+    final barra = NavigationBar(
+      backgroundColor: vidro ? cores.surfaceContainer.withValues(alpha: alfaVidro) : null,
+      elevation: vidro ? 0 : null,
+      selectedIndex: _aba,
+      onDestinationSelected: (i) => setState(() => _aba = i),
+      destinations: const [
+        NavigationDestination(icon: Icon(TablerIcons.home), selectedIcon: Icon(TablerIcons.home_filled), label: 'Início'),
+        NavigationDestination(
+            icon: Icon(TablerIcons.tools_kitchen_2), selectedIcon: Icon(TablerIcons.tools_kitchen_2), label: 'Alimentação'),
+        NavigationDestination(icon: Icon(TablerIcons.barbell), label: 'Treino'),
+        NavigationDestination(icon: Icon(TablerIcons.chart_line), label: 'Progresso'),
+      ],
+    );
+    return Scaffold(
+        // O conteúdo passa por baixo da barra. O Scaffold soma a altura dela
+        // só ao `padding`; o botão flutuante e o aviso das telas internas usam
+        // o `viewPadding`, que recebe a mesma altura para ficarem acima da barra.
+        extendBody: vidro,
+        body: Builder(builder: (context) {
+          final mq = MediaQuery.of(context);
+          return MediaQuery(
+            data: mq.copyWith(
+                viewPadding: mq.viewPadding.copyWith(bottom: max(mq.viewPadding.bottom, mq.padding.bottom))),
+            child: IndexedStack(index: _aba, children: [
+              InicioTela(db: widget.db, dia: _dia, abrirAba: (i) => setState(() => _aba = i)),
+              AlimentacaoTela(db: widget.db, dia: _dia),
+              TreinoTela(db: widget.db),
+              PesoTela(db: widget.db),
+            ]),
+          );
+        }),
+        bottomNavigationBar: !vidro
+            ? barra
+            : ClipRect(
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                  child: DecoratedBox(
+                    // Fio claro no topo marca a borda do vidro.
+                    decoration: BoxDecoration(
+                        border: Border(top: BorderSide(color: cores.outlineVariant.withValues(alpha: .6)))),
+                    child: barra,
+                  ),
+                ),
+              ),
       );
+  }
 }
 
 /// Início (doc 03): calorias e macros do dia contra a meta, refeições
@@ -101,7 +143,7 @@ class InicioTela extends StatelessWidget {
               final meta = metaDoDia(ms.data ?? const [], dataLocal(d));
               final registradas = refeicoes.where((r) => tiposRefeicao.contains(r.refeicao.tipo)).length;
               return ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                padding: EdgeInsets.fromLTRB(16, 8, 16, 96 + MediaQuery.paddingOf(context).bottom), // folga do botão e da barra de vidro
                 children: [
                   if (ms.hasData && meta == null)
                     Card(
@@ -130,6 +172,7 @@ class InicioTela extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (meta != null) _CartaoFecharDia(db: db, dia: d, meta: meta, consumido: total),
                   const SizedBox(height: 12),
                   _CartaoTreino(db: db, dia: d, abrir: () => abrirAba(_PrincipalTelaState._treino)),
                   const SizedBox(height: 12),
@@ -158,6 +201,83 @@ class InicioTela extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Sugestões para fechar o dia (doc 08): até 5 alimentos com quantidade e
+/// motivo. Tocar abre a folha de quantidade já com as gramas sugeridas.
+class _CartaoFecharDia extends StatefulWidget {
+  const _CartaoFecharDia({required this.db, required this.dia, required this.meta, required this.consumido});
+  final Banco db;
+  final DateTime dia;
+  final Meta meta;
+  final Macros consumido;
+
+  @override
+  State<_CartaoFecharDia> createState() => _CartaoFecharDiaState();
+}
+
+class _CartaoFecharDiaState extends State<_CartaoFecharDia> {
+  String? _chave;
+  Future<List<SugestaoAlimento>>? _futuro;
+
+  Future<List<SugestaoAlimento>> get _sugestoes {
+    final c = widget.consumido, hoje = dataLocal(widget.dia);
+    final chave = [hoje, widget.meta.kcal, c.kcal, c.proteinaG, c.carboidratoG, c.gorduraG].join('|');
+    if (chave != _chave) {
+      _chave = chave;
+      _futuro = RepositorioReceitas(widget.db)
+          .sugestoesParaFecharODia(meta: widget.meta, consumido: c, hoje: hoje);
+    }
+    return _futuro!;
+  }
+
+  Future<void> _registrar(SugestaoAlimento s) async {
+    final alimentos = RepositorioAlimentos(widget.db);
+    final a = await alimentos.porId(s.alimento.id);
+    if (a == null || !mounted) return;
+    final porcoes = await alimentos.porcoesDe(a.id);
+    if (!mounted) return;
+    final r = await showModalBottomSheet<ResultadoFolha>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => FolhaQuantidade(alimentos: alimentos, alimento: a, porcoes: porcoes, gramasIniciais: s.gramas),
+    );
+    if (r == null || r.excluir || !mounted) return;
+    final diario = Diario(widget.db);
+    final id = await diario.registrar(
+      dataLocal: dataLocal(widget.dia),
+      tipo: refeicaoPelaHora(DateTime.now()),
+      alimento: a,
+      quantidade: r.quantidade,
+      porcao: r.porcao,
+    );
+    if (mounted) avisar(context, 'Registrado.', desfazer: () => diario.excluir([id]));
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+        future: _sugestoes,
+        builder: (context, s) {
+          final l = s.data ?? const <SugestaoAlimento>[];
+          if (l.isEmpty) return const SizedBox.shrink();
+          return Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Card(
+              color: Theme.of(context).colorScheme.surfaceContainer,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                ListTile(title: Text('Para fechar o dia', style: Theme.of(context).textTheme.titleMedium)),
+                for (final x in l)
+                  ListTile(
+                    title: Text('${x.alimento.nome} · ${decimal(x.gramas, casas: 0)} g'),
+                    subtitle: Text('${resumoMacros(x.valores)}\n${x.motivo}'),
+                    isThreeLine: true,
+                    onTap: () => _registrar(x),
+                  ),
+              ]),
+            ),
+          );
+        },
+      );
 }
 
 /// Treino do dia no Início: em andamento, feito hoje ou nenhum.
@@ -220,6 +340,17 @@ class _AjustesTela extends StatelessWidget {
                         'C ${formatarGramas(atual.carboidratoG)} · G ${formatarGramas(atual.gorduraG)} g'),
                 onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                     builder: (_) => MetaTela(db: db, atual: atual))),
+              ),
+              ListTile(
+                title: const Text('Preferências alimentares'),
+                subtitle: const Text('Gosto, não quero ver e alergia'),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => PreferenciasTela(db: db))),
+              ),
+              ListTile(
+                title: const Text('Minhas receitas'),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => MinhasReceitasTela(db: db))),
               ),
               ListTile(
                 title: const Text('Privacidade'),

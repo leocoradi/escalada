@@ -15,6 +15,7 @@ Versões lidas em 02/12/2026: ponytail 5 (skill `ponytail`, `ponytail-review`, `
 | Do taste-skill, só a camada de texto e de microinteração | O resto é para site de empresa (hero, seções, fotos de banco, efeitos de shader). |
 | Do modern-web-guidance, só os princípios de acessibilidade e cor | As APIs (CSS, `<dialog>`, `popover`, container queries) não existem em Flutter. |
 | Do mobile-app-ui-design, as regras de layout e conteúdo que valem para app nativo | É a única referência feita para app de celular (pedido do usuário, 02/12/2026), mas é uma skill para protótipo em React e Tailwind; não traz regra de Android, de folha inferior, de número digitado nem de movimento. |
+| Do liquidglassdesign.com, o vidro só na barra de abas | Pedido do usuário (02/12/2026). O site é uma galeria de exemplos do material Liquid Glass da Apple com um texto explicativo; não fala de Android. O que vale para o app são as regras de uso: vidro na camada que flutua sobre o conteúdo, em uma ou duas camadas, conferido contra o fundo mais difícil e sólido quando o sistema pede mais contraste. A refração e o brilho que mudam com a inclinação exigem shader por quadro e não têm equivalente no Material. |
 | Ícones do Tabler (`flutter_tabler_icons`), não os do Material | Pedido do usuário (02/12/2026). Traço uniforme de 2 px combina com o desenho de linha do manual; pacote de fonte de ícones, sem dependência ([12](12-bibliotecas-e-bases-de-dados.md)). |
 | Material 3 do pacote `material_ui`, tema em [`lib/tema.dart`](../lib/tema.dart) | No Flutter 3.50 o Material saiu do framework para esse pacote. Um tema único evita cor e raio soltos nas telas. |
 
@@ -97,7 +98,7 @@ Proibições do `craft-floor` do impeccable que valem para app: cards iguais de 
 | Cada passo explicado no fim de um fluxo | Depois do cálculo da meta, um cartão mostra basal, gasto do dia e ajuste antes de salvar. |
 | Alvo de toque de 44 pt | Fica o de 48 dp do Material, que é maior. |
 
-Não se aplica: Tailwind, Lucide, Recharts, variáveis CSS, `rounded-2xl`, desfoque de vidro, brilho atrás de elementos, gradientes, sombras com tom (o app usa elevação tonal sem sombra), padding de seção de 80 a 96 px e de cartão de 24 a 32 px (medidas de página web; no celular de 360 dp o cartão fica em 16), largura base de 375 px do iPhone SE e as convenções visuais por setor ("saúde: ilustrações amigáveis"), que o manual da marca substitui.
+Não se aplica: Tailwind, Lucide, Recharts, variáveis CSS, `rounded-2xl`, desfoque de vidro fora da barra de abas (seção 6), brilho atrás de elementos, gradientes, sombras com tom (o app usa elevação tonal sem sombra), padding de seção de 80 a 96 px e de cartão de 24 a 32 px (medidas de página web; no celular de 360 dp o cartão fica em 16), largura base de 375 px do iPhone SE e as convenções visuais por setor ("saúde: ilustrações amigáveis"), que o manual da marca substitui.
 
 ### 5. Interface: o que vem do modern-web-guidance
 
@@ -109,6 +110,18 @@ Não se aplica: Tailwind, Lucide, Recharts, variáveis CSS, `rounded-2xl`, desfo
 | Anúncio de erro e mudança de estado | `SnackBar` e `errorText` são lidos pelo TalkBack. |
 | Informação não depende só de cor | Barra de macro acima da meta muda de padrão, não só de cor (doc [03](03-ux-ui.md)). |
 | Gráfico tem tabela equivalente | "Ver dados" em cada gráfico do Progresso (doc [03](03-ux-ui.md)). |
+
+### 6. Interface: o que vem do liquidglassdesign.com
+
+| Regra do site | Como fica no app |
+|---|---|
+| "Glass is for the layer that floats above content, not for the content itself" | Só a barra de abas inferior é de vidro: superfície do tema a 92% de opacidade, desfoque de 24 e um fio claro no topo. O conteúdo das abas passa por baixo dela (`extendBody`). Cartões, listas, folhas e diálogos continuam sólidos. |
+| Vidro em "one or two layers"; "glass on glass on glass reads as a demo" | Uma camada só. Barra superior, folha inferior e botão flutuante ficam como estão. |
+| Conferir cada superfície de vidro contra "the busiest background it can land on" | O teste [`test/barra_de_vidro_test.dart`](../test/barra_de_vidro_test.dart) mistura a barra com preto e com branco puro por baixo, nos dois temas, e exige 4,5:1 no rótulo da aba. Com 80% de opacidade o rótulo cinza do tema escuro caía para 3,2:1; por isso 92%. |
+| Respeitar "Reduce Transparency" e "Increase Contrast" | O Android não tem "reduzir transparência". O mais próximo é o texto de alto contraste (`MediaQuery.highContrastOf`): com ele ligado, a barra fica sólida e o conteúdo não passa por baixo. |
+| Refração, brilho especular que segue a inclinação, tinta que se adapta | Fora: pedem shader por quadro e sensor de movimento, sem equivalente no Material 3 e com custo de bateria. Pacotes de "liquid glass" para Flutter também ficam fora (dependência para um efeito decorativo). |
+
+Detalhe de implementação: o `Scaffold` com `extendBody` soma a altura da barra só ao `padding`, e o botão flutuante das telas internas usa o `viewPadding`. A `PrincipalTela` copia essa altura para o `viewPadding`, e as listas das abas somam `MediaQuery.paddingOf(context).bottom` à folga inferior. O mesmo teste confere que o botão "Adicionar" fica acima da barra.
 
 ## Fora de escopo (não se aplica ao Flutter)
 
@@ -129,4 +142,5 @@ Não se aplica: Tailwind, Lucide, Recharts, variáveis CSS, `rounded-2xl`, desfo
 - taste-skill, `references/copy.md`, `references/system.md`, `references/motion.md`: https://github.com/Leonxlnx/taste-skill
 - mobile-app-ui-design, `SKILL.md`, `README.md`, `references/industry-conventions.md` (MIT): https://github.com/ceorkm/mobile-app-ui-design
 - Tabler Icons (MIT): https://github.com/tabler/tabler-icons
+- liquidglassdesign.com, página inicial e "What is Liquid Glass" (revisada em 03/08/2026), lidas em 02/12/2026: https://liquidglassdesign.com/what-is-liquid-glass
 - modern-web-guidance, `guides/accessibility/accessibility.md`, `guides/visual-design/color.md`, `guides/accessibility/respect-os-text-scale.md`: https://github.com/GoogleChrome/modern-web-guidance

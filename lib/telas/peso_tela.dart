@@ -135,7 +135,7 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
           final lista = snap.data ?? const <Medida>[];
           return ListView(
             // Espaço para o botão flutuante não cobrir o último item.
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+            padding: EdgeInsets.fromLTRB(16, 8, 16, 96 + MediaQuery.paddingOf(context).bottom), // folga do botão e da barra de vidro
             children: [
               _CartaoHealthConnect(
                 estado: _estadoHc,
