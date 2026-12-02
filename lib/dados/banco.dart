@@ -173,6 +173,61 @@ class Series extends Table with RegistroDoUsuario {
   BoolColumn get concluida => boolean().withDefault(const Constant(false))();
 }
 
+/// Receita (doc 08): prato do app (`prato:...`), receita do afrodite com
+/// macros estimados (`afrodite:...`) ou do usuário. Totais da receita
+/// inteira; [pesoG] é a soma dos ingredientes ou o peso final informado.
+@DataClassName('Receita')
+@TableIndex(name: 'receita_nome', columns: {#nome})
+class Receitas extends Table with RegistroDoUsuario {
+  TextColumn get origem => text()(); // 'prato_app' | 'afrodite' | 'usuario'
+  TextColumn get nome => text()();
+  TextColumn get tiposRefeicao => text().withDefault(const Constant(''))(); // separados por vírgula
+  RealColumn get porcoes => real().withDefault(const Constant(1))();
+  RealColumn get pesoG => real()();
+  RealColumn get kcal => real().nullable()(); // null: algum ingrediente sem kcal
+  RealColumn get proteinaG => real().nullable()();
+  RealColumn get carboidratoG => real().nullable()();
+  RealColumn get gorduraG => real().nullable()();
+  TextColumn get modoPreparo => text().nullable()(); // um passo por linha
+  TextColumn get alergenos => text().withDefault(const Constant(''))(); // separados por vírgula
+  BoolColumn get estimado => boolean().withDefault(const Constant(false))();
+  BoolColumn get completa => boolean().withDefault(const Constant(true))();
+  BoolColumn get nuncaMostrar => boolean().withDefault(const Constant(false))();
+  TextColumn get versaoCatalogo => text().nullable()();
+}
+
+/// Ingrediente de receita. Sem chave estrangeira em [alimentoId]: as
+/// receitas do afrodite citam `usda:N`, que não está em `alimentos`.
+@DataClassName('IngredienteReceita')
+@TableIndex(name: 'ingrediente_receita_receita', columns: {#receitaId})
+class IngredientesReceita extends Table with RegistroDoUsuario {
+  TextColumn get receitaId => text().references(Receitas, #id)();
+  TextColumn get alimentoId => text().nullable()();
+  TextColumn get descricao => text()(); // linha da receita ou nome do alimento
+  RealColumn get gramas => real()();
+  IntColumn get ordem => integer()();
+}
+
+/// Gosto, exclusão ou alergia (doc 08, "Preferências").
+@DataClassName('Preferencia')
+class Preferencias extends Table with RegistroDoUsuario {
+  TextColumn get alvoTipo => text()(); // 'alimento' | 'grupo' | 'termo'
+  TextColumn get alvo => text()(); // id do alimento, nome do grupo ou termo
+  TextColumn get rotulo => text()(); // o que a tela mostra
+  TextColumn get tipo => text()(); // 'gosto' | 'excluir' | 'alergia'
+}
+
+/// Ação na tela de receitas (doc 08, "Ações na carta").
+@DataClassName('AvaliacaoReceita')
+@TableIndex(name: 'avaliacao_receita_chave', columns: {#receitaId, #tipoRefeicao, #dataLocal})
+class AvaliacoesReceita extends Table with RegistroDoUsuario {
+  TextColumn get receitaId => text().references(Receitas, #id)();
+  TextColumn get tipoRefeicao => text()();
+  TextColumn get acao => text()(); // 'quero' | 'agora_nao' | 'registrada'
+  DateTimeColumn get instante => dateTime()();
+  TextColumn get dataLocal => text()();
+}
+
 /// Estado de cada registro trocado com o Health Connect (doc 04).
 @TableIndex(name: 'vinculo_hc_id', columns: {#hcId}, unique: true)
 class VinculosHc extends Table {
@@ -200,6 +255,7 @@ class AppMeta extends Table {
 @DriftDatabase(tables: [
   Medidas, VinculosHc, AppMeta, Alimentos, Porcoes, Metas, Refeicoes, RegistrosAlimento,
   Exercicios, ModelosTreino, ItensModelo, SessoesTreino, Series,
+  Receitas, IngredientesReceita, Preferencias, AvaliacoesReceita,
 ])
 class Banco extends _$Banco {
   Banco(super.e);
@@ -224,7 +280,7 @@ class Banco extends _$Banco {
   /// Histórico do esquema em drift_schemas/. Toda versão nova tem migração
   /// e teste em test/migracoes_test.dart (doc 04, "Versionamento do esquema").
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -261,6 +317,14 @@ class Banco extends _$Banco {
               await m.createTable(t);
             }
             for (final i in [exercicioNome, itemModeloModelo, sessaoDataLocal, serieSessao, serieExercicio]) {
+              await m.createIndex(i);
+            }
+          }
+          if (de < 5) {
+            for (final TableInfo t in [receitas, ingredientesReceita, preferencias, avaliacoesReceita]) {
+              await m.createTable(t);
+            }
+            for (final i in [receitaNome, ingredienteReceitaReceita, avaliacaoReceitaChave]) {
               await m.createIndex(i);
             }
           }

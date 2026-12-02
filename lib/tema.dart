@@ -92,6 +92,12 @@ ThemeData temaClaro() => _tema(
 
 /// Escala do manual (seção VIII), em sp: Cinzel só em títulos curtos; Inter
 /// em todo o resto, com algarismos tabulares onde há números.
+/// Opacidade da barra de abas de vidro (doc 14, seção 6). Com 0,92, o rótulo
+/// da aba fica acima de 4,5:1 mesmo com preto ou branco puro por baixo; com
+/// 0,8 o rótulo cinza do tema escuro caía para 3,2:1 sobre branco (teste em
+/// test/barra_de_vidro_test.dart).
+const alfaVidro = 0.92;
+
 ThemeData _tema(ColorScheme cores, CoresMacros macros) {
   const tabular = [FontFeature.tabularFigures()];
   final base = ThemeData(colorScheme: cores, fontFamily: 'Inter');

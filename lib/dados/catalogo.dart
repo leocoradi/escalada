@@ -24,6 +24,12 @@ class Catalogo {
   // para não ler 1 MB a cada abertura; aumente junto com o arquivo.
   static const versaoExercicios = 'fed-5bb747e3fc65';
 
+  static const chaveReceitas = 'catalogo_receitas';
+
+  // shortcut: versão escrita à mão; aumente ao mudar pratos_app.json ou
+  // receitas_afrodite_calculadas.json.
+  static const versaoReceitas = 'pratos98+afrodite585-preparo-2026-12-02';
+
   /// Importa cada catálogo só se a versão gravada no banco for outra.
   Future<bool> garantir(Future<String> Function(String caminho) ler) async {
     var mudou = false;
@@ -36,6 +42,13 @@ class Catalogo {
     }
     if (await db.lerMeta(chaveExercicios) != versaoExercicios) {
       await importarExercicios(await ler('dados/exercicios.json'));
+      mudou = true;
+    }
+    if (await db.lerMeta(chaveReceitas) != versaoReceitas) {
+      await importarReceitas(
+        await ler('dados/pratos_app.json'),
+        await ler('dados/receitas_afrodite_calculadas.json'),
+      );
       mudou = true;
     }
     return mudou;
@@ -79,6 +92,81 @@ class Catalogo {
         }
       });
       await db.gravarMeta(chaveExercicios, versaoExercicios);
+    });
+  }
+
+  /// Pratos do app e receitas do afrodite com macros (doc 08, "Fontes das
+  /// cartas"). Reimportar atualiza valores e ingredientes e mantém o
+  /// "Nunca mostrar" do usuário.
+  Future<void> importarReceitas(String pratosJson, String afroditeJson) async {
+    final agora = DateTime.now().toUtc();
+    final receitas = <ReceitasCompanion>[];
+    final ingredientes = <IngredientesReceitaCompanion>[];
+    void add(Map<String, Object?> r, String origem, Map<String, Object?> total,
+        {required String Function(Map<String, Object?>) descricao, bool estimado = false, bool completa = true}) {
+      final id = r['id'] as String;
+      double? n(String k) => (total[k] as num?)?.toDouble();
+      final porcoes = (r['porcoes'] as num?)?.toDouble() ?? 1;
+      receitas.add(ReceitasCompanion.insert(
+        id: id,
+        criadoEm: agora,
+        atualizadoEm: agora,
+        origem: origem,
+        nome: (r['nome'] as String).trim(),
+        tiposRefeicao: Value((r['tipos_refeicao'] as List).join(',')),
+        porcoes: Value(porcoes),
+        pesoG: (r['peso_ingredientes_g'] as num).toDouble(),
+        kcal: Value(n('energia_kcal')),
+        proteinaG: Value(n('proteina_g')),
+        carboidratoG: Value(n('carboidrato_g')),
+        gorduraG: Value(n('gordura_g')),
+        modoPreparo: Value((r['modo_preparo'] as List?)?.join('\n')),
+        alergenos: Value((r['alergenos'] as List).join(',')),
+        estimado: Value(estimado),
+        completa: Value(completa),
+        versaoCatalogo: const Value(versaoReceitas),
+      ));
+      final itens = (r['ingredientes'] as List).cast<Map<String, Object?>>();
+      for (var i = 0; i < itens.length; i++) {
+        ingredientes.add(IngredientesReceitaCompanion.insert(
+          id: '$id#$i',
+          criadoEm: agora,
+          atualizadoEm: agora,
+          receitaId: id,
+          alimentoId: Value(itens[i]['alimento_id'] as String?),
+          descricao: descricao(itens[i]),
+          gramas: (itens[i]['gramas'] as num).toDouble(),
+          ordem: i,
+        ));
+      }
+    }
+
+    for (final r in ((jsonDecode(pratosJson) as Map)['pratos'] as List).cast<Map<String, Object?>>()) {
+      // por_porcao × porções = receita inteira.
+      final porcoes = (r['porcoes'] as num).toDouble();
+      final pp = r['por_porcao'] as Map<String, Object?>;
+      add(r, 'prato_app', {for (final e in pp.entries) e.key: e.value == null ? null : (e.value as num) * porcoes},
+          descricao: (i) => i['descricao'] as String);
+    }
+    for (final r in ((jsonDecode(afroditeJson) as Map)['receitas'] as List).cast<Map<String, Object?>>()) {
+      add(r, 'afrodite', r['total'] as Map<String, Object?>,
+          descricao: (i) => i['linha'] as String, estimado: true, completa: r['completa'] as bool);
+    }
+
+    await db.transaction(() async {
+      await db.customStatement(
+          "DELETE FROM ingredientes_receita WHERE receita_id IN (SELECT id FROM receitas WHERE origem <> 'usuario')");
+      await db.batch((b) {
+        for (final r in receitas) {
+          b.insert(db.receitas, r,
+              onConflict: DoUpdate((_) => r.copyWith(
+                    criadoEm: const Value.absent(),
+                    nuncaMostrar: const Value.absent(),
+                  )));
+        }
+        b.insertAll(db.ingredientesReceita, ingredientes);
+      });
+      await db.gravarMeta(chaveReceitas, versaoReceitas);
     });
   }
 

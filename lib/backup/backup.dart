@@ -35,6 +35,9 @@ class Backup {
   static const _prefixoPorcaoCatalogo = 'medida:%';
 
   Future<Uint8List> exportar(String senha) async {
+    // Nenhum fechamento aqui pode usar `db`: o contexto vai junto para o Isolate.run.
+    final minhas = await (db.select(db.receitas)..where((r) => r.origem.equals('usuario'))).get();
+    final idsMinhas = [for (final r in minhas) r.id];
     final conteudo = <String, Object?>{
       'formato': 1,
       'versao_esquema': db.schemaVersion,
@@ -81,6 +84,20 @@ class Backup {
       'itens_modelo': [for (final i in await db.select(db.itensModelo).get()) i.toJson()],
       'sessoes_treino': [for (final s in await db.select(db.sessoesTreino).get()) s.toJson()],
       'series': [for (final s in await db.select(db.series).get()) s.toJson()],
+      'preferencias': [for (final p in await db.select(db.preferencias).get()) p.toJson()],
+      'receitas': [for (final r in minhas) r.toJson()],
+      'ingredientes_receita': [
+        for (final i in await (db.select(db.ingredientesReceita)..where((i) => i.receitaId.isIn(idsMinhas))).get())
+          i.toJson()
+      ],
+      'avaliacoes_receita': [for (final a in await db.select(db.avaliacoesReceita).get()) a.toJson()],
+      // Do catálogo de receitas, só o "Nunca mostrar".
+      'receitas_nunca_mostrar': [
+        for (final r in await (db.select(db.receitas)
+                  ..where((r) => r.origem.equals('usuario').not() & r.nuncaMostrar))
+                .get())
+          r.id
+      ],
     };
     // PBKDF2 leva segundos: fora da thread da interface.
     final arquivo =
@@ -119,6 +136,19 @@ class Backup {
 
     final l = _linhas(r.conteudo);
     await db.transaction(() async {
+      await db.delete(db.avaliacoesReceita).go();
+      await db.customStatement(
+          "DELETE FROM ingredientes_receita WHERE receita_id IN (SELECT id FROM receitas WHERE origem = 'usuario')");
+      await (db.delete(db.receitas)..where((r) => r.origem.equals('usuario'))).go();
+      await db.delete(db.preferencias).go();
+      await db.update(db.receitas).write(const ReceitasCompanion(nuncaMostrar: Value(false)));
+      await (db.update(db.receitas)..where((r) => r.id.isIn(l.nuncaMostrar)))
+          .write(const ReceitasCompanion(nuncaMostrar: Value(true)));
+      // Avaliação de receita que saiu do catálogo não volta (chave estrangeira).
+      final catalogo = {
+        for (final x in await (db.selectOnly(db.receitas)..addColumns([db.receitas.id])).get()) x.read(db.receitas.id)!
+      };
+      final existentes = {...catalogo, for (final x in l.receitas) x.id};
       await db.delete(db.vinculosHc).go();
       await db.delete(db.medidas).go();
       await db.delete(db.registrosAlimento).go();
@@ -160,6 +190,10 @@ class Backup {
         b.insertAll(db.itensModelo, l.itensModelo);
         b.insertAll(db.sessoesTreino, l.sessoes);
         b.insertAll(db.series, l.series);
+        b.insertAll(db.preferencias, l.preferencias);
+        b.insertAll(db.receitas, l.receitas);
+        b.insertAll(db.ingredientesReceita, l.ingredientes);
+        b.insertAll(db.avaliacoesReceita, [for (final a in l.avaliacoes) if (existentes.contains(a.receitaId)) a]);
         final perfil = r.conteudo['perfil'];
         if (perfil is String) {
           b.insert(db.appMeta, AppMetaCompanion.insert(chave: RepositorioMetas.chavePerfil, valor: perfil),
@@ -176,7 +210,7 @@ class Backup {
   }
 
   // Backup do esquema 1 não tem alimentos nem porções; o do 2, nem diário;
-  // o do 3, nem treino.
+  // o do 3, nem treino; o do 4, nem receitas e preferências.
   static ({
     List<Medida> medidas,
     List<VinculosHcData> vinculos,
@@ -192,6 +226,11 @@ class Backup {
     List<ItemModelo> itensModelo,
     List<SessaoTreino> sessoes,
     List<Serie> series,
+    List<Preferencia> preferencias,
+    List<Receita> receitas,
+    List<IngredienteReceita> ingredientes,
+    List<AvaliacaoReceita> avaliacoes,
+    List<String> nuncaMostrar,
   }) _linhas(Map<String, Object?> c) {
     List<T> lista<T>(String chave, T Function(Map<String, dynamic>) ler) => [
           for (final x in (c[chave] as List?) ?? const []) ler(x as Map<String, dynamic>)
@@ -221,6 +260,11 @@ class Backup {
       itensModelo: lista('itens_modelo', ItemModelo.fromJson),
       sessoes: lista('sessoes_treino', SessaoTreino.fromJson),
       series: lista('series', Serie.fromJson),
+      preferencias: lista('preferencias', Preferencia.fromJson),
+      receitas: lista('receitas', Receita.fromJson),
+      ingredientes: lista('ingredientes_receita', IngredienteReceita.fromJson),
+      avaliacoes: lista('avaliacoes_receita', AvaliacaoReceita.fromJson),
+      nuncaMostrar: [for (final x in (c['receitas_nunca_mostrar'] as List?) ?? const []) x as String],
     );
   }
 }

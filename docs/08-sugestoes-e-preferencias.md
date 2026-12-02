@@ -103,6 +103,24 @@ Quando acabam as candidatas, a tela informa quantas receitas foram filtradas por
 - "Agora não" some por 14 dias e volta no 15º.
 - Registrar a receita escolhida atualiza o total do dia com a regra de [07](07-nutricao-e-macros.md).
 
+## Como está no app (fase 1, passo 3)
+
+O que foi construído e onde difere do texto acima. Código em [`lib/dominio/receitas.dart`](../lib/dominio/receitas.dart) (regras, sem banco) e [`lib/dados/receitas.dart`](../lib/dados/receitas.dart); testes em `test/receitas_dominio_test.dart` e `test/receitas_test.dart`, que cobrem os cinco testes mínimos.
+
+- **Fontes das cartas**: os 98 pratos do app e as 585 receitas do afrodite com macros estimados, importados do APK no primeiro uso (`prato:...` e `afrodite:...`), mais as receitas do usuário. Os pratos da tabela (preparados da TACO e IBGE/POF, fonte 2) ainda não viram cartas.
+- **Modo de preparo**: as receitas do afrodite trazem o próprio modo de preparo (546 das 585), copiado do afrodite.json por [`dados/scripts/adicionar_preparo.py`](../dados/scripts/adicionar_preparo.py), com o aviso de texto não revisado. A ligação automática prato ↔ receita pelo nome e a aba "Ideias" ficaram para depois: nos dados atuais nenhum prato do app tem `inspiracao_id`.
+- **Porção**: prato do app e receita do usuário em porções (0,5 a 3); receita do afrodite em gramas (50 a 600 g), pelo peso dos ingredientes.
+- **Registrar**: a receita vira um alimento `receita:<id>` com valores por 100 g e a porção dela, e entra no diário pela mesma regra de qualquer alimento; o registro pode ser editado no Diário. O total do dia bate com a carta (teste).
+- **Termo** casa por trecho do texto sem acento ("ovo" pega "ovos"); na dúvida o item sai. A receita é comparada pelo nome, por cada ingrediente (linha da receita, nome e grupo do alimento ligado) e pela lista de alérgenos marcados, então alergia a "leite" tira tudo marcado com leite.
+- **Preferência implícita** (suposição): cada ingrediente presente em receita aceita nos últimos 60 dias soma 0,1, dividindo o limite de 0,3 com os gostos explícitos.
+- **Empate** na pontuação: a receita com a ação mais antiga (ou nenhuma) primeiro; o app não guarda quando uma carta foi só mostrada.
+- **Escolhidas de hoje** são por tipo de refeição; ao registrar, a receita sai da lista.
+- **Onde criar preferência**: termo livre em Ajustes → Preferências; alimento na folha de quantidade (menu ao lado da estrela); ingrediente no detalhe da carta. Grupo da TACO ainda não tem tela.
+- **Alerta de alergia** no registro manual, inclusive de receita registrada antes (pelos ingredientes dela). Na busca do diário, o item que casa com exclusão aparece com "excluído" e o de alergia com "ALERGIA".
+- **Sugestões para fechar o dia** ficam no Início, abaixo das barras. Atalho: a quantidade sai sempre em gramas, sem descer para a porção cadastrada.
+- **Sem animações** no sistema: a carta não arrasta, só os botões funcionam.
+- Fica para depois: mudar os tipos de refeição de um prato do catálogo (81 receitas do afrodite sem tipo nunca aparecem), foto de receita e tempo de preparo.
+
 ## Fora de escopo
 
 - Modelos de aprendizado de máquina e IA generativa para criar receitas.

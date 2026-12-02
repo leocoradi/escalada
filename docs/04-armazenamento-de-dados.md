@@ -9,7 +9,7 @@ Definir as entidades, o esquema inicial, o que fica no aparelho e o que é troca
 | Decisão | Motivo |
 |---|---|
 | SQLite cifrado via drift, em um único arquivo no armazenamento interno do app | Funciona offline, suporta índices, transações e migrações tipadas; armazenamento interno não é acessível a outros apps. |
-| Catálogos (TACO, exercícios) separados dos dados do usuário: alimentos do catálogo ficam na tabela `alimento` com `origem` `taco` ou `pof` e id estável (`taco:N`); porções do catálogo têm id `medida:...`; exercícios do free-exercise-db ficam em `exercicio` com id `fed:<origem_id>` | Reimportar o catálogo atualiza valores sem tocar no diário (os registros guardam snapshot); o backup leva só os dados do usuário, os favoritos do catálogo e os ajustes feitos em exercícios do catálogo (nome, oculto, descanso). |
+| Catálogos (TACO, exercícios) separados dos dados do usuário: alimentos do catálogo ficam na tabela `alimento` com `origem` `taco` ou `pof` e id estável (`taco:N`); porções do catálogo têm id `medida:...`; exercícios do free-exercise-db ficam em `exercicio` com id `fed:<origem_id>` | Reimportar o catálogo atualiza valores sem tocar no diário (os registros guardam snapshot); o backup leva só os dados do usuário, os favoritos do catálogo, os ajustes feitos em exercícios do catálogo (nome, oculto, descanso) e o "Nunca mostrar" das receitas do catálogo. Receita registrada no diário vira alimento `receita:<id>` ([08](08-sugestoes-e-preferencias.md)). |
 | Registro de alimento guarda cópia dos valores nutricionais por 100 g no momento do registro | Corrigir ou atualizar o catálogo não altera dias passados. |
 | Quantidade sempre convertida e guardada em gramas (ou ml) além da unidade escolhida | Uma só base de cálculo; regra em [07](07-nutricao-e-macros.md). |
 | Datas: `instante` em UTC (ISO 8601) + `data_local` (AAAA-MM-DD) + `fuso` (IANA) | Resolve a virada do dia e viagens; regra em [07](07-nutricao-e-macros.md). |
@@ -100,21 +100,22 @@ meta
   tolerancia_pct
 
 preferencia
-  id, alvo_tipo ('alimento'|'grupo'|'termo'), alvo, tipo ('gosto'|'excluir'|'alergia')
-  -- regras em 08
+  id, alvo_tipo ('alimento'|'grupo'|'termo'), alvo, rotulo, tipo ('gosto'|'excluir'|'alergia')
+  -- regras em 08; rotulo é o que a tela mostra
 
 receita
-  id, nome, tipos_refeicao[] ('cafe'|'almoco'|'lanche'|'jantar'|'ceia'),
-  porcoes, peso_final_g?, tempo_preparo_min?, modo_preparo?, foto_caminho?,
-  origem ('usuario'|'prato'|'themealdb'), alimento_id?   -- prato: aponta para o alimento da POF/TACO com valores por 100 g
-  inspiracao_id?    -- receita do afrodite.json ligada pelo nome
-  nunca_mostrar (bool)
-
-inspiracao   -- catálogo somente leitura gerado no build a partir do afrodite.json
-  id, nome, ingredientes_texto[], modo_preparo[], rendimento_texto?
+  id, origem ('prato_app'|'afrodite'|'usuario'), nome,
+  tipos_refeicao  -- texto separado por vírgula: 'cafe','almoco','lanche','jantar','ceia'
+  porcoes, peso_g (soma dos ingredientes ou peso final informado),
+  kcal?, proteina_g?, carboidrato_g?, gordura_g?   -- da receita inteira; kcal nula = ingrediente sem kcal
+  modo_preparo? (um passo por linha), alergenos (texto separado por vírgula),
+  estimado (bool), completa (bool), nunca_mostrar (bool), versao_catalogo?
+  -- catálogo com id estável (prato:..., afrodite:...); reimportar mantém nunca_mostrar
+  -- fica para depois: tempo_preparo_min, foto_caminho, ligação com prato da tabela e inspiração
 
 ingrediente_receita
-  id, receita_id, alimento_id, gramas, ordem, observacao?   -- "a gosto" vira observacao com 0 g
+  id, receita_id, alimento_id?, descricao, gramas, ordem
+  -- alimento_id sem chave estrangeira: o afrodite cita usda:N, que não está em alimento
 
 avaliacao_receita
   id, receita_id, tipo_refeicao, acao ('quero'|'agora_nao'|'registrada'),
@@ -142,7 +143,7 @@ app_meta
                  -- entra no backup)
 ```
 
-Índices principais: `refeicao.data_local`, `registro_alimento.refeicao_id`, `sessao_treino.data_local`, `serie.sessao_id`, `serie.exercicio_id`, `item_modelo.modelo_id`, `exercicio.nome`, `medida.[tipo+data_local]`, `alimento.nome`, `meta.vigente_desde`, `ingrediente_receita.receita_id`, `avaliacao_receita.[receita_id+tipo_refeicao+data_local]`, `registro_habito.[habito_id+data_local]`, `vinculo_hc.[entidade+registro_id]` (único), `vinculo_hc.hc_id` (único quando presente).
+Índices principais: `refeicao.data_local`, `registro_alimento.refeicao_id`, `sessao_treino.data_local`, `serie.sessao_id`, `serie.exercicio_id`, `item_modelo.modelo_id`, `exercicio.nome`, `medida.[tipo+data_local]`, `alimento.nome`, `meta.vigente_desde`, `receita.nome`, `ingrediente_receita.receita_id`, `avaliacao_receita.[receita_id+tipo_refeicao+data_local]`, `registro_habito.[habito_id+data_local]`, `vinculo_hc.[entidade+registro_id]` (único), `vinculo_hc.hc_id` (único quando presente).
 
 ### Onde cada dado fica
 
@@ -172,7 +173,7 @@ app_meta
 
 ### Versionamento do esquema
 
-- `versao_esquema` inteira, começando em 1, gerenciada pelo drift (`schemaVersion`). Esquema 1: medidas, vínculos com o Health Connect, app_meta. Esquema 2: alimentos e porções. Esquema 3: `termos_busca` em alimentos, metas, refeições e registros de alimento. Esquema 4: exercícios, modelos de treino e seus itens, sessões e séries. Snapshots em `drift_schemas/`, teste em `test/migracoes_test.dart`.
+- `versao_esquema` inteira, começando em 1, gerenciada pelo drift (`schemaVersion`). Esquema 1: medidas, vínculos com o Health Connect, app_meta. Esquema 2: alimentos e porções. Esquema 3: `termos_busca` em alimentos, metas, refeições e registros de alimento. Esquema 4: exercícios, modelos de treino e seus itens, sessões e séries. Esquema 5: receitas, ingredientes de receita, preferências e avaliações de receita. Snapshots em `drift_schemas/`, teste em `test/migracoes_test.dart`.
 - Cada mudança cria uma nova versão com função de migração; migrações só avançam.
 - O drift gera snapshots do esquema por versão; cada migração tem teste com dados da versão anterior.
 - Backup carrega a versão; importar backup antigo roda as migrações em sequência. Backup de versão mais nova que o app é recusado com mensagem clara.

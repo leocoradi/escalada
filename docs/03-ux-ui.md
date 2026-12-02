@@ -28,6 +28,7 @@ Definir navegação, fluxos principais, wireframes em texto, uso com uma mão e 
 - **Alimentação**
   - **Diário**: refeições do dia, totais, adicionar, copiar refeição.
   - **Receitas**: cartas de receitas por tipo de refeição, deslizar para aceitar ou recusar, "Escolhidas de hoje", lista e cadastro de receitas.
+  - As duas abas internas trocam só pelo toque, para o deslizar das cartas não mudar de aba.
 - **Treino**: sessão em andamento ou botão para iniciar; modelos; histórico.
 - **Hábitos**: hábitos com sequência e semana; criar a partir de modelo ou do zero ([13](13-habitos.md)).
 - **Progresso**: peso, medidas, aderência à dieta, treino e hábitos.

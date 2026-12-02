@@ -4,23 +4,29 @@ import 'package:material_ui/material_ui.dart';
 import '../dados/alimentos.dart';
 import '../dados/banco.dart';
 import '../dados/diario.dart';
+import '../dados/receitas.dart';
 import '../dominio/nutricao.dart';
+import '../dominio/receitas.dart';
 import '../util/formato.dart';
 import 'codigo_barras_tela.dart';
 import 'comum.dart';
+import 'preferencias_tela.dart';
 
 /// Registrar refeição (doc 03, fluxo 1): Recentes, Favoritos, Buscar, código
 /// de barras, registro rápido e alimento novo. Devolve os ids registrados,
-/// para o "Desfazer" no Diário.
+/// para o "Desfazer" no Diário. Com [ingrediente], só escolhe o alimento e
+/// a quantidade para uma receita e devolve `(Alimento, gramas)`.
 class AdicionarAlimentoTela extends StatefulWidget {
   const AdicionarAlimentoTela({
     super.key,
     required this.db,
     required this.dataLocal,
     required this.tipo,
+    this.ingrediente = false,
   });
   final Banco db;
   final String dataLocal, tipo;
+  final bool ingrediente;
 
   @override
   State<AdicionarAlimentoTela> createState() => _AdicionarAlimentoTelaState();
@@ -55,6 +61,27 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
       builder: (_) => FolhaQuantidade(alimentos: alimentos, alimento: a, porcoes: porcoes),
     );
     if (r == null || r.excluir || !mounted) return;
+    if (widget.ingrediente) {
+      Navigator.of(context).pop((a, r.quantidade * (r.porcao?.gramas ?? 1)));
+      return;
+    }
+    // Alergia: confirmação antes de salvar (doc 08, Preferências, regra 3).
+    final bloqueio = await RepositorioReceitas(widget.db).bloqueioDe(a);
+    if (bloqueio?.tipo == 'alergia' && mounted) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('Alergia marcada'),
+          content: Text('${a.nome} casa com a alergia "${bloqueio!.rotulo}". Registrar mesmo assim?'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Registrar')),
+          ],
+        ),
+      );
+      if (ok != true) return;
+    }
+    if (!mounted) return;
     final id = await diario.registrar(
       dataLocal: widget.dataLocal,
       tipo: tipo,
@@ -103,21 +130,24 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: DropdownButton<String>(
-            value: tipo,
-            underline: const SizedBox.shrink(),
-            items: [
-              for (final t in tiposRefeicao)
-                DropdownMenuItem(value: t, child: Text(nomeRefeicao(t))),
-            ],
-            onChanged: (t) => setState(() => tipo = t!),
-          ),
+          title: widget.ingrediente
+              ? const Text('Ingrediente')
+              : DropdownButton<String>(
+                  value: tipo,
+                  underline: const SizedBox.shrink(),
+                  items: [
+                    for (final t in tiposRefeicao)
+                      DropdownMenuItem(value: t, child: Text(nomeRefeicao(t))),
+                  ],
+                  onChanged: (t) => setState(() => tipo = t!),
+                ),
           actions: [
             IconButton(
                 tooltip: 'Ler código de barras',
                 icon: const Icon(TablerIcons.barcode),
                 onPressed: _codigo),
-            IconButton(
+            if (!widget.ingrediente)
+              IconButton(
                 tooltip: 'Registro rápido de calorias',
                 icon: const Icon(TablerIcons.bolt),
                 onPressed: _rapido),
@@ -154,10 +184,16 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
             ]),
           ),
         ),
-        body: buscando
+        // Exclusões e alergias marcam o item na lista (doc 08, regra 2).
+        body: StreamBuilder(
+          stream: RepositorioReceitas(widget.db).observarPreferencias(),
+          builder: (context, ps) {
+            final prefs = [for (final p in ps.data ?? const <Preferencia>[]) if (p.tipo != 'gosto') prefDe(p)];
+            return buscando
             ? FutureBuilder(
                 future: _resultado,
                 builder: (_, s) => _Lista(
+                  prefs: prefs,
                   itens: s.data,
                   vazio: 'Nada encontrado. Cadastre o alimento pelo botão no topo.',
                   aoTocar: _escolher,
@@ -167,6 +203,7 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
                 StreamBuilder(
                   stream: alimentos.observarRecentes(),
                   builder: (_, s) => _Lista(
+                      prefs: prefs,
                       itens: s.data,
                       vazio: 'Os alimentos registrados aparecem aqui. Use a busca acima.',
                       aoTocar: _escolher),
@@ -174,18 +211,22 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
                 StreamBuilder(
                   stream: alimentos.observarFavoritos(),
                   builder: (_, s) => _Lista(
+                      prefs: prefs,
                       itens: s.data,
                       vazio: 'Marque a estrela de um alimento para ele aparecer aqui.',
                       aoTocar: _escolher),
                 ),
-              ]),
+              ]);
+          },
+        ),
       ),
     );
   }
 }
 
 class _Lista extends StatelessWidget {
-  const _Lista({required this.itens, required this.vazio, required this.aoTocar});
+  const _Lista({required this.prefs, required this.itens, required this.vazio, required this.aoTocar});
+  final List<Pref> prefs;
   final List<Alimento>? itens;
   final String vazio;
   final void Function(Alimento) aoTocar;
@@ -208,6 +249,7 @@ class _Lista extends StatelessWidget {
             if (a.marca != null) a.marca!,
             a.kcal == null ? 'sem kcal' : '${formatarKcal(a.kcal!)} kcal em $base',
             fonteDoAlimento(a),
+            if (preferenciaQueCasa(prefs, [casavelDe(a)]) case final p?) p == 'alergia' ? 'ALERGIA' : 'excluído',
           ].join(' · ')),
           trailing: a.favorito ? const Icon(TablerIcons.star_filled, semanticLabel: 'Favorito') : null,
           onTap: () => aoTocar(a),
@@ -246,11 +288,13 @@ class FolhaQuantidade extends StatefulWidget {
     required this.alimento,
     required this.porcoes,
     this.registro,
+    this.gramasIniciais,
   });
   final RepositorioAlimentos alimentos;
   final Alimento alimento;
   final List<Porcao> porcoes;
   final RegistroAlimento? registro;
+  final double? gramasIniciais;
 
   @override
   State<FolhaQuantidade> createState() => _FolhaQuantidadeState();
@@ -260,7 +304,7 @@ class _FolhaQuantidadeState extends State<FolhaQuantidade> {
   static const _nova = '+nova';
   late final List<Porcao> porcoes = [...widget.porcoes];
   late final _qtd = TextEditingController(
-      text: widget.registro == null ? '100' : _semZeros(widget.registro!.quantidade));
+      text: _semZeros(widget.registro?.quantidade ?? widget.gramasIniciais ?? 100));
   late String _unidade = widget.registro?.porcaoId ?? '';
   late bool _favorito = widget.alimento.favorito;
   String? _erro;
@@ -328,6 +372,16 @@ class _FolhaQuantidadeState extends State<FolhaQuantidade> {
                 await widget.alimentos.definirFavorito(a, !_favorito);
                 setState(() => _favorito = !_favorito);
               },
+            ),
+            PopupMenuButton<String>(
+              tooltip: 'Preferência para ${a.nome}',
+              onSelected: (tipo) => criarPreferencia(context, widget.alimentos.db,
+                  alvoTipo: 'alimento', alvo: a.id, rotulo: a.nome, tipo: tipo),
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'gosto', child: Text('Gosto deste')),
+                PopupMenuItem(value: 'excluir', child: Text('Não quero ver')),
+                PopupMenuItem(value: 'alergia', child: Text('Tenho alergia')),
+              ],
             ),
           ]),
           Text('Fonte: ${fonteDoAlimento(a)}', style: t.bodySmall),
