@@ -95,6 +95,14 @@ ThemeData temaClaro() => _tema(
       CoresMacros.claro,
     );
 
+/// Tema escolhido em Ajustes (doc 03): sistema, claro ou escuro. Guardado
+/// em app_meta e lido ao abrir o app.
+final modoTema = ValueNotifier(ThemeMode.system);
+const chaveTema = 'tema';
+const nomesTema = {ThemeMode.system: 'sistema', ThemeMode.light: 'claro', ThemeMode.dark: 'escuro'};
+ThemeMode temaDe(String? nome) =>
+    nomesTema.entries.firstWhere((e) => e.value == nome, orElse: () => const MapEntry(ThemeMode.system, '')).key;
+
 /// Escala do manual (seção VIII), em sp: Cinzel só em títulos curtos; Inter
 /// em todo o resto, com algarismos tabulares onde há números.
 /// Opacidade das barras de vidro (doc 14, seção 6): o menor valor que mantém

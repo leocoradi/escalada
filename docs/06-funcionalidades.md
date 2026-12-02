@@ -122,7 +122,7 @@ Regras de troca, tipos de dado e permissões em [02](02-arquitetura.md) e [05](0
 | Exportar CSV | MVP | Tipo de dado, período | Arquivo CSV |
 | Apagar tudo | MVP | Confirmação digitada; opção de apagar também o que o app escreveu no Health Connect | Banco vazio e chave do Keystore apagada |
 | Tema claro/escuro | MVP | Escolha | Tema aplicado |
-| Lembrete de backup | MVP | — | Aviso no Início após 7 dias |
+| ~~Lembrete de backup~~ | Fora | — | Recusado pelo usuário em 02/12/2026 |
 | Bloqueio do app | Próxima | Biometria ou credencial do aparelho | App bloqueado ao abrir ([05](05-seguranca.md)) |
 | Lembretes de registro | Depois | Horários | Notificação |
 

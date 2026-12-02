@@ -31,7 +31,7 @@ Definir a modelagem de ameaças, autenticação, criptografia em repouso e em tr
 | Medidas e peso | Adulteração | Outro app grava peso errado no Health Connect e o app importa | Importação mostra a origem (pacote do app) e permite descartar; só importa de apps permitidos pelo usuário (próxima fase) |
 | Código do app | Adulteração | APK trocado por versão maliciosa | APK assinado com chave própria; o Android recusa atualização com outra assinatura |
 | Diário | Adulteração | Backup alterado ou corrompido | AES-GCM autentica o conteúdo; importação valida esquema antes de gravar |
-| Diário | Indisponibilidade | Perda ou troca do aparelho | Backup a cada 7 dias com lembrete |
+| Diário | Indisponibilidade | Perda ou troca do aparelho | Backup manual; a data do último aparece na aba Progresso (sem lembrete, por decisão do usuário) |
 | Diário | Indisponibilidade | Perda da chave de assinatura obriga a desinstalar o app | Cópia de segurança da chave e da senha da keystore fora do computador de build; backup antes de cada atualização |
 | Diário | Indisponibilidade | Chave do Keystore inválida (troca de bloqueio de tela, restauração do aparelho) torna o banco ilegível | Backup cifrado com senha independe do Keystore; teste de restauração em aparelho limpo |
 | Diário | Indisponibilidade | Migração de esquema com erro | Backup automático antes da migração; teste por migração |
@@ -75,11 +75,11 @@ Definir a modelagem de ameaças, autenticação, criptografia em repouso e em tr
 - Peso, medidas e dieta são dados pessoais sensíveis relativos à saúde segundo a LGPD (art. 5º, II). Com titular e controlador sendo a mesma pessoa em uso pessoal, a LGPD tende a não se aplicar (art. 4º, I), mas o app segue os mesmos princípios: mínimo de dados, sem compartilhamento, exportação e exclusão completas. Leitura jurídica é inferência, não parecer.
 - O Health Connect exige uma tela de política de privacidade ligada ao app (README do plugin `health`). O app inclui uma tela local, em português, dizendo quais tipos lê e escreve e que nada sai do aparelho.
 - Permissões do MVP: leitura e escrita de peso, % de gordura e água; escrita de nutrição e de exercício; leitura de sono e de passos. Nenhuma permissão de histórico ou de segundo plano. Declaradas no `AndroidManifest.xml` (fase 1, passo 5): `READ/WRITE_WEIGHT`, `WRITE_NUTRITION`, `WRITE_EXERCISE`, `READ/WRITE_HYDRATION`, `READ_STEPS`, `READ_SLEEP`; no passo 6, `READ/WRITE_BODY_FAT`. O README do plugin cita `ACTIVITY_RECOGNITION` para passos; o Health Connect pede só `READ_STEPS`, então o app não declara a outra. Se a leitura de passos falhar no aparelho, rever (não verificado).
-- "Apagar tudo" em Ajustes apaga o banco, a chave do Keystore e, se o usuário marcar, os registros que o app escreveu no Health Connect.
+- "Apagar tudo" em Ajustes apaga o banco, a chave do Keystore e, se o usuário marcar, os registros que o app escreveu no Health Connect. Como está no app (passo 6): pede a palavra APAGAR; apaga no Health Connect os vínculos já enviados (o que veio de outros apps fica), fecha o banco, apaga `escalada.sqlite` (e `-wal`, `-shm`, `-journal`) e a cópia `antes-da-restauracao.escalada`, e só então a chave; depois fecha o app. Na próxima abertura o app começa vazio, com chave nova. Os backups salvos fora do app não são tocados.
 
 ### Backup e restauração
 
-- Regras de formato, lembrete e transação: [04](04-armazenamento-de-dados.md).
+- Regras de formato e transação: [04](04-armazenamento-de-dados.md).
 - Teste de restauração em cada release, com senha correta e errada, e uma vez em aparelho limpo.
 - Recomendação ao usuário: guardar o backup em dois lugares.
 
@@ -107,4 +107,4 @@ Definir a modelagem de ameaças, autenticação, criptografia em repouso e em tr
 
 ## Pilar da tríade CIA com menos cobertura
 
-**Disponibilidade.** Os dados existem só no aparelho até o usuário exportar o backup. Perda do celular, perda da chave de assinatura (que obriga a desinstalar o app) ou invalidação da chave do Keystore deixam o banco inacessível, e só o backup manual recupera os dados; o lembrete de 7 dias depende de o usuário agir. Com o banco cifrado, a confidencialidade ficou mais coberta do que na versão PWA; a disponibilidade continua sem mitigação automática.
+**Disponibilidade.** Os dados existem só no aparelho até o usuário exportar o backup. Perda do celular, perda da chave de assinatura (que obriga a desinstalar o app) ou invalidação da chave do Keystore deixam o banco inacessível, e só o backup manual recupera os dados; não há lembrete (o usuário recusou), então depende de o usuário lembrar. Com o banco cifrado, a confidencialidade ficou mais coberta do que na versão PWA; a disponibilidade continua sem mitigação automática.

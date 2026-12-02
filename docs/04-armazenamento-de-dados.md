@@ -142,7 +142,7 @@ vinculo_hc
 app_meta
   chave, valor   -- versao_esquema, ultimo_backup_em, catalogo_taco (versão),
                  -- hc_ultima_leitura_em, perfil (JSON dos dados do corpo, doc 07;
-                 -- entra no backup)
+                 -- entra no backup), tema (sistema|claro|escuro; fica no aparelho)
 ```
 
 Índices principais: `refeicao.data_local`, `registro_alimento.refeicao_id`, `sessao_treino.data_local`, `serie.sessao_id`, `serie.exercicio_id`, `item_modelo.modelo_id`, `exercicio.nome`, `medida.[tipo+data_local]`, `alimento.nome`, `meta.vigente_desde`, `receita.nome`, `ingrediente_receita.receita_id`, `avaliacao_receita.[receita_id+tipo_refeicao+data_local]`, `registro_habito.[habito_id+data_local]`, `vinculo_hc.[entidade+registro_id]` (único), `vinculo_hc.hc_id` (único quando presente).
@@ -161,7 +161,7 @@ app_meta
 ### Backup e restauração
 
 1. Exportação gera um arquivo cifrado com a senha do usuário (algoritmo em [05](05-seguranca.md)), contendo todas as tabelas do usuário, `versao_esquema` e data. O usuário escolhe onde salvar (pasta do aparelho, nuvem pessoal) pelo seletor de arquivos do sistema.
-2. O app guarda `ultimo_backup_em` e mostra lembrete no Início quando passar de 7 dias.
+2. O app guarda `ultimo_backup_em` e mostra a data na aba Progresso. Sem lembrete no Início: o usuário recusou em 02/12/2026.
 3. Importação: decifra, valida a estrutura e a versão, mostra um resumo (quantidade de registros, período) e só então substitui os dados, dentro de uma transação. Falha em qualquer etapa mantém os dados atuais.
 4. Antes de substituir, o app gera automaticamente um backup do estado atual.
 5. Depois de restaurar, os vínculos com o Health Connect são marcados como `pendente` e reenviados com o mesmo `clientRecordId`, sem duplicar.
@@ -172,6 +172,7 @@ app_meta
 - CSV do diário (uma linha por registro de alimento, com data_local, refeição, alimento, gramas, kcal e macros calculados).
 - CSV de séries e de medidas.
 - Exportação legível sai sem cifra, com aviso antes de salvar.
+- Como está no app (passo 6): Ajustes > Exportar CSV, com tipo (diário, séries, medidas) e período (28 dias, 3 meses, 1 ano, tudo). Formato para planilha em português: `;` entre campos, vírgula decimal, UTF-8 com BOM, CRLF, aspas só em campo com `;`, aspas ou quebra de linha. Só registros não excluídos; séries só de sessões finalizadas. Código em `lib/dados/exportacao.dart`, teste em `test/exportacao_test.dart`.
 
 ### Versionamento do esquema
 

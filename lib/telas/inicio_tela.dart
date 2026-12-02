@@ -15,9 +15,11 @@ import '../dados/treinos.dart';
 import '../dominio/nutricao.dart';
 import '../dominio/receitas.dart';
 import '../saude/health_connect.dart';
+import '../tema.dart';
 import '../util/formato.dart';
 import '../util/ids.dart';
 import 'comum.dart';
+import 'dados_tela.dart';
 import 'adicionar_alimento_tela.dart';
 import 'diario_tela.dart';
 import 'habitos_tela.dart';
@@ -398,9 +400,43 @@ class _AjustesTela extends StatelessWidget {
                     builder: (_) => HealthConnectTela(db: db))),
               ),
               ListTile(
+                title: const Text('Tema'),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: ValueListenableBuilder(
+                    valueListenable: modoTema,
+                    builder: (context, modo, _) => SegmentedButton<ThemeMode>(
+                      showSelectedIcon: false,
+                      segments: const [
+                        ButtonSegment(value: ThemeMode.system, label: Text('Sistema')),
+                        ButtonSegment(value: ThemeMode.light, label: Text('Claro')),
+                        ButtonSegment(value: ThemeMode.dark, label: Text('Escuro')),
+                      ],
+                      selected: {modo},
+                      onSelectionChanged: (s) {
+                        modoTema.value = s.first;
+                        db.gravarMeta(chaveTema, nomesTema[s.first]!);
+                      },
+                    ),
+                  ),
+                ),
+              ),
+              ListTile(
+                title: const Text('Exportar CSV'),
+                subtitle: const Text('Diário, séries ou medidas, para planilha'),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => ExportarCsvTela(db: db))),
+              ),
+              ListTile(
                 title: const Text('Privacidade'),
                 onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                     builder: (_) => const PrivacidadeTela())),
+              ),
+              ListTile(
+                title: Text('Apagar tudo', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                subtitle: const Text('Todos os dados deste aparelho e a chave do banco'),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => ApagarTudoTela(db: db))),
               ),
             ]);
           },

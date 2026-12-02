@@ -113,6 +113,27 @@ class ServicoHealthConnect {
         await _enviarPendentes(await permissoes(), comErros: false);
       });
 
+  /// Antes de "Apagar tudo": apaga no Health Connect o que o Escalada
+  /// gravou (vínculos enviados). O que veio de outros apps fica lá.
+  /// Devolve quantos registros foram apagados.
+  Future<int> apagarEnviados() => _emFila(() async {
+        if (await _estadoSdk() != HealthConnectSdkStatus.sdkAvailable) return 0;
+        final p = await permissoes();
+        var n = 0;
+        for (final v in await (db.select(db.vinculosHc)
+              ..where((v) => v.estado.isIn(['enviado', 'pendente', 'erro']) & v.versaoEnviada.isNotNull()))
+            .get()) {
+          final tipo = v.entidade == 'medida' ? await _tipoDaMedida(v.registroId) : _tipoDaEntidade[v.entidade];
+          if (tipo == null || p[tipo] != true) continue;
+          try {
+            if (await _health.deleteByClientRecordId(dataTypeKey: tipo, clientRecordId: v.registroId)) n++;
+          } catch (_) {
+            // Um registro que falha não impede os outros nem o apagar tudo.
+          }
+        }
+        return n;
+      });
+
   Future<HealthConnectSdkStatus?> _estadoSdk() async {
     await _configurar();
     return _health.getHealthConnectSdkStatus();
