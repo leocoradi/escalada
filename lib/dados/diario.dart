@@ -116,29 +116,48 @@ class Diario {
   /// Muda a quantidade e mantém o snapshot original.
   Future<void> editarQuantidade(RegistroAlimento r, double quantidade, {Porcao? porcao}) {
     if (r.unidade == 'rapido') throw StateError('Registro rápido não tem quantidade.');
-    return (db.update(db.registrosAlimento)..where((t) => t.id.equals(r.id))).write(
-      RegistrosAlimentoCompanion(
-        quantidade: Value(quantidade),
-        unidade: Value(porcao != null ? 'porcao' : (r.unidade == 'ml' ? 'ml' : 'g')),
-        porcaoId: Value(porcao?.id),
-        gramas: Value(_gramas(quantidade, porcao)),
-        atualizadoEm: Value(DateTime.now().toUtc()),
-        versao: Value(r.versao + 1),
-      ),
-    );
+    final gramas = _gramas(quantidade, porcao);
+    return db.transaction(() async {
+      await (db.update(db.registrosAlimento)..where((t) => t.id.equals(r.id))).write(
+        RegistrosAlimentoCompanion(
+          quantidade: Value(quantidade),
+          unidade: Value(porcao != null ? 'porcao' : (r.unidade == 'ml' ? 'ml' : 'g')),
+          porcaoId: Value(porcao?.id),
+          gramas: Value(gramas),
+          atualizadoEm: Value(DateTime.now().toUtc()),
+          versao: Value(r.versao + 1),
+        ),
+      );
+      await _refeicaoMudou([r.refeicaoId]);
+    });
   }
 
   /// Exclusão lógica; [restaurar] é o "Desfazer" (doc 06).
   Future<void> excluir(List<String> ids) => _marcarExcluido(ids, DateTime.now().toUtc());
   Future<void> restaurar(List<String> ids) => _marcarExcluido(ids, null);
 
-  Future<void> _marcarExcluido(List<String> ids, DateTime? quando) =>
-      (db.update(db.registrosAlimento)..where((t) => t.id.isIn(ids))).write(
-        RegistrosAlimentoCompanion(
-          excluidoEm: Value(quando),
-          atualizadoEm: Value(DateTime.now().toUtc()),
-        ),
-      );
+  Future<void> _marcarExcluido(List<String> ids, DateTime? quando) => db.transaction(() async {
+        await (db.update(db.registrosAlimento)..where((t) => t.id.isIn(ids))).write(
+          RegistrosAlimentoCompanion(
+            excluidoEm: Value(quando),
+            atualizadoEm: Value(DateTime.now().toUtc()),
+          ),
+        );
+        final q = db.selectOnly(db.registrosAlimento, distinct: true)
+          ..addColumns([db.registrosAlimento.refeicaoId])
+          ..where(db.registrosAlimento.id.isIn(ids));
+        await _refeicaoMudou([for (final r in await q.get()) r.read(db.registrosAlimento.refeicaoId)!]);
+      });
+
+  /// A refeição é um registro de nutrição no Health Connect: cada mudança
+  /// nos itens sobe a versão dela e a marca para envio (doc 02, regra 1).
+  Future<void> _refeicaoMudou(List<String> refeicaoIds) async {
+    for (final id in refeicaoIds.toSet()) {
+      await db.customUpdate('UPDATE refeicoes SET versao = versao + 1, atualizado_em = ? WHERE id = ?',
+          variables: [Variable(DateTime.now().toUtc()), Variable(id)], updates: {db.refeicoes});
+      await db.marcarPendenteHc('refeicao', id);
+    }
+  }
 
   /// Copia os itens da refeição para a refeição do mesmo tipo em
   /// [dataDestino]. Devolve os ids novos, para o "Desfazer".
@@ -168,6 +187,7 @@ class Diario {
               atualizadoEm: Value(agora),
               refeicaoId: Value(refeicao),
             ));
+        await _refeicaoMudou([refeicao]);
         return id;
       });
 

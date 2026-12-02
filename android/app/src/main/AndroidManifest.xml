@@ -2,6 +2,13 @@
     <!-- Health Connect: só os tipos usados (doc 05). Fase 0: peso. -->
     <uses-permission android:name="android.permission.health.READ_WEIGHT" />
     <uses-permission android:name="android.permission.health.WRITE_WEIGHT" />
+    <!-- Fase 1, passo 5 (doc 02, tabela do Health Connect). -->
+    <uses-permission android:name="android.permission.health.WRITE_NUTRITION" />
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_HYDRATION" />
+    <uses-permission android:name="android.permission.health.WRITE_HYDRATION" />
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <uses-permission android:name="android.permission.health.READ_SLEEP" />
     <!-- Rede: Open Food Facts (só o código de barras) e GitHub (atualização do app). -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Abrir o instalador do Android com o APK novo baixado pelo app. -->

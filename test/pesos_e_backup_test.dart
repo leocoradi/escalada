@@ -60,9 +60,9 @@ void main() {
   });
 
   test('importação ignora o próprio app, repetidos e valores inválidos', () {
-    PesoLido p(String id, String origem, double kg) => PesoLido(
-        hcId: id, origem: origem, nomeOrigem: origem, kg: kg, instante: DateTime(2026));
-    final r = pesosParaImportar([
+    LidoHc p(String id, String origem, double kg) =>
+        LidoHc(hcId: id, origem: origem, nomeOrigem: origem, valor: kg, inicio: DateTime(2026));
+    final r = paraImportar(min: Pesos.faixaKg.min, max: Pesos.faixaKg.max, [
       p('1', 'com.balanca', 80), // novo
       p('2', pacoteDoApp, 81), // gravado pelo Escalada
       p('3', 'com.balanca', 82), // já importado antes

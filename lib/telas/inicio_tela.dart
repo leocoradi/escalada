@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:math' show max;
 import 'dart:ui' show ImageFilter;
 
+import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +15,7 @@ import '../dados/alimentos.dart';
 import '../dados/treinos.dart';
 import '../dominio/nutricao.dart';
 import '../dominio/receitas.dart';
+import '../saude/health_connect.dart';
 import '../tema.dart';
 import '../util/formato.dart';
 import '../util/ids.dart';
@@ -20,6 +23,7 @@ import 'comum.dart';
 import 'adicionar_alimento_tela.dart';
 import 'diario_tela.dart';
 import 'habitos_tela.dart';
+import 'health_connect_tela.dart';
 import 'meta_tela.dart';
 import 'peso_tela.dart';
 import 'preferencias_tela.dart';
@@ -37,15 +41,52 @@ class PrincipalTela extends StatefulWidget {
   State<PrincipalTela> createState() => _PrincipalTelaState();
 }
 
-class _PrincipalTelaState extends State<PrincipalTela> {
+class _PrincipalTelaState extends State<PrincipalTela> with WidgetsBindingObserver {
   static const _alimentacao = 1, _treino = 2, _habitos = 3, _progresso = 4;
   final _dia = ValueNotifier(DateUtils.dateOnly(DateTime.now()));
   int _aba = 0;
+  late final _hc = ServicoHealthConnect(widget.db);
+  StreamSubscription<void>? _mudancas;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _trocar();
+    // Registro salvo, editado ou excluído marca o vínculo como pendente; o
+    // envio sai logo em seguida (doc 02, regra 4).
+    _mudancas = widget.db
+        .tableUpdates(TableUpdateQuery.onAllTables([widget.db.vinculosHc]))
+        .listen((_) => _hc.enviarPendentes().then((_) {}, onError: (_) {}));
+  }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _mudancas?.cancel();
     _dia.dispose();
     super.dispose();
+  }
+
+  // Troca completa com o Health Connect ao abrir e ao voltar ao app (doc 02,
+  // regra 4). Falha ou falta de permissão não bloqueia nada (regra 6).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s == AppLifecycleState.resumed) _trocar();
+  }
+
+  Future<void> _trocar() async {
+    try {
+      final r = await _hc.sincronizar();
+      final partes = [
+        if (r.pesos > 0) '${r.pesos} peso(s)',
+        if (r.agua > 0) '${r.agua} registro(s) de água',
+        if (r.sono > 0) '${r.sono} sono(s)',
+      ];
+      if (partes.isNotEmpty && mounted) avisar(context, 'Do Health Connect: ${partes.join(', ')}.');
+    } catch (_) {
+      // Sem Health Connect, o app funciona igual; o estado aparece em Ajustes.
+    }
   }
 
   @override
@@ -354,6 +395,12 @@ class _AjustesTela extends StatelessWidget {
                 title: const Text('Minhas receitas'),
                 onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                     builder: (_) => MinhasReceitasTela(db: db))),
+              ),
+              ListTile(
+                title: const Text('Health Connect'),
+                subtitle: const Text('O que é trocado e as permissões'),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => HealthConnectTela(db: db))),
               ),
               ListTile(
                 title: const Text('Privacidade'),

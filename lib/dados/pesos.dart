@@ -69,13 +69,7 @@ class Pesos {
         if (m.origem == 'usuario') await _marcarPendente(m.id);
       });
 
-  Future<void> _marcarPendente(String id) =>
-      db.into(db.vinculosHc).insertOnConflictUpdate(VinculosHcCompanion.insert(
-            entidade: 'medida',
-            registroId: id,
-            estado: 'pendente',
-            atualizadoEm: DateTime.now().toUtc(),
-          ));
+  Future<void> _marcarPendente(String id) => db.marcarPendenteHc('medida', id);
 
   static void _validar(double kg) {
     if (kg.isNaN || kg < faixaKg.min || kg > faixaKg.max) {
