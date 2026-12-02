@@ -1,13 +1,17 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../dados/banco.dart';
 import '../dados/metas.dart';
+import '../dominio/calculo_meta.dart';
 import '../dominio/nutricao.dart';
 import '../util/formato.dart';
 import '../util/ids.dart';
+import 'perfil_tela.dart';
 
-/// Definir meta diária (doc 07, Metas): kcal, macros, tolerância e data de
-/// início. Avisa quando a kcal diverge da soma 4/4/9 em mais de 5%.
+/// Definir meta diária (doc 07, Metas): calculada pelos dados do corpo ou
+/// digitada, sempre editável antes de salvar. Avisa quando a kcal diverge da
+/// soma 4/4/9 em mais de 5%.
 class MetaTela extends StatefulWidget {
   const MetaTela({super.key, required this.db, this.atual});
   final Banco db;
@@ -27,6 +31,21 @@ class _MetaTelaState extends State<MetaTela> {
   };
   DateTime _inicio = DateUtils.dateOnly(DateTime.now());
   String? _erro;
+  CalculoMeta? _calculo;
+
+  Future<void> _calcular() async {
+    final c = await Navigator.of(context).push<CalculoMeta>(
+        MaterialPageRoute(builder: (_) => PerfilTela(db: widget.db)));
+    if (c == null) return;
+    setState(() {
+      _calculo = c;
+      _erro = null;
+      _c['kcal']!.text = decimal(c.meta.kcal, casas: 0);
+      _c['p']!.text = decimal(c.meta.proteinaG, casas: 0);
+      _c['c']!.text = decimal(c.meta.carboidratoG, casas: 0);
+      _c['g']!.text = decimal(c.meta.gorduraG, casas: 0);
+    });
+  }
 
   static TextEditingController _campo(double? v) =>
       TextEditingController(text: v == null ? '' : decimal(v, casas: 0));
@@ -81,6 +100,12 @@ class _MetaTelaState extends State<MetaTela> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          FilledButton.tonalIcon(
+            onPressed: _calcular,
+            icon: const Icon(TablerIcons.calculator),
+            label: const Text('Calcular pelos meus dados'),
+          ),
+          if (_calculo case final c?) _Explicacao(c: c),
           numero('kcal', 'Calorias (kcal)'),
           numero('p', 'Proteína (g)'),
           numero('c', 'Carboidrato (g)'),
@@ -101,7 +126,7 @@ class _MetaTelaState extends State<MetaTela> {
             contentPadding: EdgeInsets.zero,
             title: const Text('Vale a partir de'),
             subtitle: Text(diaCurto(_inicio)),
-            trailing: const Icon(Icons.calendar_today),
+            trailing: const Icon(TablerIcons.calendar),
             onTap: () async {
               final d = await showDatePicker(
                 context: context,
@@ -121,6 +146,42 @@ class _MetaTelaState extends State<MetaTela> {
           const SizedBox(height: 16),
           FilledButton(onPressed: _salvar, child: const Text('Salvar meta')),
         ],
+      ),
+    );
+  }
+}
+
+/// De onde veio cada número do cálculo (doc 07, "Cálculo da meta").
+class _Explicacao extends StatelessWidget {
+  const _Explicacao({required this.c});
+  final CalculoMeta c;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final ajuste = c.ajuste == 0
+        ? 'sem ajuste'
+        : '${c.ajuste > 0 ? '+' : '−'}${formatarKcal(c.ajuste.abs())} kcal pelo objetivo';
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Card(
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Gasto basal: ${formatarKcal(c.basal)} kcal (${c.formulaBasal})', style: t.bodyMedium),
+            Text('Gasto do dia: ${formatarKcal(c.gastoTotal)} kcal (basal × atividade)', style: t.bodyMedium),
+            Text('Meta: ${formatarKcal(c.meta.kcal)} kcal, $ajuste', style: t.bodyMedium),
+            const SizedBox(height: 8),
+            Text('Estimativa. Confira o peso por 2 a 3 semanas e ajuste a meta se ele não '
+                'andar no ritmo esperado. Os campos abaixo podem ser editados.', style: t.bodySmall),
+            for (final a in c.avisos)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(a, style: t.bodySmall!.copyWith(color: Theme.of(context).colorScheme.error)),
+              ),
+          ]),
+        ),
       ),
     );
   }

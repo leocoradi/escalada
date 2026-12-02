@@ -1,4 +1,5 @@
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -123,7 +124,7 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _ocupado ? null : () => _editar(null),
-        icon: const Icon(Icons.add),
+        icon: const Icon(TablerIcons.plus),
         label: const Text('Registrar peso'),
       ),
       body: StreamBuilder<List<Medida>>(
@@ -169,7 +170,7 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
                   title: Text('${decimal(m.valor)} kg', style: t.bodyLarge),
                   subtitle: Text(dataHora(m.instante) +
                       (m.origem == 'usuario' ? '' : ' · de ${m.origemApp ?? 'outro app'}')),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(TablerIcons.chevron_right),
                   onTap: () => _editar(m),
                 ),
             ],
@@ -430,7 +431,7 @@ class _FolhaPesoState extends State<_FolhaPeso> {
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: _escolherData,
-              icon: const Icon(Icons.event),
+              icon: const Icon(TablerIcons.calendar),
               label: Text(dataHora(_instante)),
               style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
             ),

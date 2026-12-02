@@ -14,6 +14,8 @@ Versões lidas em 02/12/2026: ponytail 5 (skill `ponytail`, `ponytail-review`, `
 | Da parte visual, a base é a referência Android do impeccable | É o único dos três com regras para app nativo (Material 3, Flutter incluído). |
 | Do taste-skill, só a camada de texto e de microinteração | O resto é para site de empresa (hero, seções, fotos de banco, efeitos de shader). |
 | Do modern-web-guidance, só os princípios de acessibilidade e cor | As APIs (CSS, `<dialog>`, `popover`, container queries) não existem em Flutter. |
+| Do mobile-app-ui-design, as regras de layout e conteúdo que valem para app nativo | É a única referência feita para app de celular (pedido do usuário, 02/12/2026), mas é uma skill para protótipo em React e Tailwind; não traz regra de Android, de folha inferior, de número digitado nem de movimento. |
+| Ícones do Tabler (`flutter_tabler_icons`), não os do Material | Pedido do usuário (02/12/2026). Traço uniforme de 2 px combina com o desenho de linha do manual; pacote de fonte de ícones, sem dependência ([12](12-bibliotecas-e-bases-de-dados.md)). |
 | Material 3 do pacote `material_ui`, tema em [`lib/tema.dart`](../lib/tema.dart) | No Flutter 3.50 o Material saiu do framework para esse pacote. Um tema único evita cor e raio soltos nas telas. |
 
 ## Requisitos
@@ -62,7 +64,7 @@ O app está no modo **Operate** do impeccable: a pessoa está numa tarefa (regis
 | Estado vazio ensina a interface | Exemplo: "Nenhum peso ainda. Registre o primeiro pelo botão abaixo...". |
 | Verificar no aparelho, com tema escuro e fonte 1,3× | Checklist do doc [15](15-build-e-assinatura.md). |
 
-Proibições do `craft-floor` do impeccable que valem para app: cards iguais de ícone + título + texto como estrutura da tela; card dentro de card; texto em gradiente; barra colorida de um lado só de um card; vidro e blur decorativos; emoji no lugar de ícone (usar `Icons.*` do Material, um traço só); fonte de display em botão, rótulo ou número (Cinzel só em título curto, como o manual já diz).
+Proibições do `craft-floor` do impeccable que valem para app: cards iguais de ícone + título + texto como estrutura da tela; card dentro de card; texto em gradiente; barra colorida de um lado só de um card; vidro e blur decorativos; emoji no lugar de ícone (usar `TablerIcons.*`, um traço só); fonte de display em botão, rótulo ou número (Cinzel só em título curto, como o manual já diz).
 
 ### 3. Interface: o que vem do taste-skill
 
@@ -78,7 +80,26 @@ Proibições do `craft-floor` do impeccable que valem para app: cards iguais de 
 | Erro abaixo do campo, só ao enviar | `errorText` preenchido no "Salvar", não a cada tecla. |
 | Rótulo visível em todo campo | `InputDecoration(labelText: ...)` sempre; sem campo só com placeholder. |
 
-### 4. Interface: o que vem do modern-web-guidance
+### 4. Interface: o que vem do mobile-app-ui-design
+
+| Regra da referência | Como fica no app |
+|---|---|
+| Espaçamento em grade de 8 (com 4 e 12 permitidos): 8, 12, 16, 24, 32 | Só esses valores em `EdgeInsets` e `SizedBox`. Grupos relacionados ficam mais perto que grupos diferentes (ex.: 8 dentro do cartão, 16 entre cartões, 24 entre seções de formulário). |
+| No máximo 4 tamanhos de fonte por tela | Os papéis do `textTheme` já limitam; uma tela usa título, corpo, valor e legenda. |
+| O valor pesa mais que o rótulo | Nas barras do dia o número usa `bodyLarge` e o rótulo `bodyMedium`; "Calorias" nunca maior que "1.420". |
+| Números com algarismos de largura fixa | `fontFeatures: tabular` já está no tema (`bodyLarge`, `bodyMedium`, `displaySmall`). |
+| Ação principal na zona do polegar (terço de baixo) | FAB "Adicionar" no Início e no Diário; "Salvar" no pé das folhas. |
+| Escolha por toque em vez de digitação quando a resposta é uma lista curta | Sexo, atividade, objetivo e ritmo no cálculo da meta são botões; altura, peso e % de gordura são digitados porque pedem precisão. Nada de controle deslizante para dado frequente. |
+| Busca nunca abre vazia | Adicionar alimento abre em "Recentes" e "Favoritos" antes de qualquer letra. |
+| Estado vazio com orientação e ação | Diário vazio diz onde tocar; lista sem resultado aponta para "Cadastrar alimento". |
+| Conteúdo importante sem toque extra | Barras do dia aparecem no Início e no Diário, sem abrir detalhe (doc [03](03-ux-ui.md), fluxo 2). |
+| 60/30/10 de cor | Já é a paleta: superfícies neutras, texto, e o louro só no acento. |
+| Cada passo explicado no fim de um fluxo | Depois do cálculo da meta, um cartão mostra basal, gasto do dia e ajuste antes de salvar. |
+| Alvo de toque de 44 pt | Fica o de 48 dp do Material, que é maior. |
+
+Não se aplica: Tailwind, Lucide, Recharts, variáveis CSS, `rounded-2xl`, desfoque de vidro, brilho atrás de elementos, gradientes, sombras com tom (o app usa elevação tonal sem sombra), padding de seção de 80 a 96 px e de cartão de 24 a 32 px (medidas de página web; no celular de 360 dp o cartão fica em 16), largura base de 375 px do iPhone SE e as convenções visuais por setor ("saúde: ilustrações amigáveis"), que o manual da marca substitui.
+
+### 5. Interface: o que vem do modern-web-guidance
 
 | Princípio | Como fica no app |
 |---|---|
@@ -106,4 +127,6 @@ Proibições do `craft-floor` do impeccable que valem para app: cards iguais de 
 - ponytail, `skills/ponytail/SKILL.md`, `skills/ponytail-review/SKILL.md`, `skills/ponytail-debt/SKILL.md`: https://github.com/DietrichGebert/ponytail
 - impeccable, `reference/android.md`, `reference/operate.md`, `reference/craft-floor.md`, `reference/audit.native.md`: https://github.com/pbakaus/impeccable
 - taste-skill, `references/copy.md`, `references/system.md`, `references/motion.md`: https://github.com/Leonxlnx/taste-skill
+- mobile-app-ui-design, `SKILL.md`, `README.md`, `references/industry-conventions.md` (MIT): https://github.com/ceorkm/mobile-app-ui-design
+- Tabler Icons (MIT): https://github.com/tabler/tabler-icons
 - modern-web-guidance, `guides/accessibility/accessibility.md`, `guides/visual-design/color.md`, `guides/accessibility/respect-os-text-scale.md`: https://github.com/GoogleChrome/modern-web-guidance

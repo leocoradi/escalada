@@ -1,3 +1,4 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../dominio/nutricao.dart';
@@ -25,7 +26,7 @@ class SeletorDeDia extends StatelessWidget {
             children: [
               IconButton(
                 tooltip: 'Dia anterior',
-                icon: const Icon(Icons.chevron_left),
+                icon: const Icon(TablerIcons.chevron_left),
                 onPressed: () => dia.value = DateUtils.addDaysToDate(d, -1),
               ),
               TextButton(
@@ -42,7 +43,7 @@ class SeletorDeDia extends StatelessWidget {
               ),
               IconButton(
                 tooltip: 'Próximo dia',
-                icon: const Icon(Icons.chevron_right),
+                icon: const Icon(TablerIcons.chevron_right),
                 onPressed: () => dia.value = DateUtils.addDaysToDate(d, 1),
               ),
             ],

@@ -18,7 +18,7 @@ Hoje o registro de dieta e de treino fica espalhado (apps comerciais diferentes,
 
 Um único usuário: o dono do app. Usa o celular durante o dia (muitas vezes com uma mão, na cozinha ou na academia) e o computador de vez em quando para revisar o progresso. Plataforma do celular: **Android** (confirmado pelo usuário em 02/12/2026). Mora no Brasil, então a base de alimentos padrão é brasileira, os horários seguem o fuso local e as unidades são métricas (g, ml, kg, cm).
 
-Suposição: o usuário sabe definir as próprias metas de calorias e macros (ou as recebe de um nutricionista). O app não prescreve dieta.
+O app sugere uma meta de calorias e macros a partir dos dados do corpo, com fórmulas citadas em [07](07-nutricao-e-macros.md) (pedido do usuário, 02/12/2026). É estimativa: o usuário edita qualquer número, e a meta de um nutricionista pode ser digitada direto.
 
 ### Proposta de valor
 

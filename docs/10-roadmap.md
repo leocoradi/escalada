@@ -59,7 +59,7 @@ Critério para avançar:
 
 ### Fase 3: versão completa
 
-Itens "Depois" de [06](06-funcionalidades.md), escolhidos conforme uso: calculadora de meta, metas por dia de treino/descanso, progressão automática, calculadora de anilhas, micronutrientes, fotos de progresso cifradas, lembretes. Leitura de treinos de relógio e de histórico antigo no Health Connect entra aqui, se houver aparelhos.
+Itens "Depois" de [06](06-funcionalidades.md), escolhidos conforme uso: metas por dia de treino/descanso, progressão automática, calculadora de anilhas, micronutrientes, fotos de progresso cifradas, lembretes. Leitura de treinos de relógio e de histórico antigo no Health Connect entra aqui, se houver aparelhos.
 
 Não há critério de saída: a fase 3 é evolução contínua.
 

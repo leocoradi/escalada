@@ -1,3 +1,4 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../dados/alimentos.dart';
@@ -114,15 +115,15 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
           actions: [
             IconButton(
                 tooltip: 'Ler código de barras',
-                icon: const Icon(Icons.qr_code_scanner),
+                icon: const Icon(TablerIcons.barcode),
                 onPressed: _codigo),
             IconButton(
                 tooltip: 'Registro rápido de calorias',
-                icon: const Icon(Icons.bolt),
+                icon: const Icon(TablerIcons.bolt),
                 onPressed: _rapido),
             IconButton(
                 tooltip: 'Cadastrar alimento',
-                icon: const Icon(Icons.add_box_outlined),
+                icon: const Icon(TablerIcons.square_plus),
                 onPressed: _novo),
           ],
           bottom: PreferredSize(
@@ -136,11 +137,11 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
                     labelText: 'Buscar alimento',
-                    prefixIcon: const Icon(Icons.search),
+                    prefixIcon: const Icon(TablerIcons.search),
                     suffixIcon: buscando
                         ? IconButton(
                             tooltip: 'Limpar busca',
-                            icon: const Icon(Icons.close),
+                            icon: const Icon(TablerIcons.x),
                             onPressed: () {
                               _busca.clear();
                               _buscar('');
@@ -208,7 +209,7 @@ class _Lista extends StatelessWidget {
             a.kcal == null ? 'sem kcal' : '${formatarKcal(a.kcal!)} kcal em $base',
             fonteDoAlimento(a),
           ].join(' · ')),
-          trailing: a.favorito ? const Icon(Icons.star, semanticLabel: 'Favorito') : null,
+          trailing: a.favorito ? const Icon(TablerIcons.star_filled, semanticLabel: 'Favorito') : null,
           onTap: () => aoTocar(a),
         );
       },
@@ -322,7 +323,7 @@ class _FolhaQuantidadeState extends State<FolhaQuantidade> {
             Expanded(child: Text(a.nome, style: t.titleLarge)),
             IconButton(
               tooltip: _favorito ? 'Tirar dos favoritos' : 'Favoritar',
-              icon: Icon(_favorito ? Icons.star : Icons.star_border),
+              icon: Icon(_favorito ? TablerIcons.star_filled : TablerIcons.star),
               onPressed: () async {
                 await widget.alimentos.definirFavorito(a, !_favorito);
                 setState(() => _favorito = !_favorito);

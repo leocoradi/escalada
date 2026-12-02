@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
+import '../dominio/calculo_meta.dart';
 import '../dominio/nutricao.dart';
 import '../util/ids.dart';
 import 'banco.dart';
@@ -42,6 +45,21 @@ class RepositorioMetas {
             .write(valores.copyWith(versao: Value(existente.versao + 1)));
       }
     });
+  }
+
+  static const chavePerfil = 'perfil';
+
+  /// Dados do corpo usados no cálculo da meta (doc 07). Ficam em app_meta e
+  /// entram no backup.
+  Future<Perfil?> lerPerfil() async {
+    final j = await db.lerMeta(chavePerfil);
+    return j == null ? null : Perfil.fromJson(jsonDecode(j) as Map<String, Object?>);
+  }
+
+  Future<void> gravarPerfil(Perfil p) {
+    final erro = p.erro(DateTime.now());
+    if (erro != null) throw ArgumentError(erro);
+    return db.gravarMeta(chavePerfil, jsonEncode(p.toJson()));
   }
 
   static Meta _dominio(MetaSalva m) => Meta(

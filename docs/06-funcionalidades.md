@@ -11,7 +11,7 @@ Prioridades: **MVP**, **Próxima** (fase 2), **Depois** (fase 3 ou sem data). As
 | Decisão | Motivo |
 |---|---|
 | Registro manual, reuso e leitura de código de barras no MVP (pedido do usuário, 02/12/2026) | A leitura de código de barras usa rede só na consulta do produto; sem rede, o código fica pendente e o usuário pode digitar os valores do rótulo. |
-| Metas manuais no MVP; calculadora de meta depois | Ver [01](01-visao-e-product-blueprint.md) e [07](07-nutricao-e-macros.md). |
+| Calculadora de meta no MVP, sempre editável | Pedido do usuário (02/12/2026): pedir os dados do corpo e calcular com fórmulas citadas ([07](07-nutricao-e-macros.md)). |
 | Modelos de treino no MVP | Treinos se repetem; sem modelo, cada sessão exige montar a lista. |
 
 ## Requisitos
@@ -38,7 +38,7 @@ Prioridades: **MVP**, **Próxima** (fase 2), **Depois** (fase 3 ou sem data). As
 |---|---|---|---|
 | Definir meta | MVP | kcal, P, C, G em gramas, tolerância %, data de início | Meta vigente a partir da data; metas antigas mantidas para histórico |
 | Ver consistência da meta | MVP | Meta | Aviso se kcal informada diverge da soma 4/4/9 dos macros além de 5% (regra em [07](07-nutricao-e-macros.md)) |
-| Calculadora de meta | Depois | Peso, altura, idade, sexo, atividade, objetivo | Sugestão de meta, exigindo confirmação |
+| Calculadora de meta | MVP | Peso, altura, data de nascimento, sexo, atividade, objetivo, ritmo, % de gordura (opcional) | Sugestão de meta com basal, gasto do dia e ajuste; o usuário edita e confirma |
 | Metas por dia da semana (treino/descanso) | Depois | Duas metas | Meta aplicada conforme o dia |
 
 ### Módulo Receitas, sugestões e preferências

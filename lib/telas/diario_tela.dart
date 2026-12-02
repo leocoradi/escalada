@@ -1,3 +1,4 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../dados/alimentos.dart';
@@ -43,7 +44,7 @@ class DiarioTela extends StatelessWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => adicionarAlimento(context, db, dia.value),
-        icon: const Icon(Icons.add),
+        icon: const Icon(TablerIcons.plus),
         label: const Text('Adicionar'),
       ),
       body: ValueListenableBuilder(
@@ -60,6 +61,12 @@ class DiarioTela extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                 children: [
                   BarrasDoDia(total: total, meta: metaDoDia(metas.data ?? const [], dataLocal(d))),
+                  if (s.hasData && refeicoes.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 16),
+                      child: Text('Nada registrado neste dia. Use o + de uma refeição ou o '
+                          'botão Adicionar; a refeição sugerida segue a hora.'),
+                    ),
                   for (final tipo in tiposRefeicao)
                     _Refeicao(db: db, dia: d, tipo: tipo, r: porTipo[tipo]),
                 ],
@@ -165,7 +172,7 @@ class _Refeicao extends StatelessWidget {
             if (r != null)
               PopupMenuButton<bool>(
                 tooltip: 'Copiar ${nomeRefeicao(tipo)}',
-                icon: const Icon(Icons.content_copy),
+                icon: const Icon(TablerIcons.copy),
                 onSelected: (paraHoje) => _copiar(context, r, paraHoje: paraHoje),
                 itemBuilder: (_) => [
                   if (!hoje) const PopupMenuItem(value: true, child: Text('Copiar para hoje')),
@@ -174,7 +181,7 @@ class _Refeicao extends StatelessWidget {
               ),
             IconButton(
               tooltip: 'Adicionar em ${nomeRefeicao(tipo)}',
-              icon: const Icon(Icons.add),
+              icon: const Icon(TablerIcons.plus),
               onPressed: () => adicionarAlimento(context, db, dia, tipo: tipo),
             ),
           ]),

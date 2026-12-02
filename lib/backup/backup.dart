@@ -4,6 +4,7 @@ import 'dart:isolate';
 import 'package:drift/drift.dart';
 
 import '../dados/banco.dart';
+import '../dados/metas.dart';
 import 'formato_backup.dart';
 
 /// Resumo mostrado antes de restaurar (doc 04, "Backup e restauração", item 3).
@@ -60,6 +61,7 @@ class Backup {
           a.id
       ],
       'metas': [for (final m in await db.select(db.metas).get()) m.toJson()],
+      'perfil': await db.lerMeta(RepositorioMetas.chavePerfil),
       'refeicoes': [for (final r in await db.select(db.refeicoes).get()) r.toJson()],
       'registros_alimento': [
         for (final r in await db.select(db.registrosAlimento).get()) r.toJson()
@@ -107,6 +109,7 @@ class Backup {
       await db.delete(db.registrosAlimento).go();
       await db.delete(db.refeicoes).go();
       await db.delete(db.metas).go();
+      await (db.delete(db.appMeta)..where((m) => m.chave.equals(RepositorioMetas.chavePerfil))).go();
       await (db.delete(db.porcoes)..where((p) => p.id.like(_prefixoPorcaoCatalogo).not())).go();
       await (db.delete(db.alimentos)..where((a) => a.origem.isNotIn(_catalogos))).go();
       await (db.update(db.alimentos)..where((a) => a.origem.isIn(_catalogos)))
@@ -120,6 +123,11 @@ class Backup {
         b.insertAll(db.metas, l.metas);
         b.insertAll(db.refeicoes, l.refeicoes);
         b.insertAll(db.registrosAlimento, l.registros);
+        final perfil = r.conteudo['perfil'];
+        if (perfil is String) {
+          b.insert(db.appMeta, AppMetaCompanion.insert(chave: RepositorioMetas.chavePerfil, valor: perfil),
+              mode: InsertMode.insertOrReplace);
+        }
         // Registros do app voltam como pendentes e são reenviados ao Health
         // Connect com o mesmo clientRecordId, sem duplicar (doc 04, item 5).
         b.insertAll(db.vinculosHc, [

@@ -8,6 +8,7 @@ import 'package:escalada/dados/banco.dart';
 import 'package:escalada/dados/catalogo.dart';
 import 'package:escalada/dados/diario.dart';
 import 'package:escalada/dados/metas.dart';
+import 'package:escalada/dominio/calculo_meta.dart';
 import 'package:escalada/dominio/nutricao.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -165,6 +166,9 @@ void main() {
     await diario.registrar(dataLocal: '2026-12-02', tipo: 'almoco', alimento: arroz, quantidade: 100);
     await RepositorioMetas(db).definir(const Meta(
         vigenteDesde: '2026-12-01', kcal: 2000, proteinaG: 150, carboidratoG: 200, gorduraG: 67));
+    const perfil = Perfil(sexo: Sexo.feminino, nascimento: '1992-03-10', alturaCm: 165,
+        atividade: Atividade.ativa, objetivo: Objetivo.perder, gorduraPct: 28);
+    await RepositorioMetas(db).gravarPerfil(perfil);
 
     final backup = Backup(db);
     const senha = 'senha-de-teste-longa';
@@ -174,6 +178,7 @@ void main() {
     expect((resumo.conteudo['porcoes'] as List), hasLength(1)); // sem as do catálogo
 
     await alimentos.definirFavorito(arroz, false);
+    await db.gravarMeta(RepositorioMetas.chavePerfil, '{}'); // some na restauração
     await diario.registrarRapido(dataLocal: '2026-12-02', tipo: 'jantar', kcal: 500);
     await backup.restaurar(resumo, senha, Directory.systemTemp.createTempSync());
 
@@ -182,5 +187,6 @@ void main() {
     expect((await alimentos.porId('taco:3'))!.favorito, isTrue);
     expect(await alimentos.porcoesDe('taco:53'), hasLength(2)); // catálogo intacto
     expect(await RepositorioMetas(db).observar().first, hasLength(1));
+    expect((await RepositorioMetas(db).lerPerfil())!.toJson(), perfil.toJson());
   }, timeout: const Timeout(Duration(minutes: 2)));
 }

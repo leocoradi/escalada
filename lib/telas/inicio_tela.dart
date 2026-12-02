@@ -1,3 +1,4 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../dados/banco.dart';
@@ -45,11 +46,11 @@ class _PrincipalTelaState extends State<PrincipalTela> {
           selectedIndex: _aba,
           onDestinationSelected: (i) => setState(() => _aba = i),
           destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Início'),
+            NavigationDestination(icon: Icon(TablerIcons.home), selectedIcon: Icon(TablerIcons.home_filled), label: 'Início'),
             NavigationDestination(
-                icon: Icon(Icons.restaurant_outlined), selectedIcon: Icon(Icons.restaurant), label: 'Alimentação'),
+                icon: Icon(TablerIcons.tools_kitchen_2), selectedIcon: Icon(TablerIcons.tools_kitchen_2), label: 'Alimentação'),
             NavigationDestination(
-                icon: Icon(Icons.monitor_weight_outlined), selectedIcon: Icon(Icons.monitor_weight), label: 'Progresso'),
+                icon: Icon(TablerIcons.chart_line), label: 'Progresso'),
           ],
         ),
       );
@@ -73,7 +74,7 @@ class InicioTela extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Ajustes',
-            icon: const Icon(Icons.settings_outlined),
+            icon: const Icon(TablerIcons.settings),
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
                 builder: (_) => _AjustesTela(db: db))),
           ),
@@ -81,7 +82,7 @@ class InicioTela extends StatelessWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => adicionarAlimento(context, db, dia.value),
-        icon: const Icon(Icons.add),
+        icon: const Icon(TablerIcons.plus),
         label: const Text('Adicionar'),
       ),
       body: ValueListenableBuilder(
@@ -104,7 +105,7 @@ class InicioTela extends StatelessWidget {
                       child: ListTile(
                         title: const Text('Defina a meta diária'),
                         subtitle: const Text('Com a meta, as barras mostram quanto falta de cada macro.'),
-                        trailing: const Icon(Icons.chevron_right),
+                        trailing: const Icon(TablerIcons.chevron_right),
                         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                             builder: (_) => MetaTela(db: db))),
                       ),
@@ -137,7 +138,7 @@ class InicioTela extends StatelessWidget {
                           subtitle: Text(ultimo == null
                               ? 'Nenhum registro'
                               : '${decimal(ultimo.valor)} kg · ${dataHora(ultimo.instante)}'),
-                          trailing: const Icon(Icons.chevron_right),
+                          trailing: const Icon(TablerIcons.chevron_right),
                           onTap: () => abrirAba(_PrincipalTelaState._progresso),
                         ),
                       );
