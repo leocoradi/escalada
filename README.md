@@ -1,6 +1,25 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/final/logotipo/escalada-horizontal-fundo-escuro.png">
+    <img src="brand/final/logotipo/escalada-horizontal-fundo-claro.png" alt="Escalada" width="360">
+  </picture>
+</p>
+
 # Escalada
 
 App pessoal de saúde para Android: dieta com macros, receitas, treino de força, hábitos e progresso corporal, integrado ao Health Connect. Feito em Flutter para um único usuário e um único aparelho, instalado direto pelo APK, sem servidor, sem conta e sem coleta de dados.
+
+## Telas
+
+Capturas geradas pelo próprio código das telas, com dados de exemplo (como gerar de novo em [Desenvolvimento](#desenvolvimento)). O tema escuro é o principal; o claro acompanha o do sistema.
+
+| Início | Início, tema claro | Alimentação |
+|:-:|:-:|:-:|
+| <img src="docs/capturas/inicio.png" width="240" alt="Início com barras de calorias, proteína, carboidrato e gordura contra a meta, cartões de treino e peso"> | <img src="docs/capturas/inicio-claro.png" width="240" alt="Início no tema claro"> | <img src="docs/capturas/alimentacao.png" width="240" alt="Diário com as barras do dia e as refeições registradas"> |
+| **Buscar alimento** | **Seus dados** | **Meta diária** |
+| <img src="docs/capturas/buscar-alimento.png" width="240" alt="Busca por frango na TACO, com favorito marcado"> | <img src="docs/capturas/seus-dados.png" width="240" alt="Dados do corpo usados no cálculo da meta"> | <img src="docs/capturas/meta.png" width="240" alt="Meta calculada com gasto basal, gasto do dia e ajuste pelo objetivo"> |
+| **Treino** | **Sessão** | **Progresso** |
+| <img src="docs/capturas/treino.png" width="240" alt="Modelos de treino e histórico com séries e volume"> | <img src="docs/capturas/sessao.png" width="240" alt="Sessão em andamento com a última execução de cada exercício"> | <img src="docs/capturas/progresso.png" width="240" alt="Registros de peso, estado do Health Connect e backup"> |
 
 ## Estado
 
@@ -25,9 +44,43 @@ Partes do app e onde são testadas:
 
 Falta na fase 0, e depende do usuário: conferência de 20 alimentos contra o PDF da TACO e o roteiro de teste no aparelho ([docs/15](docs/15-build-e-assinatura.md#6-roteiro-de-teste-da-fase-0-no-aparelho)).
 
-## Como gerar, instalar e atualizar o APK
+## Instalar no celular
 
-O workflow [`APK`](.github/workflows/apk.yml) roda análise, testes e gera o APK a cada push e pull request; o arquivo fica nos artefatos da execução. A chave de assinatura entra como segredo do repositório. Cada push na main publica uma release, e o app instalado oferece a atualização sozinho. Passo a passo em [docs/15-build-e-assinatura.md](docs/15-build-e-assinatura.md).
+Precisa de Android 9 ou mais novo (o Health Connect exige a API 28).
+
+1. No celular, abra a [última release](https://github.com/leocoradi/escalada/releases/latest) e baixe o `escalada.apk`.
+2. Abra o arquivo pelo navegador ou pelo gerenciador de arquivos. O Android pede para permitir "instalar apps desconhecidos" para esse app; permita só para ele.
+3. Na primeira abertura, o app cria o banco cifrado e importa a TACO e o catálogo de exercícios. O cartão Health Connect, na aba Progresso, pede a permissão de ler e gravar peso; sem ele o app funciona igual.
+
+Versões novas aparecem sozinhas: ao abrir, o app consulta as releases e mostra "Versão X disponível"; "Atualizar" confere o SHA-256 do APK e abre o instalador. Faça um backup antes (Progresso > menu > Exportar backup). Se o app instalado veio de um APK de teste, assinado com outra chave, a atualização não passa; o caminho está em [docs/15, seção 4](docs/15-build-e-assinatura.md#4-atualizar-pelo-próprio-app).
+
+## Como o APK é gerado
+
+O workflow [`APK`](.github/workflows/apk.yml) roda em cada push e pull request: confere o código gerado do drift, `flutter analyze`, `flutter test`, o teste do importador de exercícios e gera o APK de release ofuscado. O APK de cada execução fica nos artefatos (`escalada-apk`). Em push na `main`, com a chave de assinatura cadastrada como segredo do repositório, o workflow publica a release `build-N`, que é a que o app instalado baixa. Chave, segredos e roteiro de teste no aparelho: [docs/15-build-e-assinatura.md](docs/15-build-e-assinatura.md).
+
+## Desenvolvimento
+
+Flutter 3.50.1 (Dart 3.14). Testes e análise rodam sem Android SDK; o APK precisa dele (ou do workflow).
+
+```sh
+flutter pub get
+dart run build_runner build   # depois de mudar tabelas em lib/dados/banco.dart
+flutter analyze
+flutter test
+flutter build apk --release   # só com Android SDK 37; assinatura em docs/15
+```
+
+O código gerado do drift (`*.g.dart`) fica no repositório; o workflow falha se ele estiver desatualizado.
+
+As capturas da seção [Telas](#telas) saem de [`tool/capturas/capturas_test.dart`](tool/capturas/capturas_test.dart), que monta as telas de verdade sobre um banco em memória com dados de exemplo (refeições da TACO, pesos de um mês, dois treinos). Depois de mudar uma tela:
+
+```sh
+flutter test tool/capturas --update-goldens
+```
+
+As imagens vão para [`docs/capturas/`](docs/capturas). O arquivo fica fora de `test/` para não entrar no `flutter test` do workflow: a imagem muda com a versão do Flutter e não é critério de aceite. O Health Connect não existe no teste, então a aba Progresso aparece com ele indisponível.
+
+Regras para mudar o código (camadas, método, interface e o que nunca fazer): [CLAUDE.md](CLAUDE.md) e [docs/14](docs/14-diretrizes-de-codigo-e-design.md).
 
 ## Estrutura
 
@@ -35,48 +88,57 @@ O workflow [`APK`](.github/workflows/apk.yml) roda análise, testes e gera o APK
 lib/
   main.dart            abre o banco cifrado e o app
   tema.dart            tema claro e escuro da marca (Material 3)
-  dados/               banco (drift), chave do banco, repositório de peso
-  saude/               serviço do Health Connect
+  dados/               banco (drift) e repositórios: única porta de escrita
+  saude/               serviço do Health Connect (único que fala com ele)
   backup/              formato do arquivo cifrado e exportação/restauração
   externo/             cliente do Open Food Facts
   atualizacao/         busca e instalação da versão nova
   telas/               telas
   dominio/             regras puras: macros, metas, cálculo da meta, métricas de treino
   util/                UUID, datas e números em português
-test/                  testes de unidade
+test/                  testes de unidade e de tela
+tool/capturas/         gerador das capturas de tela do README
 android/               projeto Android (manifesto, ícone, assinatura, canal do instalador)
 drift_schemas/         snapshots do esquema do banco por versão
 assets/fonts/          Inter e Cinzel (SIL Open Font License), embutidas
-docs/                  planejamento (01 a 13) e diretrizes (14, 15)
-dados/                 base de alimentos, pratos e receitas pronta para importar
+docs/                  planejamento (01 a 13), diretrizes (14, 15) e capturas
+dados/                 base de alimentos, pratos, receitas e exercícios pronta para importar
 brand/                 ícone, logotipo e manual da marca
 .github/workflows/     build do APK
 ```
 
 ## Documentação
 
-- [docs/README.md](docs/README.md): índice do planejamento, decisões do usuário e decisões técnicas.
-- [docs/14-diretrizes-de-codigo-e-design.md](docs/14-diretrizes-de-codigo-e-design.md): como o código é escrito (método ponytail) e como a interface segue Material 3 com a marca, com o que foi traduzido de cada referência de design e o que não se aplica.
-- [docs/15-build-e-assinatura.md](docs/15-build-e-assinatura.md): chave, segredos, instalação e roteiro de teste no aparelho.
-- [dados/README.md](dados/README.md): origem e regras da base de alimentos.
-- [brand/final/LEIA-ME.md](brand/final/LEIA-ME.md) e [brand/manual/manual-da-marca.html](brand/manual/manual-da-marca.html): marca.
+Cada assunto tem um documento dono; os outros só apontam para ele. Índice com status e as decisões do usuário em [docs/README.md](docs/README.md).
 
-## Desenvolvimento
+| Documento | O que responde |
+|---|---|
+| [01 · Visão e product blueprint](docs/01-visao-e-product-blueprint.md) | Problema, usuário, escopo do MVP e critérios de aceite |
+| [02 · Arquitetura](docs/02-arquitetura.md) | Componentes, offline, Health Connect, distribuição |
+| [03 · UX e UI](docs/03-ux-ui.md) | Navegação, fluxos, wireframes, acessibilidade |
+| [04 · Armazenamento de dados](docs/04-armazenamento-de-dados.md) | Entidades, esquema, backup, migrações |
+| [05 · Segurança](docs/05-seguranca.md) | Ameaças, criptografia, segredos, privacidade |
+| [06 · Funcionalidades](docs/06-funcionalidades.md) | Funções por módulo e prioridade |
+| [07 · Nutrição e macros](docs/07-nutricao-e-macros.md) | Cálculo de kcal e macros, metas e as fórmulas da meta calculada |
+| [08 · Sugestões e preferências](docs/08-sugestoes-e-preferencias.md) | Gosto, exclusão, alergia e receitas com deslizar |
+| [09 · Exercícios e progresso](docs/09-exercicios-e-progresso.md) | Catálogo, séries, métricas de treino e de corpo |
+| [10 · Roadmap](docs/10-roadmap.md) | Fases e critérios para avançar |
+| [11 · Referências open source](docs/11-referencias-open-source.md) | Projetos parecidos e atividade |
+| [12 · Bibliotecas e bases de dados](docs/12-bibliotecas-e-bases-de-dados.md) | Bases de alimentos, receitas e exercícios; pacotes Flutter |
+| [13 · Hábitos](docs/13-habitos.md) | Tipos de hábito, metas, registro e sequência |
+| [14 · Diretrizes de código e design](docs/14-diretrizes-de-codigo-e-design.md) | Método ponytail e regras de interface em Material 3 |
+| [15 · Build, assinatura e instalação](docs/15-build-e-assinatura.md) | Chave, segredos, instalação, atualização e roteiro de teste |
+| [dados/README.md](dados/README.md) | Origem e regras da base de alimentos, pratos e receitas |
+| [brand/final/LEIA-ME.md](brand/final/LEIA-ME.md) e [manual da marca](brand/manual/manual-da-marca.html) | Ícone, logotipo, cores e fontes |
 
-Flutter 3.50.1 (Dart 3.14).
+## Privacidade
 
-```sh
-flutter pub get
-dart run build_runner build   # depois de mudar tabelas em lib/dados/banco.dart
-flutter analyze
-flutter test
-```
-
-O código gerado do drift (`*.g.dart`) fica no repositório; o workflow falha se ele estiver desatualizado.
+Os dados ficam só no aparelho, num banco SQLite cifrado com chave guardada no Android Keystore. O app não tem conta nem servidor. A rede só é usada por dois serviços: o do Open Food Facts, que manda apenas o código de barras lido, e o de atualização, que consulta a release mais nova no GitHub e baixa o APK. O backup é um arquivo cifrado com a senha escolhida na hora. Detalhes em [docs/05](docs/05-seguranca.md).
 
 ## Licenças de terceiros
 
 - TACO 4ª ed. (NEPA/UNICAMP, 2011): reprodução permitida com citação da fonte.
+- free-exercise-db (Unlicense): catálogo de exercícios.
 - Fontes Inter e Cinzel: SIL Open Font License ([`assets/fonts/`](assets/fonts)).
 - Ícones: Tabler Icons (MIT), pelo pacote `flutter_tabler_icons`.
 - Ícone: imagem gerada pelo usuário; ver [brand/final/LEIA-ME.md](brand/final/LEIA-ME.md).

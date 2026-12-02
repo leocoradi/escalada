@@ -1,6 +1,6 @@
 # Escalada · documentação
 
-Planejamento do **Escalada**, app de saúde para Android, de uso individual, que reúne dieta, receitas, treino, hábitos saudáveis e progresso corporal, integrado ao Health Connect. O código do app está na raiz do repositório ([README](../README.md)); esta pasta tem o planejamento (01 a 13) e as diretrizes de implementação (14 e 15).
+Planejamento do **Escalada**, app de saúde para Android, de uso individual, que reúne dieta, receitas, treino, hábitos saudáveis e progresso corporal, integrado ao Health Connect. O código do app está na raiz do repositório ([README](../README.md)); esta pasta tem o planejamento (01 a 13), as diretrizes de implementação (14 e 15) e as capturas de tela do README ([`capturas/`](capturas), geradas por [`tool/capturas/`](../tool/capturas)).
 
 Cada documento segue a mesma estrutura: Objetivo, Decisões (com motivo), Requisitos, Fora de escopo, Em aberto, Fontes. Cada assunto tem um único dono, indicado abaixo; os outros arquivos apenas referenciam.
 
