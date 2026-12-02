@@ -57,7 +57,7 @@ Início e Diário, sem toque adicional. Mostra kcal e os três macros como valor
 1. Treino → "Iniciar treino" (vazio ou a partir de um modelo).
 2. "Adicionar exercício" → busca no catálogo.
 3. Cada exercício mostra as séries da última sessão como referência.
-4. Linha da série: carga (kg), repetições, marcador "feita". Botões − e + ajustam carga em passos configuráveis (padrão 2,5 kg) e repetições em 1.
+4. Linha da série: carga (kg), repetições, marcador "feita". Botões − e + ajustam carga em 2,5 kg e repetições em 1 (passo de carga configurável fica para depois).
 5. Ao marcar uma série, o cronômetro de descanso começa (opcional).
 6. "Finalizar" salva a sessão e mostra resumo (volume, recordes; ver [09](09-exercicios-e-progresso.md)).
 

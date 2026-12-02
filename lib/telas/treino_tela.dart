@@ -1,0 +1,884 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../dados/banco.dart';
+import '../dados/treinos.dart';
+import '../dominio/treino.dart';
+import '../util/formato.dart';
+import 'comum.dart';
+
+/// Aba Treino (doc 03): treino em andamento ou "Iniciar treino", modelos e
+/// histórico.
+class TreinoTela extends StatelessWidget {
+  const TreinoTela({super.key, required this.db});
+  final Banco db;
+
+  Future<void> _iniciar(BuildContext context, {ModeloTreino? modelo}) async {
+    try {
+      final id = await Treinos(db).iniciar(modelo: modelo);
+      if (context.mounted) await abrirSessao(context, db, id);
+    } on StateError catch (e) {
+      if (context.mounted) avisar(context, e.message);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final treinos = Treinos(db);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Treino')),
+      floatingActionButton: StreamBuilder(
+        stream: treinos.observarAberta(),
+        builder: (context, s) => s.data != null
+            ? FloatingActionButton.extended(
+                onPressed: () => abrirSessao(context, db, s.data!.id),
+                icon: const Icon(TablerIcons.player_play),
+                label: const Text('Continuar treino'),
+              )
+            : FloatingActionButton.extended(
+                onPressed: () => _iniciar(context),
+                icon: const Icon(TablerIcons.barbell),
+                label: const Text('Iniciar treino livre'),
+              ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+        children: [
+          Row(children: [
+            Expanded(child: Text('Modelos', style: t.titleLarge)),
+            TextButton.icon(
+              onPressed: () => Navigator.of(context)
+                  .push(MaterialPageRoute<void>(builder: (_) => ModeloTela(db: db))),
+              icon: const Icon(TablerIcons.plus),
+              label: const Text('Novo modelo'),
+            ),
+          ]),
+          StreamBuilder(
+            stream: treinos.observarModelos(),
+            builder: (context, s) {
+              final l = s.data ?? const <ModeloTreino>[];
+              if (s.hasData && l.isEmpty) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: Text('Crie um modelo com os exercícios que você repete (ex.: Treino A) '
+                      'para começar com as séries prontas.'),
+                );
+              }
+              return Column(children: [
+                for (final m in l)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(m.nome),
+                    onTap: () => _iniciar(context, modelo: m),
+                    trailing: IconButton(
+                      tooltip: 'Editar ${m.nome}',
+                      icon: const Icon(TablerIcons.edit),
+                      onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => ModeloTela(db: db, modelo: m))),
+                    ),
+                  ),
+              ]);
+            },
+          ),
+          const SizedBox(height: 24),
+          Text('Histórico', style: t.titleLarge),
+          StreamBuilder(
+            stream: treinos.observarHistorico(),
+            builder: (context, s) {
+              final l = s.data ?? const <SessaoResumo>[];
+              if (s.hasData && l.isEmpty) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: Text('Nenhum treino finalizado ainda.'),
+                );
+              }
+              return Column(children: [
+                for (final h in l)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(h.sessao.nome),
+                    subtitle: Text('${dataHora(h.sessao.inicio)} · ${h.seriesFeitas} séries · '
+                        '${decimal(h.volume, casas: 0)} kg'),
+                  ),
+              ]);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Future<void> abrirSessao(BuildContext context, Banco db, String sessaoId) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SessaoTela(db: db, sessaoId: sessaoId)));
+
+/// Sessão em andamento (doc 03, fluxo 3): séries com − e +, marcador de
+/// feita, última execução como referência e cronômetro de descanso.
+class SessaoTela extends StatefulWidget {
+  const SessaoTela({super.key, required this.db, required this.sessaoId});
+  final Banco db;
+  final String sessaoId;
+
+  @override
+  State<SessaoTela> createState() => _SessaoTelaState();
+}
+
+class _SessaoTelaState extends State<SessaoTela> {
+  late final treinos = Treinos(widget.db);
+  late final _stream = treinos.observarSessao(widget.sessaoId);
+  final _ultima = <String, String>{};
+  SessaoTreino? _sessao;
+  DateTime? _fimDescanso;
+  Timer? _relogio;
+
+  @override
+  void initState() {
+    super.initState();
+    (widget.db.select(widget.db.sessoesTreino)..where((s) => s.id.equals(widget.sessaoId)))
+        .getSingle()
+        .then((s) => mounted ? setState(() => _sessao = s) : null);
+    // O relógio só redesenha; o tempo vem do instante guardado, então segue
+    // certo se o app for para segundo plano.
+    _relogio = Timer.periodic(const Duration(seconds: 1), (_) => _tique());
+  }
+
+  @override
+  void dispose() {
+    _relogio?.cancel();
+    super.dispose();
+  }
+
+  void _tique() {
+    if (!mounted) return;
+    final fim = _fimDescanso;
+    if (fim != null && !DateTime.now().isBefore(fim)) {
+      _fimDescanso = null;
+      // Aviso de fim do descanso (doc 06): vibração e som do sistema.
+      HapticFeedback.vibrate();
+      SystemSound.play(SystemSoundType.alert);
+    }
+    setState(() {});
+  }
+
+  Future<void> _referencia(Exercicio e) async {
+    if (_ultima.containsKey(e.id)) return;
+    _ultima[e.id] = '';
+    final s = await treinos.ultimaExecucao(e.id, exceto: widget.sessaoId);
+    final r = resumoSeries(s.map(dadosDaSerie));
+    if (mounted) setState(() => _ultima[e.id] = r.isEmpty ? '' : 'Última vez: $r');
+  }
+
+  Future<void> _salvar(Future<void> Function() f) async {
+    try {
+      await f();
+    } on ArgumentError catch (e) {
+      if (mounted) avisar(context, '${e.message}');
+    }
+  }
+
+  Future<void> _marcar(Serie s, Exercicio e) async {
+    await _salvar(() => treinos.atualizarSerie(s, concluida: !s.concluida));
+    if (!s.concluida) {
+      setState(() => _fimDescanso =
+          DateTime.now().add(Duration(seconds: e.descansoS ?? Treinos.descansoPadraoS)));
+    }
+  }
+
+  Future<void> _digitarCarga(Serie s) async {
+    final v = await _pedirNumero(context, 'Carga (kg)', s.cargaKg);
+    if (v == null) return;
+    if (cargaPedeConfirmacao(v) && mounted) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          content: Text('${decimal(v)} kg está acima de 500 kg. Confirmar?'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Corrigir')),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Confirmar')),
+          ],
+        ),
+      );
+      if (ok != true) return;
+    }
+    await _salvar(() => treinos.atualizarSerie(s, carga: v, limparCarga: v == 0));
+  }
+
+  Future<void> _adicionarExercicio() async {
+    final e = await Navigator.of(context).push<Exercicio>(
+        MaterialPageRoute(builder: (_) => EscolherExercicioTela(db: widget.db)));
+    if (e != null) await treinos.adicionarSerie(widget.sessaoId, e.id);
+  }
+
+  Future<void> _finalizar() async {
+    final r = await treinos.finalizar(widget.sessaoId);
+    if (!mounted) return;
+    final t = Theme.of(context).textTheme;
+    await showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Treino finalizado'),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Volume: ${decimal(r.volume, casas: 0)} kg', style: t.bodyLarge),
+          if (r.repsSemCarga > 0) Text('Peso corporal: ${r.repsSemCarga} repetições', style: t.bodyLarge),
+          if (r.recordes.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text('Recordes', style: t.titleMedium),
+            for (final MapEntry(:key, :value) in r.recordes.entries) Text('$key: ${value.join(', ')}'),
+          ],
+        ]),
+        actions: [FilledButton(onPressed: () => Navigator.pop(c), child: const Text('Fechar'))],
+      ),
+    );
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _descartar() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        content: const Text('Descartar este treino? As séries dele somem do histórico.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Voltar')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Descartar')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await treinos.descartar(widget.sessaoId);
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final inicio = _sessao?.inicio;
+    final decorrido = inicio == null ? Duration.zero : DateTime.now().difference(inicio);
+    final resta = _fimDescanso?.difference(DateTime.now());
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(_sessao?.nome ?? 'Treino'),
+        actions: [
+          Center(child: Text(_duracao(decorrido), style: t.bodyLarge)),
+          PopupMenuButton<String>(
+            tooltip: 'Mais opções',
+            onSelected: (_) => _descartar(),
+            itemBuilder: (_) => const [PopupMenuItem(value: 'descartar', child: Text('Descartar treino'))],
+          ),
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (resta != null)
+            Material(
+              color: Theme.of(context).colorScheme.surfaceContainerHigh,
+              child: ListTile(
+                leading: const Icon(TablerIcons.stopwatch),
+                title: Semantics(
+                  liveRegion: true,
+                  child: Text('Descanso ${_duracao(resta, curta: true)}', style: t.bodyLarge),
+                ),
+                trailing: TextButton(
+                    onPressed: () => setState(() => _fimDescanso = null), child: const Text('Pular')),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Row(children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _adicionarExercicio,
+                  icon: const Icon(TablerIcons.plus),
+                  label: const Text('Exercício'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(child: FilledButton(onPressed: _finalizar, child: const Text('Finalizar'))),
+            ]),
+          ),
+        ]),
+      ),
+      body: StreamBuilder(
+        stream: _stream,
+        builder: (context, snap) {
+          final l = snap.data ?? const <ExercicioNaSessao>[];
+          if (snap.hasData && l.isEmpty) {
+            return const Padding(
+              padding: EdgeInsets.all(24),
+              child: Text('Toque em "Exercício" para escolher o primeiro.', textAlign: TextAlign.center),
+            );
+          }
+          // Busca uma vez por exercício a referência da última vez.
+          for (final ex in l) {
+            _referencia(ex.exercicio);
+          }
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            children: [
+              for (final ex in l) ...[
+                Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: Text(ex.exercicio.nome, style: t.titleMedium),
+                ),
+                if ((_ultima[ex.exercicio.id] ?? '').isNotEmpty)
+                  Text(_ultima[ex.exercicio.id]!, style: t.bodySmall),
+                for (final (i, s) in ex.series.indexed) _LinhaSerie(
+                  numero: i + 1,
+                  serie: s,
+                  aoMudarCarga: (passo) =>
+                      _salvar(() => treinos.atualizarSerie(s, carga: ajustarCarga(s.cargaKg, passo))),
+                  aoDigitarCarga: () => _digitarCarga(s),
+                  aoMudarReps: (d) => _salvar(() => treinos.atualizarSerie(s,
+                      reps: ((s.repeticoes ?? 0) + d).clamp(0, limites.repsMax))),
+                  aoMarcar: () => _marcar(s, ex.exercicio),
+                  aoTipo: (tipo) => _salvar(() => treinos.atualizarSerie(s, tipo: tipo)),
+                  aoExcluir: () async {
+                    await treinos.excluirSeries([s.id]);
+                    if (context.mounted) {
+                      avisar(context, 'Série excluída.', desfazer: () => treinos.restaurarSeries([s.id]));
+                    }
+                  },
+                ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => treinos.adicionarSerie(widget.sessaoId, ex.exercicio.id),
+                    icon: const Icon(TablerIcons.plus),
+                    label: const Text('Série'),
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+String _duracao(Duration d, {bool curta = false}) {
+  String dois(int n) => n.toString().padLeft(2, '0');
+  final s = d.inSeconds.clamp(0, 359999);
+  final m = dois(s ~/ 60 % 60), seg = dois(s % 60);
+  return curta ? '${dois(s ~/ 60)}:$seg' : '${dois(s ~/ 3600)}:$m:$seg';
+}
+
+class _LinhaSerie extends StatelessWidget {
+  const _LinhaSerie({
+    required this.numero,
+    required this.serie,
+    required this.aoMudarCarga,
+    required this.aoDigitarCarga,
+    required this.aoMudarReps,
+    required this.aoMarcar,
+    required this.aoTipo,
+    required this.aoExcluir,
+  });
+  final int numero;
+  final Serie serie;
+  final void Function(double passo) aoMudarCarga;
+  final VoidCallback aoDigitarCarga, aoMarcar, aoExcluir;
+  final void Function(int delta) aoMudarReps;
+  final void Function(String tipo) aoTipo;
+
+  static const _passo = 2.5;
+  static const _rotuloTipo = {'aquecimento': 'A', 'trabalho': '', 'falha': 'F'};
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final carga = serie.cargaKg == null ? '—' : decimal(serie.cargaKg!, casas: serie.cargaKg! % 1 == 0 ? 0 : 1);
+    final reps = serie.repeticoes?.toString() ?? '—';
+    return Row(children: [
+      PopupMenuButton<String>(
+        tooltip: 'Série $numero, ${serie.tipo}. Mudar tipo ou excluir',
+        onSelected: (v) => v == 'excluir' ? aoExcluir() : aoTipo(v),
+        itemBuilder: (_) => [
+          for (final tipo in tiposSerie) PopupMenuItem(value: tipo, child: Text('Série de $tipo')),
+          const PopupMenuItem(value: 'excluir', child: Text('Excluir série')),
+        ],
+        child: SizedBox(
+          width: 36,
+          height: 48,
+          child: Center(child: Text('$numero${_rotuloTipo[serie.tipo]}', style: t.bodyLarge)),
+        ),
+      ),
+      IconButton(tooltip: 'Menos $_passo kg', icon: const Icon(TablerIcons.minus), onPressed: () => aoMudarCarga(-_passo)),
+      InkWell(
+        onTap: aoDigitarCarga,
+        child: Semantics(
+          label: 'Carga $carga quilos. Toque para digitar',
+          child: ExcludeSemantics(child: SizedBox(width: 64, height: 48, child: Center(child: Text('$carga kg', style: t.bodyLarge)))),
+        ),
+      ),
+      IconButton(tooltip: 'Mais $_passo kg', icon: const Icon(TablerIcons.plus), onPressed: () => aoMudarCarga(_passo)),
+      const Spacer(),
+      IconButton(tooltip: 'Uma repetição a menos', icon: const Icon(TablerIcons.minus), onPressed: () => aoMudarReps(-1)),
+      Semantics(
+        label: '$reps repetições',
+        child: ExcludeSemantics(child: SizedBox(width: 28, child: Center(child: Text(reps, style: t.bodyLarge)))),
+      ),
+      IconButton(tooltip: 'Uma repetição a mais', icon: const Icon(TablerIcons.plus), onPressed: () => aoMudarReps(1)),
+      IconButton(
+        tooltip: serie.concluida ? 'Feita. Toque para desmarcar' : 'Marcar como feita',
+        isSelected: serie.concluida,
+        icon: const Icon(TablerIcons.circle),
+        selectedIcon: const Icon(TablerIcons.circle_check_filled),
+        onPressed: aoMarcar,
+      ),
+    ]);
+  }
+}
+
+Future<double?> _pedirNumero(BuildContext context, String rotulo, double? atual) {
+  final c = TextEditingController(text: atual == null ? '' : decimal(atual, casas: atual % 1 == 0 ? 0 : 1));
+  return showDialog<double>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      content: TextField(
+        controller: c,
+        autofocus: true,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        decoration: InputDecoration(labelText: rotulo),
+        onSubmitted: (v) => Navigator.pop(ctx, lerDecimal(v)),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+        FilledButton(onPressed: () => Navigator.pop(ctx, lerDecimal(c.text)), child: const Text('OK')),
+      ],
+    ),
+  ).whenComplete(c.dispose);
+}
+
+/// Escolher exercício: busca, filtro por músculo e equipamento, exercício novo.
+class EscolherExercicioTela extends StatefulWidget {
+  const EscolherExercicioTela({super.key, required this.db});
+  final Banco db;
+
+  @override
+  State<EscolherExercicioTela> createState() => _EscolherExercicioTelaState();
+}
+
+class _EscolherExercicioTelaState extends State<EscolherExercicioTela> {
+  static const musculos = [
+    'abdômen', 'adutores', 'abdutores', 'antebraços', 'bíceps', 'dorsais', 'glúteos', 'lombar',
+    'meio das costas', 'ombros', 'panturrilhas', 'peitoral', 'pescoço', 'posteriores da coxa',
+    'quadríceps', 'trapézio', 'tríceps',
+  ];
+  static const equipamentos = [
+    'barra', 'barra W', 'halter', 'cabo', 'máquina', 'kettlebell', 'peso corporal', 'elástico',
+    'medicine ball', 'bola suíça', 'rolo de espuma', 'outro',
+  ];
+  late final treinos = Treinos(widget.db);
+  final _busca = TextEditingController();
+  String? _musculo, _equipamento;
+  late Future<List<Exercicio>> _resultado = treinos.buscar('');
+
+  @override
+  void dispose() {
+    _busca.dispose();
+    super.dispose();
+  }
+
+  void _buscar() {
+    final r = treinos.buscar(_busca.text, musculo: _musculo, equipamento: _equipamento);
+    setState(() {
+      _resultado = r;
+    });
+  }
+
+  Future<void> _novo() async {
+    final e = await showDialog<Exercicio>(context: context, builder: (_) => _DialogoExercicio(treinos: treinos));
+    if (e != null && mounted) Navigator.of(context).pop(e);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(
+          title: const Text('Escolher exercício'),
+          actions: [
+            IconButton(tooltip: 'Cadastrar exercício', icon: const Icon(TablerIcons.square_plus), onPressed: _novo),
+          ],
+        ),
+        body: Column(children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: TextField(
+              controller: _busca,
+              onChanged: (_) => _buscar(),
+              decoration: const InputDecoration(
+                  labelText: 'Buscar (nome, músculo, equipamento)', prefixIcon: Icon(TablerIcons.search)),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Row(children: [
+              Expanded(
+                child: DropdownButtonFormField<String?>(
+                  initialValue: _musculo,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Músculo'),
+                  items: [
+                    const DropdownMenuItem(value: null, child: Text('Todos')),
+                    for (final m in musculos) DropdownMenuItem(value: m, child: Text(m)),
+                  ],
+                  onChanged: (v) {
+                    _musculo = v;
+                    _buscar();
+                  },
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: DropdownButtonFormField<String?>(
+                  initialValue: _equipamento,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Equipamento'),
+                  items: [
+                    const DropdownMenuItem(value: null, child: Text('Todos')),
+                    for (final e in equipamentos) DropdownMenuItem(value: e, child: Text(e)),
+                  ],
+                  onChanged: (v) {
+                    _equipamento = v;
+                    _buscar();
+                  },
+                ),
+              ),
+            ]),
+          ),
+          Expanded(
+            child: FutureBuilder(
+              future: _resultado,
+              builder: (context, s) {
+                final l = s.data ?? const <Exercicio>[];
+                if (s.hasData && l.isEmpty) {
+                  return const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Text('Nada encontrado. Cadastre o exercício pelo botão no topo.', textAlign: TextAlign.center),
+                  );
+                }
+                return ListView.builder(
+                  itemCount: l.length,
+                  itemBuilder: (_, i) {
+                    final e = l[i];
+                    return ListTile(
+                      title: Text(e.nome),
+                      subtitle: Text([
+                        if (e.nomeOriginal != null && e.nomeOriginal != e.nome) e.nomeOriginal!,
+                        if (e.musculosPrimarios.isNotEmpty) e.musculosPrimarios.replaceAll(',', ', '),
+                        ?e.equipamento,
+                      ].join(' · ')),
+                      onTap: () => Navigator.of(context).pop(e),
+                      trailing: PopupMenuButton<String>(
+                        tooltip: 'Opções de ${e.nome}',
+                        onSelected: (v) async {
+                          if (v == 'ocultar') {
+                            await treinos.ajustarExercicio(e, oculto: true);
+                          } else if (v == 'descanso') {
+                            final atual = e.descansoS ?? Treinos.descansoPadraoS;
+                            final d = await showDialog<int>(
+                              context: context,
+                              builder: (c) => SimpleDialog(
+                                title: Text('Descanso de ${e.nome}'),
+                                children: [
+                                  RadioGroup<int>(
+                                    groupValue: atual,
+                                    onChanged: (v) => Navigator.pop(c, v),
+                                    child: Column(children: [
+                                      for (final seg in const [60, 90, 120, 180, 240, 300])
+                                        RadioListTile<int>(
+                                          value: seg,
+                                          title: Text(seg < 120 ? '$seg s' : '${seg ~/ 60} min'),
+                                        ),
+                                    ]),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (d != null) await treinos.ajustarExercicio(e, descansoS: d);
+                          } else {
+                            final n = await showDialog<String>(
+                                context: context, builder: (_) => _DialogoTexto(titulo: 'Nome', inicial: e.nome));
+                            if (n != null) await treinos.ajustarExercicio(e, nome: n);
+                          }
+                          _buscar();
+                        },
+                        itemBuilder: (_) => const [
+                          PopupMenuItem(value: 'renomear', child: Text('Renomear')),
+                          PopupMenuItem(value: 'descanso', child: Text('Tempo de descanso')),
+                          PopupMenuItem(value: 'ocultar', child: Text('Ocultar da lista')),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ]),
+      );
+}
+
+class _DialogoTexto extends StatefulWidget {
+  const _DialogoTexto({required this.titulo, required this.inicial});
+  final String titulo, inicial;
+  @override
+  State<_DialogoTexto> createState() => _DialogoTextoState();
+}
+
+class _DialogoTextoState extends State<_DialogoTexto> {
+  late final _c = TextEditingController(text: widget.inicial);
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        content: TextField(
+            controller: _c, autofocus: true, decoration: InputDecoration(labelText: widget.titulo)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+          FilledButton(
+            onPressed: () => _c.text.trim().isEmpty ? null : Navigator.pop(context, _c.text.trim()),
+            child: const Text('Salvar'),
+          ),
+        ],
+      );
+}
+
+/// Cadastro de exercício próprio (doc 06): nome, tipo, músculo e equipamento.
+class _DialogoExercicio extends StatefulWidget {
+  const _DialogoExercicio({required this.treinos});
+  final Treinos treinos;
+  @override
+  State<_DialogoExercicio> createState() => _DialogoExercicioState();
+}
+
+class _DialogoExercicioState extends State<_DialogoExercicio> {
+  final _nome = TextEditingController();
+  String _tipo = 'forca';
+  String? _musculo, _equipamento, _erro;
+
+  @override
+  void dispose() {
+    _nome.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('Novo exercício'),
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(
+                controller: _nome,
+                autofocus: true,
+                decoration: InputDecoration(labelText: 'Nome', errorText: _erro)),
+            const SizedBox(height: 12),
+            SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(value: 'forca', label: Text('Força')),
+                ButtonSegment(value: 'cardio', label: Text('Cardio')),
+                ButtonSegment(value: 'mobilidade', label: Text('Mobilidade')),
+              ],
+              selected: {_tipo},
+              onSelectionChanged: (s) => setState(() => _tipo = s.single),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String?>(
+              initialValue: _musculo,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Músculo principal'),
+              items: [
+                const DropdownMenuItem(value: null, child: Text('Nenhum')),
+                for (final m in _EscolherExercicioTelaState.musculos) DropdownMenuItem(value: m, child: Text(m)),
+              ],
+              onChanged: (v) => _musculo = v,
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String?>(
+              initialValue: _equipamento,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Equipamento'),
+              items: [
+                const DropdownMenuItem(value: null, child: Text('Nenhum')),
+                for (final e in _EscolherExercicioTelaState.equipamentos) DropdownMenuItem(value: e, child: Text(e)),
+              ],
+              onChanged: (v) => _equipamento = v,
+            ),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+          FilledButton(
+            onPressed: () async {
+              try {
+                final e = await widget.treinos.criarExercicio(
+                    nome: _nome.text, tipo: _tipo, musculos: [?_musculo], equipamento: _equipamento);
+                if (context.mounted) Navigator.pop(context, e);
+              } on ArgumentError catch (e) {
+                setState(() => _erro = '${e.message}');
+              }
+            },
+            child: const Text('Salvar'),
+          ),
+        ],
+      );
+}
+
+/// Criar ou editar modelo: nome e exercícios com séries, repetições e carga alvo.
+class ModeloTela extends StatefulWidget {
+  const ModeloTela({super.key, required this.db, this.modelo});
+  final Banco db;
+  final ModeloTreino? modelo;
+
+  @override
+  State<ModeloTela> createState() => _ModeloTelaState();
+}
+
+class _Item {
+  _Item(this.exercicio, {this.series = 3, this.reps, this.carga});
+  final Exercicio exercicio;
+  int series;
+  int? reps;
+  double? carga;
+}
+
+class _ModeloTelaState extends State<ModeloTela> {
+  late final treinos = Treinos(widget.db);
+  late final _nome = TextEditingController(text: widget.modelo?.nome ?? '');
+  final _itens = <_Item>[];
+  String? _erro;
+
+  @override
+  void initState() {
+    super.initState();
+    final m = widget.modelo;
+    if (m != null) {
+      treinos.itensDo(m.id).then((l) {
+        if (mounted) {
+          setState(() => _itens.addAll([
+                for (final (i, e) in l) _Item(e, series: i.seriesPlanejadas, reps: i.repsAlvo, carga: i.cargaAlvo),
+              ]));
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _nome.dispose();
+    super.dispose();
+  }
+
+  Future<void> _salvar() async {
+    try {
+      await treinos.salvarModelo(
+        id: widget.modelo?.id,
+        nome: _nome.text,
+        itens: [for (final i in _itens) (exercicioId: i.exercicio.id, series: i.series, reps: i.reps, carga: i.carga)],
+      );
+      if (mounted) Navigator.of(context).pop();
+    } on ArgumentError catch (e) {
+      setState(() => _erro = '${e.message}');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.modelo == null ? 'Novo modelo' : 'Editar modelo'),
+        actions: [
+          if (widget.modelo != null)
+            IconButton(
+              tooltip: 'Excluir modelo',
+              icon: const Icon(TablerIcons.trash),
+              onPressed: () async {
+                await treinos.excluirModelo(widget.modelo!.id);
+                if (context.mounted) Navigator.of(context).pop();
+              },
+            ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          TextField(controller: _nome, decoration: const InputDecoration(labelText: 'Nome (ex.: Treino A)')),
+          const SizedBox(height: 16),
+          for (final (n, i) in _itens.indexed)
+            Card(
+              color: Theme.of(context).colorScheme.surfaceContainer,
+              margin: const EdgeInsets.only(bottom: 8),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Expanded(child: Text(i.exercicio.nome, style: t.titleMedium)),
+                    IconButton(
+                      tooltip: 'Tirar ${i.exercicio.nome}',
+                      icon: const Icon(TablerIcons.trash),
+                      onPressed: () => setState(() => _itens.removeAt(n)),
+                    ),
+                  ]),
+                  Row(children: [
+                    Expanded(child: _CampoInt(rotulo: 'Séries', valor: i.series, aoMudar: (v) => i.series = v ?? 3)),
+                    const SizedBox(width: 8),
+                    Expanded(child: _CampoInt(rotulo: 'Repetições', valor: i.reps, aoMudar: (v) => i.reps = v)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextFormField(
+                        initialValue: i.carga == null ? '' : decimal(i.carga!),
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        decoration: const InputDecoration(labelText: 'Carga kg'),
+                        onChanged: (v) => i.carga = lerDecimal(v),
+                      ),
+                    ),
+                  ]),
+                ]),
+              ),
+            ),
+          if (_itens.isEmpty) const Text('Adicione os exercícios na ordem em que você faz.'),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () async {
+              final e = await Navigator.of(context).push<Exercicio>(
+                  MaterialPageRoute(builder: (_) => EscolherExercicioTela(db: widget.db)));
+              if (e != null) setState(() => _itens.add(_Item(e)));
+            },
+            icon: const Icon(TablerIcons.plus),
+            label: const Text('Adicionar exercício'),
+          ),
+          if (_erro != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(_erro!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            ),
+          const SizedBox(height: 16),
+          FilledButton(onPressed: _salvar, child: const Text('Salvar modelo')),
+        ],
+      ),
+    );
+  }
+}
+
+class _CampoInt extends StatelessWidget {
+  const _CampoInt({required this.rotulo, required this.valor, required this.aoMudar});
+  final String rotulo;
+  final int? valor;
+  final void Function(int?) aoMudar;
+
+  @override
+  Widget build(BuildContext context) => TextFormField(
+        initialValue: valor?.toString() ?? '',
+        keyboardType: TextInputType.number,
+        decoration: InputDecoration(labelText: rotulo),
+        onChanged: (v) => aoMudar(int.tryParse(v.trim())),
+      );
+}

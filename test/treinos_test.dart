@@ -1,0 +1,147 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:escalada/backup/backup.dart';
+import 'package:escalada/dados/banco.dart';
+import 'package:escalada/dados/catalogo.dart';
+import 'package:escalada/dados/treinos.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Trecho no formato de dados/exercicios.json.
+String catalogo({String equipamento = 'barra'}) => jsonEncode({
+      'versao_catalogo': 'teste',
+      'exercicios': [
+        {
+          'origem_id': 'Barbell_Squat', 'nome_original': 'Barbell Squat', 'tipo': 'forca',
+          'equipamento': equipamento, 'musculos_primarios': ['quadríceps'],
+          'musculos_secundarios': ['glúteos'], 'instrucoes': ['Desça.', 'Suba.'],
+        },
+        {
+          'origem_id': 'Pushups', 'nome_original': 'Pushups', 'tipo': 'forca',
+          'equipamento': 'peso corporal', 'musculos_primarios': ['peitoral'],
+          'musculos_secundarios': [], 'instrucoes': [],
+        },
+      ],
+    });
+
+void main() {
+  late Banco db;
+  late Treinos t;
+
+  setUp(() async {
+    db = Banco(NativeDatabase.memory());
+    t = Treinos(db);
+    await Catalogo(db).importarExercicios(catalogo());
+  });
+  tearDown(() => db.close());
+
+  test('busca por nome, músculo e equipamento; renomear e ocultar sobrevivem à reimportação',
+      () async {
+    expect((await t.buscar('squat')).single.id, 'fed:Barbell_Squat');
+    expect((await t.buscar('quadriceps')).single.id, 'fed:Barbell_Squat');
+    expect((await t.buscar('', musculo: 'peitoral')).single.id, 'fed:Pushups');
+    expect((await t.buscar('', equipamento: 'barra')).single.id, 'fed:Barbell_Squat');
+
+    final agach = (await t.exercicio('fed:Barbell_Squat'))!;
+    await t.ajustarExercicio(agach, nome: 'Agachamento livre', descansoS: 180);
+    expect((await t.buscar('agachamento')).single.nome, 'Agachamento livre');
+    expect((await t.buscar('squat')).single.nome, 'Agachamento livre'); // nome original continua
+    await t.ajustarExercicio((await t.exercicio('fed:Pushups'))!, oculto: true);
+    expect(await t.buscar('pushups'), isEmpty);
+
+    await Catalogo(db).importarExercicios(catalogo(equipamento: 'barra W'));
+    final depois = (await t.exercicio('fed:Barbell_Squat'))!;
+    expect(depois.nome, 'Agachamento livre');
+    expect(depois.descansoS, 180);
+    expect(depois.equipamento, 'barra W');
+    expect((await t.exercicio('fed:Pushups'))!.oculto, isTrue);
+  });
+
+  test('modelo gera as séries planejadas com a carga da última execução', () async {
+    final id = await t.salvarModelo(nome: 'Treino A', itens: [
+      (exercicioId: 'fed:Barbell_Squat', series: 3, reps: 8, carga: null),
+      (exercicioId: 'fed:Pushups', series: 2, reps: 15, carga: null),
+    ]);
+    final modelo = (await t.observarModelos().first).single;
+    expect(modelo.id, id);
+
+    // Primeira sessão: sem histórico, carga vazia.
+    var sessao = await t.iniciar(modelo: modelo, agora: DateTime(2026, 12, 1, 18));
+    var ex = await t.observarSessao(sessao).first;
+    expect(ex.map((e) => e.series.length), [3, 2]);
+    expect(ex.first.series.first.cargaKg, isNull);
+    for (final s in ex.first.series) {
+      await t.atualizarSerie(s, carga: 60, concluida: true);
+    }
+    expect(() => t.iniciar(), throwsStateError); // só uma em andamento
+    var resumo = await t.finalizar(sessao);
+    expect(resumo.volume, 1440);
+    expect(resumo.recordes, isEmpty);
+
+    // Segunda: carga vem da última vez; aumentar bate recorde.
+    sessao = await t.iniciar(modelo: modelo, agora: DateTime(2026, 12, 3, 18));
+    ex = await t.observarSessao(sessao).first;
+    expect(ex.first.series.map((s) => s.cargaKg), [60, 60, 60]);
+    expect(ex.first.series.first.concluida, isFalse);
+    expect((await t.ultimaExecucao('fed:Barbell_Squat')).length, 3);
+    await t.atualizarSerie(ex.first.series.first, carga: 62.5, concluida: true);
+    resumo = await t.finalizar(sessao);
+    expect(resumo.recordes['Barbell Squat'], contains('1RM estimado'));
+    expect((await t.observarHistorico().first).map((h) => h.sessao.dataLocal),
+        ['2026-12-03', '2026-12-01']);
+  });
+
+  test('nova série copia a anterior do exercício e fica junto do grupo', () async {
+    final sessao = await t.iniciar();
+    await t.adicionarSerie(sessao, 'fed:Barbell_Squat');
+    await t.adicionarSerie(sessao, 'fed:Pushups');
+    var ex = await t.observarSessao(sessao).first;
+    await t.atualizarSerie(ex.first.series.single, carga: 80, reps: 5);
+    await t.adicionarSerie(sessao, 'fed:Barbell_Squat');
+    ex = await t.observarSessao(sessao).first;
+    expect(ex.map((e) => e.exercicio.id), ['fed:Barbell_Squat', 'fed:Pushups']);
+    expect(ex.first.series.map((s) => (s.cargaKg, s.repeticoes)), [(80, 5), (80, 5)]);
+
+    final id = ex.first.series.last.id;
+    await t.excluirSeries([id]);
+    expect((await t.observarSessao(sessao).first).first.series, hasLength(1));
+    await t.restaurarSeries([id]);
+    expect(() => t.atualizarSerie(ex.first.series.first, reps: 101), throwsArgumentError);
+
+    await t.descartar(sessao);
+    expect(await t.observarAberta().first, isNull);
+    expect(await t.observarHistorico().first, isEmpty);
+  });
+
+  test('exercício próprio e modelo inválido', () async {
+    final e = await t.criarExercicio(nome: 'Remada no banco', tipo: 'forca', musculos: ['dorsais']);
+    expect((await t.buscar('remada')).first.id, e.id);
+    expect(() => t.salvarModelo(nome: 'Vazio', itens: const []), throwsArgumentError);
+    expect(() => t.criarExercicio(nome: ' ', tipo: 'forca'), throwsArgumentError);
+  });
+
+  test('backup leva treino, exercícios próprios e ajustes do catálogo', () async {
+    final proprio = await t.criarExercicio(nome: 'Remada no banco', tipo: 'forca');
+    await t.ajustarExercicio((await t.exercicio('fed:Barbell_Squat'))!, nome: 'Agachamento');
+    await t.salvarModelo(nome: 'A', itens: [(exercicioId: proprio.id, series: 2, reps: 10, carga: 30)]);
+    final modelo = (await t.observarModelos().first).single;
+    final sessao = await t.iniciar(modelo: modelo);
+    await t.finalizar(sessao);
+
+    final backup = Backup(db);
+    const senha = 'senha-de-teste-longa';
+    final resumo = await backup.abrir(await backup.exportar(senha), senha);
+    expect(resumo.treinos, 1);
+
+    await t.ajustarExercicio((await t.exercicio('fed:Pushups'))!, oculto: true); // some
+    await t.descartar(sessao);
+    await backup.restaurar(resumo, senha, Directory.systemTemp.createTempSync());
+
+    expect((await t.exercicio('fed:Barbell_Squat'))!.nome, 'Agachamento');
+    expect((await t.exercicio('fed:Pushups'))!.oculto, isFalse);
+    final h = await t.observarHistorico().first;
+    expect(h.single.series.map((s) => s.cargaKg), [30, 30]);
+    expect((await t.itensDo(modelo.id)).single.$2.nome, 'Remada no banco');
+  }, timeout: const Timeout(Duration(minutes: 2)));
+}

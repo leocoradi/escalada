@@ -68,6 +68,15 @@ void main() {
     expect(a.kcal, 130);
     expect(a.favorito, isTrue);
     expect(await db.lerMeta(Catalogo.chaveVersao), Catalogo.versao);
+    // A TACO já está na versão: garantir só lê o catálogo de exercícios.
+    final lidos = <String>[];
+    expect(
+        await Catalogo(db).garantir((c) async {
+          lidos.add(c);
+          return '{"versao_catalogo": "x", "exercicios": []}';
+        }),
+        isTrue);
+    expect(lidos, ['dados/exercicios.json']);
     expect(await Catalogo(db).garantir((_) => throw 'não deve ler'), isFalse);
   });
 

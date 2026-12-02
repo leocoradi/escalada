@@ -4,9 +4,9 @@ App pessoal de saúde para Android: dieta com macros, receitas, treino de força
 
 ## Estado
 
-Fase 1 do [roadmap](docs/10-roadmap.md), passo 1 de 6 (metas, diário e Início). O app abre no Início, com as barras de calorias e macros do dia contra a meta; a aba Alimentação tem o diário (busca na TACO, favoritos, recentes, código de barras, cadastro pelo rótulo, alimento próprio, porções, registro rápido, copiar refeição e desfazer); a meta pode ser calculada pelos dados do corpo, com as fórmulas e fontes em [docs/07](docs/07-nutricao-e-macros.md#cálculo-da-meta); a aba Progresso tem o peso, o backup e a atualização do app. Treino, receitas, hábitos e gráficos vêm nos próximos passos.
+Fase 1 do [roadmap](docs/10-roadmap.md), passos 1 e 2 de 6 (metas, diário e Início; treino). O app abre no Início, com as barras de calorias e macros do dia contra a meta; a aba Alimentação tem o diário (busca na TACO, favoritos, recentes, código de barras, cadastro pelo rótulo, alimento próprio, porções, registro rápido, copiar refeição e desfazer); a meta pode ser calculada pelos dados do corpo, com as fórmulas e fontes em [docs/07](docs/07-nutricao-e-macros.md#cálculo-da-meta); a aba Treino tem o catálogo de 876 exercícios do free-exercise-db (renomear, ocultar, criar próprio), modelos, sessão com a última execução como referência, cronômetro de descanso e resumo com volume e recordes ([docs/09](docs/09-exercicios-e-progresso.md)); a aba Progresso tem o peso, o backup e a atualização do app. Receitas, hábitos e gráficos vêm nos próximos passos.
 
-Partes validadas na fase 0:
+Partes do app e onde são testadas:
 
 | Parte | Onde | Teste |
 |---|---|---|
@@ -18,6 +18,7 @@ Partes validadas na fase 0:
 | Diário, metas e catálogo TACO importado do APK | [`lib/dados/`](lib/dados), [`lib/telas/`](lib/telas) | [`test/diario_test.dart`](test/diario_test.dart), [`test/diario_tela_test.dart`](test/diario_tela_test.dart), [`test/migracoes_test.dart`](test/migracoes_test.dart) |
 | Cálculo da meta (Mifflin-St Jeor, Cunningham, FAO/WHO/UNU, ISSN) | [`lib/dominio/calculo_meta.dart`](lib/dominio/calculo_meta.dart) | [`test/calculo_meta_test.dart`](test/calculo_meta_test.dart) |
 | Catálogo de exercícios (free-exercise-db) em JSON versionado | [`dados/exercicios.json`](dados/exercicios.json) | [`dados/scripts/test_importar_exercicios.py`](dados/scripts/test_importar_exercicios.py) |
+| Treino: catálogo no banco, modelos, sessões, séries, métricas do doc 09 e backup | [`lib/dados/treinos.dart`](lib/dados/treinos.dart), [`lib/dominio/treino.dart`](lib/dominio/treino.dart), [`lib/telas/treino_tela.dart`](lib/telas/treino_tela.dart) | [`test/treinos_test.dart`](test/treinos_test.dart), [`test/treino_dominio_test.dart`](test/treino_dominio_test.dart) |
 
 Falta na fase 0, e depende do usuário: conferência de 20 alimentos contra o PDF da TACO e o roteiro de teste no aparelho ([docs/15](docs/15-build-e-assinatura.md#6-roteiro-de-teste-da-fase-0-no-aparelho)).
 
@@ -37,7 +38,7 @@ lib/
   externo/             cliente do Open Food Facts
   atualizacao/         busca e instalação da versão nova
   telas/               telas
-  dominio/             regras puras: macros, metas, cálculo da meta
+  dominio/             regras puras: macros, metas, cálculo da meta, métricas de treino
   util/                UUID, datas e números em português
 test/                  testes de unidade
 android/               projeto Android (manifesto, ícone, assinatura, canal do instalador)

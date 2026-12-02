@@ -13,10 +13,11 @@ class ResumoBackup {
       : geradoEm = DateTime.parse(conteudo['gerado_em'] as String),
         pesos = (conteudo['medidas'] as List).length,
         alimentos = ((conteudo['alimentos'] as List?) ?? const []).length,
-        registros = ((conteudo['registros_alimento'] as List?) ?? const []).length;
+        registros = ((conteudo['registros_alimento'] as List?) ?? const []).length,
+        treinos = ((conteudo['sessoes_treino'] as List?) ?? const []).length;
   final Map<String, Object?> conteudo;
   final DateTime geradoEm;
-  final int pesos, alimentos, registros;
+  final int pesos, alimentos, registros, treinos;
 }
 
 /// Exporta e restaura os dados do usuário. O arquivo é o JSON das tabelas,
@@ -66,6 +67,20 @@ class Backup {
       'registros_alimento': [
         for (final r in await db.select(db.registrosAlimento).get()) r.toJson()
       ],
+      'exercicios': [
+        for (final e in await (db.select(db.exercicios)..where((e) => e.origem.equals('usuario'))).get())
+          e.toJson()
+      ],
+      // Do catálogo, só o que o usuário mudou: nome, oculto e descanso.
+      'exercicios_catalogo_ajustes': [
+        for (final e in await (db.select(db.exercicios)..where((e) => e.origem.equals('usuario').not())).get())
+          if (e.nome != e.nomeOriginal || e.oculto || e.descansoS != null)
+            {'id': e.id, 'nome': e.nome, 'oculto': e.oculto, 'descanso_s': e.descansoS},
+      ],
+      'modelos_treino': [for (final m in await db.select(db.modelosTreino).get()) m.toJson()],
+      'itens_modelo': [for (final i in await db.select(db.itensModelo).get()) i.toJson()],
+      'sessoes_treino': [for (final s in await db.select(db.sessoesTreino).get()) s.toJson()],
+      'series': [for (final s in await db.select(db.series).get()) s.toJson()],
     };
     // PBKDF2 leva segundos: fora da thread da interface.
     final arquivo =
@@ -107,6 +122,23 @@ class Backup {
       await db.delete(db.vinculosHc).go();
       await db.delete(db.medidas).go();
       await db.delete(db.registrosAlimento).go();
+      await db.delete(db.series).go();
+      await db.delete(db.sessoesTreino).go();
+      await db.delete(db.itensModelo).go();
+      await db.delete(db.modelosTreino).go();
+      await (db.delete(db.exercicios)..where((e) => e.origem.equals('usuario'))).go();
+      await db.customUpdate(
+          "UPDATE exercicios SET nome = nome_original, oculto = 0, descanso_s = NULL "
+          "WHERE origem <> 'usuario'",
+          updates: {db.exercicios});
+      for (final a in l.ajustesExercicios) {
+        await (db.update(db.exercicios)..where((e) => e.id.equals(a['id'] as String))).write(
+            ExerciciosCompanion(
+              nome: Value(a['nome'] as String),
+              oculto: Value(a['oculto'] as bool),
+              descansoS: Value(a['descanso_s'] as int?),
+            ));
+      }
       await db.delete(db.refeicoes).go();
       await db.delete(db.metas).go();
       await (db.delete(db.appMeta)..where((m) => m.chave.equals(RepositorioMetas.chavePerfil))).go();
@@ -123,6 +155,11 @@ class Backup {
         b.insertAll(db.metas, l.metas);
         b.insertAll(db.refeicoes, l.refeicoes);
         b.insertAll(db.registrosAlimento, l.registros);
+        b.insertAll(db.exercicios, l.exercicios);
+        b.insertAll(db.modelosTreino, l.modelos);
+        b.insertAll(db.itensModelo, l.itensModelo);
+        b.insertAll(db.sessoesTreino, l.sessoes);
+        b.insertAll(db.series, l.series);
         final perfil = r.conteudo['perfil'];
         if (perfil is String) {
           b.insert(db.appMeta, AppMetaCompanion.insert(chave: RepositorioMetas.chavePerfil, valor: perfil),
@@ -138,7 +175,8 @@ class Backup {
     });
   }
 
-  // Backup do esquema 1 não tem alimentos nem porções; o do 2, nem diário.
+  // Backup do esquema 1 não tem alimentos nem porções; o do 2, nem diário;
+  // o do 3, nem treino.
   static ({
     List<Medida> medidas,
     List<VinculosHcData> vinculos,
@@ -148,6 +186,12 @@ class Backup {
     List<MetaSalva> metas,
     List<Refeicao> refeicoes,
     List<RegistroAlimento> registros,
+    List<Exercicio> exercicios,
+    List<Map<String, Object?>> ajustesExercicios,
+    List<ModeloTreino> modelos,
+    List<ItemModelo> itensModelo,
+    List<SessaoTreino> sessoes,
+    List<Serie> series,
   }) _linhas(Map<String, Object?> c) {
     List<T> lista<T>(String chave, T Function(Map<String, dynamic>) ler) => [
           for (final x in (c[chave] as List?) ?? const []) ler(x as Map<String, dynamic>)
@@ -163,6 +207,20 @@ class Backup {
       metas: lista('metas', MetaSalva.fromJson),
       refeicoes: lista('refeicoes', Refeicao.fromJson),
       registros: lista('registros_alimento', RegistroAlimento.fromJson),
+      exercicios: lista('exercicios', Exercicio.fromJson),
+      ajustesExercicios: [
+        for (final a in (c['exercicios_catalogo_ajustes'] as List?) ?? const [])
+          {
+            'id': (a as Map)['id'] as String,
+            'nome': a['nome'] as String,
+            'oculto': a['oculto'] as bool,
+            'descanso_s': a['descanso_s'] as int?,
+          }
+      ],
+      modelos: lista('modelos_treino', ModeloTreino.fromJson),
+      itensModelo: lista('itens_modelo', ItemModelo.fromJson),
+      sessoes: lista('sessoes_treino', SessaoTreino.fromJson),
+      series: lista('series', Serie.fromJson),
     );
   }
 }

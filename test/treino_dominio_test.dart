@@ -1,0 +1,47 @@
+import 'package:escalada/dominio/treino.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+SerieDados s(double? c, int r, {String tipo = 'trabalho', bool feita = true}) =>
+    SerieDados(cargaKg: c, repeticoes: r, tipo: tipo, concluida: feita);
+
+void main() {
+  test('volume conta só trabalho concluído com carga; peso corporal à parte', () {
+    final l = [s(60, 8), s(60, 8), s(40, 10, tipo: 'aquecimento'), s(60, 8, feita: false), s(null, 12)];
+    expect(volumeKg(l), 960);
+    expect(repeticoesSemCarga(l), 12);
+  });
+
+  test('Epley de 1 a 10 repetições; 1 repetição é a própria carga', () {
+    expect(umRm(100, 1), 100);
+    expect(umRm(60, 8), closeTo(76, 1e-9));
+    expect(umRm(60, 12), isNull);
+    expect(melhorUmRm([s(60, 8), s(70, 3), s(50, 15)]), closeTo(77, 1e-9));
+  });
+
+  test('recordes contra o histórico; sem histórico, nenhum', () {
+    final antes = [s(60, 8), s(80, 3)];
+    // 1RM de 62,5×8 (79,2) não passa o de 80×3 (88); as faixas de 5 e 8 passam.
+    expect(recordes(antes, [s(62.5, 8)]), ['carga com 5+ repetições', 'carga com 8+ repetições']);
+    expect(recordes(antes, [s(85, 3)]).first, '1RM estimado');
+    expect(recordes(antes, [s(60, 8)]), isEmpty);
+    expect(recordes(const [], [s(100, 1)]), isEmpty);
+  });
+
+  test('resumo da última vez', () {
+    expect(resumoSeries([s(60, 8), s(60, 8), s(60, 8)]), '3×8 @ 60 kg');
+    expect(resumoSeries([s(60, 8), s(62.5, 6)]), '60 kg×8, 62,5 kg×6');
+    expect(resumoSeries([s(null, 12), s(null, 12)]), '2×12 @ peso corporal');
+    expect(resumoSeries([s(60, 8, tipo: 'aquecimento')]), '');
+  });
+
+  test('ajuste de carga e validação', () {
+    expect(ajustarCarga(60, 2.5), 62.5);
+    expect(ajustarCarga(1, -2.5), 0);
+    expect(ajustarCarga(null, 2.5), 2.5);
+    expect(erroSerie(60, 101), isNotNull);
+    expect(erroSerie(-1, 5), isNotNull);
+    expect(erroSerie(600, 5), isNull);
+    expect(cargaPedeConfirmacao(600), isTrue);
+    expect(cargaPedeConfirmacao(500), isFalse);
+  });
+}
