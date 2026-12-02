@@ -11,6 +11,7 @@ import '../dados/pesos.dart';
 import '../saude/health_connect.dart';
 import '../util/formato.dart';
 import 'codigo_barras_tela.dart';
+import 'comum.dart';
 import 'health_connect_tela.dart';
 import 'privacidade_tela.dart';
 
@@ -90,7 +91,11 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Scaffold(
+      extendBodyBehindAppBar: !MediaQuery.highContrastOf(context),
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        flexibleSpace: const Vidro(),
         title: const Text('Progresso'),
         actions: [
           PopupMenuButton<String>(
@@ -130,7 +135,7 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
           final lista = snap.data ?? const <Medida>[];
           return ListView(
             // Espaço para o botão flutuante não cobrir o último item.
-            padding: EdgeInsets.fromLTRB(16, 8, 16, 96 + MediaQuery.paddingOf(context).bottom), // folga do botão e da barra de vidro
+            padding: EdgeInsets.fromLTRB(16, 8 + MediaQuery.paddingOf(context).top, 16, 96 + MediaQuery.paddingOf(context).bottom), // folga das barras de vidro e do botão
             children: [
               _CartaoHealthConnect(
                 estado: _estadoHc,

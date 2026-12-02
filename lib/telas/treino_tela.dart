@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../dados/banco.dart';
 import '../dados/treinos.dart';
+import '../dominio/nutricao.dart' show formatarInteiro;
 import '../dominio/treino.dart';
 import '../util/formato.dart';
 import 'comum.dart';
@@ -30,7 +31,13 @@ class TreinoTela extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final treinos = Treinos(db);
     return Scaffold(
-      appBar: AppBar(title: const Text('Treino')),
+      extendBodyBehindAppBar: !MediaQuery.highContrastOf(context),
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        flexibleSpace: const Vidro(),
+        title: const Text('Treino'),
+      ),
       floatingActionButton: StreamBuilder(
         stream: treinos.observarAberta(),
         builder: (context, s) => s.data != null
@@ -45,8 +52,9 @@ class TreinoTela extends StatelessWidget {
                 label: const Text('Iniciar treino livre'),
               ),
       ),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(16, 8, 16, 96 + MediaQuery.paddingOf(context).bottom), // folga do botão e da barra de vidro
+      // Builder: o padding do topo com a barra de vidro só existe abaixo do Scaffold.
+      body: Builder(builder: (context) => ListView(
+        padding: EdgeInsets.fromLTRB(16, 8 + MediaQuery.paddingOf(context).top, 16, 96 + MediaQuery.paddingOf(context).bottom), // folga das barras de vidro e do botão
         children: [
           Row(children: [
             Expanded(child: Text('Modelos', style: t.titleLarge)),
@@ -72,6 +80,8 @@ class TreinoTela extends StatelessWidget {
                 for (final m in l)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
+                    // O toque na linha inicia o treino; o ícone deixa isso visível.
+                    leading: const Icon(TablerIcons.player_play),
                     title: Text(m.nome),
                     onTap: () => _iniciar(context, modelo: m),
                     trailing: IconButton(
@@ -102,13 +112,13 @@ class TreinoTela extends StatelessWidget {
                     contentPadding: EdgeInsets.zero,
                     title: Text(h.sessao.nome),
                     subtitle: Text('${dataHora(h.sessao.inicio)} · ${h.seriesFeitas} séries · '
-                        '${decimal(h.volume, casas: 0)} kg'),
+                        '${formatarInteiro(h.volume)} kg'),
                   ),
               ]);
             },
           ),
         ],
-      ),
+      )),
     );
   }
 }
@@ -222,7 +232,7 @@ class _SessaoTelaState extends State<SessaoTela> {
       builder: (c) => AlertDialog(
         title: const Text('Treino finalizado'),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Volume: ${decimal(r.volume, casas: 0)} kg', style: t.bodyLarge),
+          Text('Volume: ${formatarInteiro(r.volume)} kg', style: t.bodyLarge),
           if (r.repsSemCarga > 0) Text('Peso corporal: ${r.repsSemCarga} repetições', style: t.bodyLarge),
           if (r.recordes.isNotEmpty) ...[
             const SizedBox(height: 12),

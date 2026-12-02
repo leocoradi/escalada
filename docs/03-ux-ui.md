@@ -8,8 +8,8 @@ Definir navegação, fluxos principais, wireframes em texto, uso com uma mão e 
 
 | Decisão | Motivo |
 |---|---|
-| Tela inicial de visão geral e barra inferior com 5 abas: Início, Alimentação, Treino, Hábitos, Progresso; Ajustes pelo ícone no topo do Início | Pedido do usuário (02/12/2026): visão geral primeiro e uma aba por setor. Cinco é o máximo recomendado para `NavigationBar` do Material (não verificado nesta sessão). |
-| Aba Alimentação com duas abas internas: Diário e Receitas | Separa registro do que comi da descoberta de receitas (deslizar para aceitar ou recusar, regras em [08](08-sugestoes-e-preferencias.md)). |
+| Tela inicial de visão geral e barra inferior com 5 abas: Início, Dieta, Treino, Hábitos, Progresso; Ajustes pelo ícone no topo do Início | Pedido do usuário (02/12/2026): visão geral primeiro e uma aba por setor. A aba de comida se chamava Alimentação; o rótulo (82 dp em Inter 12) não cabia na barra em cápsula de uma tela de 360 dp, que dá 68 dp por aba ([14](14-diretrizes-de-codigo-e-design.md), seção 6). Cinco é o máximo recomendado para `NavigationBar` do Material (não verificado nesta sessão). |
+| Aba Dieta com duas abas internas: Diário e Receitas | Separa registro do que comi da descoberta de receitas (deslizar para aceitar ou recusar, regras em [08](08-sugestoes-e-preferencias.md)). |
 | Botão principal "Adicionar" fixo na parte de baixo do Diário e do Início | Ação mais frequente fica na zona do polegar. |
 | Registro rápido antes de busca: recentes e favoritos aparecem primeiro | A maior parte das refeições se repete (suposição); reduz o tempo de registro. |
 | Componentes padrão do Material 3 no Flutter (`NavigationBar`, `showModalBottomSheet`, `TextField` com teclado numérico, `showDatePicker`) | Acessíveis com TalkBack por padrão, sem biblioteca extra. |
@@ -21,11 +21,11 @@ Definir navegação, fluxos principais, wireframes em texto, uso com uma mão e 
 ### Navegação
 
 ```
-[ Início ]  [ Alimentação ]  [ Treino ]  [ Hábitos ]  [ Progresso ]
+[ Início ]  [ Dieta ]  [ Treino ]  [ Hábitos ]  [ Progresso ]
 ```
 
 - **Início (visão geral)**: cartões de hoje: calorias e macros contra a meta, refeições registradas, treino do dia, hábitos programados com registro rápido, último peso, sugestões para fechar o dia. Cada cartão abre a aba do setor. Ícone de Ajustes no topo.
-- **Alimentação**
+- **Dieta**
   - **Diário**: refeições do dia, totais, adicionar, copiar refeição.
   - **Receitas**: cartas de receitas por tipo de refeição, deslizar para aceitar ou recusar, "Escolhidas de hoje", lista e cadastro de receitas.
   - As duas abas internas trocam só pelo toque, para o deslizar das cartas não mudar de aba.
@@ -40,7 +40,7 @@ O seletor de data fica no topo do Início e do Diário (setas ‹ › e toque na
 
 #### 1. Registrar refeição
 
-1. Início ou Alimentação → Diário → "Adicionar".
+1. Início ou Dieta → Diário → "Adicionar".
 2. Escolher a refeição (café, almoço, lanche, jantar, ceia; a sugerida segue a hora atual).
 3. Lista mostra abas "Recentes", "Favoritos", "Buscar" e o botão "Ler código de barras", que abre a câmera; produto não encontrado abre o formulário do rótulo (regras em [06](06-funcionalidades.md) e [07](07-nutricao-e-macros.md)).
 4. Tocar no alimento abre a folha de quantidade: campo numérico + seletor de unidade (g, ml ou porção cadastrada).
@@ -68,7 +68,7 @@ Progresso → seletor de período (4 semanas, 3 meses, 1 ano, tudo) → cards: p
 
 #### 5. Escolher receita (deslizar)
 
-1. Alimentação → Receitas. Sem meta definida, a tela mostra só "Definir meta diária".
+1. Dieta → Receitas. Sem meta definida, a tela mostra só "Definir meta diária".
 2. Tipo de refeição no topo (padrão pela hora; troca com um toque).
 3. Uma carta por vez: foto (se houver), nome, porção sugerida (em porções ou gramas), kcal e macros da porção, percentual do alvo da refeição e motivo. O detalhe mostra "Como fazer (inspiração)" quando o prato tiver receita ligada ([08](08-sugestoes-e-preferencias.md)).
 4. Deslizar para a direita ou botão ✓ "Quero"; para a esquerda ou botão ✕ "Agora não". Menu da carta: "Nunca mostrar", "Excluir ingrediente…". "Desfazer" após cada ação.

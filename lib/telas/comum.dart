@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -181,4 +183,38 @@ void avisar(BuildContext context, String texto, {VoidCallback? desfazer}) {
       duration: const Duration(seconds: 5),
       action: desfazer == null ? null : SnackBarAction(label: 'Desfazer', onPressed: desfazer),
     ));
+}
+
+/// Vidro (doc 14, seção 6): só nas barras que flutuam sobre o conteúdo, a
+/// cápsula das abas e o topo das cinco abas. Desfoque, superfície a 92% e um
+/// fio na borda; com alto contraste ligado no Android, fica sólido.
+class Vidro extends StatelessWidget {
+  const Vidro({super.key, this.capsula = false, this.child});
+
+  /// Cápsula com fio em volta (barra de abas); sem ela, faixa de largura total
+  /// com fio embaixo (topo das abas).
+  final bool capsula;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = Theme.of(context).colorScheme;
+    final solido = MediaQuery.highContrastOf(context);
+    final fio = BorderSide(color: cores.outlineVariant.withValues(alpha: solido ? 1 : .6));
+    // Raio 28 numa barra de 64: quase cápsula, sem a curva cortar o rótulo das pontas.
+    final forma = capsula
+        ? RoundedRectangleBorder(borderRadius: const BorderRadius.all(Radius.circular(28)), side: fio)
+        : Border(bottom: fio);
+    final fundo = DecoratedBox(
+      decoration: ShapeDecoration(
+          color: solido ? cores.surfaceContainer : cores.surfaceContainer.withValues(alpha: alfaVidro), shape: forma),
+      // Sem filho (fundo da AppBar), ocupa todo o espaço dado.
+      child: child ?? const SizedBox.expand(),
+    );
+    if (solido) return fundo;
+    return ClipPath(
+      clipper: ShapeBorderClipper(shape: forma, textDirection: Directionality.of(context)),
+      child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24), child: fundo),
+    );
+  }
 }

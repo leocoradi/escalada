@@ -323,7 +323,8 @@ List<SugestaoAlimento> sugerirAlimentos({
           'fecha $nomeMacro',
           if (a.favorito) 'favorito',
           if (gosto) 'você gosta',
-          if (a.diasComRegistro > 0) 'comido em ${a.diasComRegistro} dias do último mês',
+          if (a.diasComRegistro > 0)
+            'comido em ${a.diasComRegistro} ${a.diasComRegistro == 1 ? 'dia' : 'dias'} do último mês',
         ].join(' · '),
         densidade / maiorDensidade + (gosto ? 0.1 : 0) + min(0.05 * a.diasComRegistro, 0.5),
       ),

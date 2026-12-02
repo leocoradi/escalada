@@ -342,7 +342,13 @@ class HabitosTela extends StatelessWidget {
     final hoje = dataLocal(DateTime.now());
     final t = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Hábitos')),
+      extendBodyBehindAppBar: !MediaQuery.highContrastOf(context),
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        flexibleSpace: const Vidro(),
+        title: const Text('Hábitos'),
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _novo(context),
         icon: const Icon(TablerIcons.plus),
@@ -355,7 +361,7 @@ class HabitosTela extends StatelessWidget {
           final ativos = [for (final s in todos) if (s.habito.arquivadoEm == null) s];
           final arquivados = [for (final s in todos) if (s.habito.arquivadoEm != null) s];
           return ListView(
-            padding: EdgeInsets.fromLTRB(16, 8, 16, 96 + MediaQuery.paddingOf(context).bottom),
+            padding: EdgeInsets.fromLTRB(16, 8 + MediaQuery.paddingOf(context).top, 16, 96 + MediaQuery.paddingOf(context).bottom),
             children: [
               if (snap.hasData && ativos.isEmpty)
                 const Padding(

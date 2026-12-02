@@ -15,7 +15,7 @@ import 'meta_tela.dart';
 import 'preferencias_tela.dart';
 import 'receita_tela.dart';
 
-/// Aba Alimentação (doc 03): Diário e Receitas. As abas trocam só pelo
+/// Aba Dieta (doc 03): Diário e Receitas. As abas trocam só pelo
 /// toque, para o deslizar das cartas não mudar de aba.
 class AlimentacaoTela extends StatelessWidget {
   const AlimentacaoTela({super.key, required this.db, required this.dia});
@@ -26,8 +26,12 @@ class AlimentacaoTela extends StatelessWidget {
   Widget build(BuildContext context) => DefaultTabController(
         length: 2,
         child: Scaffold(
+          extendBodyBehindAppBar: !MediaQuery.highContrastOf(context),
           appBar: AppBar(
-            title: const Text('Alimentação'),
+            backgroundColor: Colors.transparent,
+            scrolledUnderElevation: 0,
+            flexibleSpace: const Vidro(),
+            title: const Text('Dieta'),
             bottom: const TabBar(tabs: [Tab(text: 'Diário'), Tab(text: 'Receitas')]),
           ),
           body: TabBarView(
@@ -178,6 +182,7 @@ class _ReceitasTelaState extends State<ReceitasTela> {
                   : alvoDaRefeicao(resta, refeicoesRestantes({for (final r in refeicoes) r.refeicao.tipo}, _tipo));
               final escolhidas = es.data ?? const <Receita>[];
               return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                SizedBox(height: MediaQuery.paddingOf(context).top), // abaixo da barra de vidro
                 _barra(escolhidas, alvo),
                 if (meta != null)
                   Padding(
@@ -273,7 +278,8 @@ class _ReceitasTelaState extends State<ReceitasTela> {
         onTap: () => _detalhe(r.id, c),
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          // stretch: dentro do Dismissible (um Stack) a carta encolhia até o texto.
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(r.nome, style: t.headlineSmall),
             const SizedBox(height: 4),
             Text('${quantidadeReceita(c.quantidade, emGramas: c.receita.porGramas)} · ${seloReceita(r)}',
