@@ -4,14 +4,13 @@ App pessoal de saúde para Android: dieta com macros, receitas, treino de força
 
 ## Estado
 
-Fase 0 do [roadmap](docs/10-roadmap.md), validação técnica. O app tem uma tela de peso que exercita as três partes de maior risco:
+Fase 0 do [roadmap](docs/10-roadmap.md), validação técnica. O app tem uma tela de peso e uma de código de barras que exercitam as partes de maior risco:
 
 | Parte | Onde | Teste |
 |---|---|---|
 | Banco SQLite cifrado (SQLite3MultipleCiphers via drift), chave de 256 bits no Android Keystore | [`lib/dados/`](lib/dados) | Repositório em [`test/pesos_e_backup_test.dart`](test/pesos_e_backup_test.dart); a cifra em si só roda no aparelho |
 | Peso gravado, editado, excluído e importado no Health Connect sem duplicar | [`lib/saude/health_connect.dart`](lib/saude/health_connect.dart) | Regra de importação testada; troca real só no aparelho |
 | Backup cifrado com senha (AES-256-GCM, PBKDF2-SHA-256 com 600 mil iterações) | [`lib/backup/`](lib/backup) | [`test/formato_backup_test.dart`](test/formato_backup_test.dart) e restauração completa |
-
 | Leitura de código de barras com Open Food Facts, produto salvo para uso sem rede | [`lib/externo/`](lib/externo), [`lib/telas/codigo_barras_tela.dart`](lib/telas/codigo_barras_tela.dart) | [`test/open_food_facts_test.dart`](test/open_food_facts_test.dart) |
 | Atualização do app pelas releases do GitHub | [`lib/atualizacao/`](lib/atualizacao), `MainActivity.kt` | [`test/atualizador_test.dart`](test/atualizador_test.dart) |
 | Catálogo de exercícios (free-exercise-db) em JSON versionado | [`dados/exercicios.json`](dados/exercicios.json) | [`dados/scripts/test_importar_exercicios.py`](dados/scripts/test_importar_exercicios.py) |
