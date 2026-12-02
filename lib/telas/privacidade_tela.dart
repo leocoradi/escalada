@@ -24,7 +24,11 @@ class PrivacidadeTela extends StatelessWidget {
               'vai para o lugar que você escolher.\n\n'
               'Internet: usada só para consultar código de barras no Open Food '
               'Facts e para procurar versão nova do app. Sai apenas o código de '
-              'barras.',
+              'barras.\n\n'
+              'Câmera: o código de barras e a foto da tabela nutricional são lidos '
+              'no próprio aparelho, e a foto é apagada depois da leitura. O envio '
+              'de métricas de uso da biblioteca de leitura (ML Kit, do Google) '
+              'está desligado.',
             ),
           ),
         ),

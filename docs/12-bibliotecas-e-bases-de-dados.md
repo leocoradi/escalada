@@ -104,6 +104,8 @@ Licença é informativa; o critério é manutenção recente.
 | [plus_plugins](https://github.com/fluttercommunity/plus_plugins) (`share_plus`, `package_info_plus`) | BSD-3-Clause | 2026-11-30 | Exportar backup, versão do app | — |
 | [flutter_local_notifications](https://github.com/MaikuB/flutter_local_notifications) | API retornou sem licença (não verificado) | 2026-11-30 | Lembretes (Depois) | — |
 | [mobile_scanner](https://github.com/juliansteenbakker/mobile_scanner) | BSD-3-Clause | 2026-12-01 | Código de barras (MVP) | CameraX/ML Kit |
+| [google_mlkit_text_recognition](https://github.com/flutter-ml/google_ml_kit_flutter) | MIT (plugin); ML Kit sob os [termos do ML Kit](https://developers.google.com/ml-kit/terms) | 2026-11-13 (1.0.3) | Texto do rótulo por foto (fase 2) | Modelo latino embutido no APK, roda sem rede. Métricas de uso desligadas no manifesto ([05](05-seguranca.md)) |
+| [image_picker](https://github.com/flutter/packages/tree/main/packages/image_picker) | BSD-3-Clause | 1.2.4 | Foto do rótulo pela câmera ou pela galeria (fase 2) | Mantido pelo time do Flutter; galeria pelo seletor de fotos do Android, sem permissão de armazenamento |
 | [openfoodfacts-dart](https://github.com/openfoodfacts/openfoodfacts-dart) | Apache-2.0 | 2026-11-30 | Cliente da API Open Food Facts (MVP) | Biblioteca oficial. **Não usada** (02/12/2026): o app faz uma só chamada GET, escrita com `dart:io` |
 | [Tabler Icons](https://github.com/tabler/tabler-icons) | MIT | 2026-12-01 | Ícones extras, se os Material Icons não bastarem | Opcional |
 

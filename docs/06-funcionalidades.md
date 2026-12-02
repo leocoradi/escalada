@@ -29,6 +29,7 @@ Prioridades: **MVP**, **Próxima** (fase 2), **Depois** (fase 3 ou sem data). As
 | Favoritar alimento | MVP | Alimento | Alimento aparece em Favoritos |
 | Registro rápido de calorias | MVP | kcal e macros opcionais, refeição | Registro sem alimento de catálogo, marcado "rápido" |
 | Ler código de barras | MVP | Imagem da câmera ou código digitado | 1) busca na base local (produtos já salvos); 2) Open Food Facts; 3) se não houver ou faltar kcal/macros, formulário com os campos do rótulo (por 100 g ou por porção) salvo com o código de barras. Produto salvo na base local; próxima leitura do mesmo código funciona sem rede |
+| Ler rótulo por foto | Fase 2 | Foto da tabela nutricional (câmera ou galeria) | No formulário do rótulo, o texto é reconhecido no aparelho (ML Kit) e preenche porção, kcal, proteína, carboidrato e gorduras totais; a pessoa confere e salva. Tabela de 2022 (com coluna "100 g" ou "100 ml") preenche "Valores por 100"; formato antigo preenche "Por porção". A foto é apagada depois da leitura. Campo não encontrado fica como estava |
 | Buscar na USDA | Próxima | Texto em inglês | Alimento da FDC copiado para a base local |
 | Micronutrientes | Depois | — | Totais de fibra e sódio quando a base tiver |
 
