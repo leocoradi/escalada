@@ -19,6 +19,7 @@ import '../tema.dart';
 import '../util/formato.dart';
 import '../util/ids.dart';
 import 'comum.dart';
+import 'bloqueio.dart';
 import 'dados_tela.dart';
 import 'adicionar_alimento_tela.dart';
 import 'diario_tela.dart';
@@ -399,6 +400,7 @@ class _AjustesTela extends StatelessWidget {
                 onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                     builder: (_) => HealthConnectTela(db: db))),
               ),
+              AjusteBloqueio(db: db),
               ListTile(
                 title: const Text('Tema'),
                 subtitle: Padding(

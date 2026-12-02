@@ -123,7 +123,7 @@ Regras de troca, tipos de dado e permissões em [02](02-arquitetura.md) e [05](0
 | Apagar tudo | MVP | Confirmação digitada; opção de apagar também o que o app escreveu no Health Connect | Banco vazio e chave do Keystore apagada |
 | Tema claro/escuro | MVP | Escolha | Tema aplicado |
 | ~~Lembrete de backup~~ | Fora | — | Recusado pelo usuário em 02/12/2026 |
-| Bloqueio do app | Próxima | Biometria ou credencial do aparelho | App bloqueado ao abrir ([05](05-seguranca.md)) |
+| Bloqueio do app | Fase 2 | Digital, rosto ou senha do aparelho; ligado em Ajustes | App bloqueado ao abrir e ao voltar depois de 1, 5 ou 15 min fora ([05](05-seguranca.md#autenticação)) |
 | Lembretes de registro | Depois | Horários | Notificação |
 
 ## Fora de escopo
