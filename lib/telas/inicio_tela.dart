@@ -19,6 +19,7 @@ import '../util/ids.dart';
 import 'comum.dart';
 import 'adicionar_alimento_tela.dart';
 import 'diario_tela.dart';
+import 'habitos_tela.dart';
 import 'meta_tela.dart';
 import 'peso_tela.dart';
 import 'preferencias_tela.dart';
@@ -27,8 +28,7 @@ import 'receita_tela.dart';
 import 'receitas_tela.dart';
 import 'treino_tela.dart';
 
-/// Barra inferior com as abas (doc 03). Hábitos entra quando for construído
-/// (fase 1, passo 4), para não mostrar aba vazia.
+/// Barra inferior com as cinco abas (doc 03).
 class PrincipalTela extends StatefulWidget {
   const PrincipalTela({super.key, required this.db});
   final Banco db;
@@ -38,7 +38,7 @@ class PrincipalTela extends StatefulWidget {
 }
 
 class _PrincipalTelaState extends State<PrincipalTela> {
-  static const _alimentacao = 1, _treino = 2, _progresso = 3;
+  static const _alimentacao = 1, _treino = 2, _habitos = 3, _progresso = 4;
   final _dia = ValueNotifier(DateUtils.dateOnly(DateTime.now()));
   int _aba = 0;
 
@@ -64,6 +64,7 @@ class _PrincipalTelaState extends State<PrincipalTela> {
         NavigationDestination(
             icon: Icon(TablerIcons.tools_kitchen_2), selectedIcon: Icon(TablerIcons.tools_kitchen_2), label: 'Alimentação'),
         NavigationDestination(icon: Icon(TablerIcons.barbell), label: 'Treino'),
+        NavigationDestination(icon: Icon(TablerIcons.list_check), label: 'Hábitos'),
         NavigationDestination(icon: Icon(TablerIcons.chart_line), label: 'Progresso'),
       ],
     );
@@ -81,6 +82,7 @@ class _PrincipalTelaState extends State<PrincipalTela> {
               InicioTela(db: widget.db, dia: _dia, abrirAba: (i) => setState(() => _aba = i)),
               AlimentacaoTela(db: widget.db, dia: _dia),
               TreinoTela(db: widget.db),
+              HabitosTela(db: widget.db),
               PesoTela(db: widget.db),
             ]),
           );
@@ -103,7 +105,7 @@ class _PrincipalTelaState extends State<PrincipalTela> {
 }
 
 /// Início (doc 03): calorias e macros do dia contra a meta, refeições
-/// registradas e último peso. Cada cartão abre a aba do setor.
+/// registradas, treino, hábitos do dia e último peso. Cada cartão abre a aba do setor.
 class InicioTela extends StatelessWidget {
   const InicioTela({super.key, required this.db, required this.dia, required this.abrirAba});
   final Banco db;
@@ -175,6 +177,7 @@ class InicioTela extends StatelessWidget {
                   if (meta != null) _CartaoFecharDia(db: db, dia: d, meta: meta, consumido: total),
                   const SizedBox(height: 12),
                   _CartaoTreino(db: db, dia: d, abrir: () => abrirAba(_PrincipalTelaState._treino)),
+                  CartaoHabitos(db: db, dia: dataLocal(d), abrir: () => abrirAba(_PrincipalTelaState._habitos)),
                   const SizedBox(height: 12),
                   StreamBuilder(
                     stream: Pesos(db).observar(),

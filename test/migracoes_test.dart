@@ -8,6 +8,7 @@ import 'generated_migrations/schema_v1.dart' as v1;
 import 'generated_migrations/schema_v2.dart' as v2;
 import 'generated_migrations/schema_v3.dart' as v3;
 import 'generated_migrations/schema_v4.dart' as v4;
+import 'generated_migrations/schema_v5.dart' as v5;
 
 /// Cada versão do esquema migra para a atual e o resultado bate com o
 /// snapshot em drift_schemas/ (gere com `dart run drift_dev schema dump`).
@@ -84,6 +85,23 @@ void main() {
     expect((await db.select(db.sessoesTreino).getSingle()).nome, 'Treino A');
     expect(await db.select(db.receitas).get(), isEmpty);
     expect(await db.select(db.preferencias).get(), isEmpty);
+    await db.close();
+  });
+
+  test('v5 → atual cria as tabelas de hábitos e mantém as preferências', () async {
+    final esquema = await verificador.schemaAt(5);
+    final antigo = v5.DatabaseAtV5(esquema.newConnection());
+    await antigo.customStatement(
+        "INSERT INTO preferencias (id, criado_em, atualizado_em, versao, alvo_tipo, alvo, rotulo, tipo) "
+        "VALUES ('p1', '2026-12-01T10:00:00.000Z', '2026-12-01T10:00:00.000Z', 1, 'termo', 'coentro', "
+        "'coentro', 'excluir')");
+    await antigo.close();
+
+    final db = Banco(esquema.newConnection());
+    await verificador.migrateAndValidate(db, db.schemaVersion);
+    expect((await db.select(db.preferencias).getSingle()).alvo, 'coentro');
+    expect(await db.select(db.habitos).get(), isEmpty);
+    expect(await db.select(db.registrosHabito).get(), isEmpty);
     await db.close();
   });
 }

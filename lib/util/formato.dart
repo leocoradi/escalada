@@ -23,3 +23,25 @@ String decimal(double v, {int casas = 1}) =>
 /// Devolve null se não for um número.
 double? lerDecimal(String texto) =>
     double.tryParse(texto.trim().replaceAll(',', '.'));
+
+/// Duração digitada, em minutos: "7:30", "7h30", "7h", "7,5" (horas) ou
+/// "45 min". Devolve null se não entender ou se for negativa.
+double? lerDuracao(String texto) {
+  final t = texto.trim().toLowerCase().replaceAll(' ', '');
+  final min = RegExp(r'^(\d+)min$').firstMatch(t);
+  if (min != null) return double.parse(min[1]!);
+  final hm = RegExp(r'^(\d+)(?::|h)(\d{0,2})$').firstMatch(t);
+  if (hm != null) {
+    final m = hm[2]!.isEmpty ? 0 : int.parse(hm[2]!);
+    return m < 60 ? int.parse(hm[1]!) * 60.0 + m : null;
+  }
+  final h = lerDecimal(t);
+  return h == null || h < 0 ? null : (h * 60).roundToDouble();
+}
+
+/// 450 → "7 h 30"; 420 → "7 h"; 45 → "45 min".
+String formatarDuracao(double minutos) {
+  final m = minutos.round();
+  if (m < 60) return '$m min';
+  return m % 60 == 0 ? '${m ~/ 60} h' : '${m ~/ 60} h ${(m % 60).toString().padLeft(2, '0')}';
+}

@@ -11920,6 +11920,1660 @@ class AvaliacoesReceitaCompanion extends UpdateCompanion<AvaliacaoReceita> {
   }
 }
 
+class $HabitosTable extends Habitos with TableInfo<$HabitosTable, Habito> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HabitosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _criadoEmMeta = const VerificationMeta(
+    'criadoEm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> criadoEm = GeneratedColumn<DateTime>(
+    'criado_em',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _atualizadoEmMeta = const VerificationMeta(
+    'atualizadoEm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> atualizadoEm = GeneratedColumn<DateTime>(
+    'atualizado_em',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _excluidoEmMeta = const VerificationMeta(
+    'excluidoEm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> excluidoEm = GeneratedColumn<DateTime>(
+    'excluido_em',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versaoMeta = const VerificationMeta('versao');
+  @override
+  late final GeneratedColumn<int> versao = GeneratedColumn<int>(
+    'versao',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _nomeMeta = const VerificationMeta('nome');
+  @override
+  late final GeneratedColumn<String> nome = GeneratedColumn<String>(
+    'nome',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _iconeMeta = const VerificationMeta('icone');
+  @override
+  late final GeneratedColumn<String> icone = GeneratedColumn<String>(
+    'icone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tipoMeta = const VerificationMeta('tipo');
+  @override
+  late final GeneratedColumn<String> tipo = GeneratedColumn<String>(
+    'tipo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unidadeMeta = const VerificationMeta(
+    'unidade',
+  );
+  @override
+  late final GeneratedColumn<String> unidade = GeneratedColumn<String>(
+    'unidade',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _metaMeta = const VerificationMeta('meta');
+  @override
+  late final GeneratedColumn<double> meta = GeneratedColumn<double>(
+    'meta',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _direcaoMeta = const VerificationMeta(
+    'direcao',
+  );
+  @override
+  late final GeneratedColumn<String> direcao = GeneratedColumn<String>(
+    'direcao',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('no_minimo'),
+  );
+  static const VerificationMeta _frequenciaMeta = const VerificationMeta(
+    'frequencia',
+  );
+  @override
+  late final GeneratedColumn<String> frequencia = GeneratedColumn<String>(
+    'frequencia',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('diaria'),
+  );
+  static const VerificationMeta _diasSemanaMeta = const VerificationMeta(
+    'diasSemana',
+  );
+  @override
+  late final GeneratedColumn<String> diasSemana = GeneratedColumn<String>(
+    'dias_semana',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _vezesSemanaMeta = const VerificationMeta(
+    'vezesSemana',
+  );
+  @override
+  late final GeneratedColumn<int> vezesSemana = GeneratedColumn<int>(
+    'vezes_semana',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fonteMeta = const VerificationMeta('fonte');
+  @override
+  late final GeneratedColumn<String> fonte = GeneratedColumn<String>(
+    'fonte',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('manual'),
+  );
+  static const VerificationMeta _modeloMeta = const VerificationMeta('modelo');
+  @override
+  late final GeneratedColumn<String> modelo = GeneratedColumn<String>(
+    'modelo',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _arquivadoEmMeta = const VerificationMeta(
+    'arquivadoEm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> arquivadoEm = GeneratedColumn<DateTime>(
+    'arquivado_em',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    criadoEm,
+    atualizadoEm,
+    excluidoEm,
+    versao,
+    nome,
+    icone,
+    tipo,
+    unidade,
+    meta,
+    direcao,
+    frequencia,
+    diasSemana,
+    vezesSemana,
+    fonte,
+    modelo,
+    arquivadoEm,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'habitos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Habito> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('criado_em')) {
+      context.handle(
+        _criadoEmMeta,
+        criadoEm.isAcceptableOrUnknown(data['criado_em']!, _criadoEmMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_criadoEmMeta);
+    }
+    if (data.containsKey('atualizado_em')) {
+      context.handle(
+        _atualizadoEmMeta,
+        atualizadoEm.isAcceptableOrUnknown(
+          data['atualizado_em']!,
+          _atualizadoEmMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_atualizadoEmMeta);
+    }
+    if (data.containsKey('excluido_em')) {
+      context.handle(
+        _excluidoEmMeta,
+        excluidoEm.isAcceptableOrUnknown(data['excluido_em']!, _excluidoEmMeta),
+      );
+    }
+    if (data.containsKey('versao')) {
+      context.handle(
+        _versaoMeta,
+        versao.isAcceptableOrUnknown(data['versao']!, _versaoMeta),
+      );
+    }
+    if (data.containsKey('nome')) {
+      context.handle(
+        _nomeMeta,
+        nome.isAcceptableOrUnknown(data['nome']!, _nomeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nomeMeta);
+    }
+    if (data.containsKey('icone')) {
+      context.handle(
+        _iconeMeta,
+        icone.isAcceptableOrUnknown(data['icone']!, _iconeMeta),
+      );
+    }
+    if (data.containsKey('tipo')) {
+      context.handle(
+        _tipoMeta,
+        tipo.isAcceptableOrUnknown(data['tipo']!, _tipoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tipoMeta);
+    }
+    if (data.containsKey('unidade')) {
+      context.handle(
+        _unidadeMeta,
+        unidade.isAcceptableOrUnknown(data['unidade']!, _unidadeMeta),
+      );
+    }
+    if (data.containsKey('meta')) {
+      context.handle(
+        _metaMeta,
+        meta.isAcceptableOrUnknown(data['meta']!, _metaMeta),
+      );
+    }
+    if (data.containsKey('direcao')) {
+      context.handle(
+        _direcaoMeta,
+        direcao.isAcceptableOrUnknown(data['direcao']!, _direcaoMeta),
+      );
+    }
+    if (data.containsKey('frequencia')) {
+      context.handle(
+        _frequenciaMeta,
+        frequencia.isAcceptableOrUnknown(data['frequencia']!, _frequenciaMeta),
+      );
+    }
+    if (data.containsKey('dias_semana')) {
+      context.handle(
+        _diasSemanaMeta,
+        diasSemana.isAcceptableOrUnknown(data['dias_semana']!, _diasSemanaMeta),
+      );
+    }
+    if (data.containsKey('vezes_semana')) {
+      context.handle(
+        _vezesSemanaMeta,
+        vezesSemana.isAcceptableOrUnknown(
+          data['vezes_semana']!,
+          _vezesSemanaMeta,
+        ),
+      );
+    }
+    if (data.containsKey('fonte')) {
+      context.handle(
+        _fonteMeta,
+        fonte.isAcceptableOrUnknown(data['fonte']!, _fonteMeta),
+      );
+    }
+    if (data.containsKey('modelo')) {
+      context.handle(
+        _modeloMeta,
+        modelo.isAcceptableOrUnknown(data['modelo']!, _modeloMeta),
+      );
+    }
+    if (data.containsKey('arquivado_em')) {
+      context.handle(
+        _arquivadoEmMeta,
+        arquivadoEm.isAcceptableOrUnknown(
+          data['arquivado_em']!,
+          _arquivadoEmMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Habito map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Habito(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      criadoEm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}criado_em'],
+      )!,
+      atualizadoEm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}atualizado_em'],
+      )!,
+      excluidoEm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}excluido_em'],
+      ),
+      versao: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}versao'],
+      )!,
+      nome: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nome'],
+      )!,
+      icone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icone'],
+      ),
+      tipo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tipo'],
+      )!,
+      unidade: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unidade'],
+      ),
+      meta: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}meta'],
+      ),
+      direcao: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}direcao'],
+      )!,
+      frequencia: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}frequencia'],
+      )!,
+      diasSemana: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dias_semana'],
+      )!,
+      vezesSemana: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}vezes_semana'],
+      ),
+      fonte: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fonte'],
+      )!,
+      modelo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}modelo'],
+      ),
+      arquivadoEm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}arquivado_em'],
+      ),
+    );
+  }
+
+  @override
+  $HabitosTable createAlias(String alias) {
+    return $HabitosTable(attachedDatabase, alias);
+  }
+}
+
+class Habito extends DataClass implements Insertable<Habito> {
+  final String id;
+  final DateTime criadoEm;
+  final DateTime atualizadoEm;
+  final DateTime? excluidoEm;
+  final int versao;
+  final String nome;
+  final String? icone;
+  final String tipo;
+  final String? unidade;
+  final double? meta;
+  final String direcao;
+  final String frequencia;
+  final String diasSemana;
+  final int? vezesSemana;
+  final String fonte;
+  final String? modelo;
+  final DateTime? arquivadoEm;
+  const Habito({
+    required this.id,
+    required this.criadoEm,
+    required this.atualizadoEm,
+    this.excluidoEm,
+    required this.versao,
+    required this.nome,
+    this.icone,
+    required this.tipo,
+    this.unidade,
+    this.meta,
+    required this.direcao,
+    required this.frequencia,
+    required this.diasSemana,
+    this.vezesSemana,
+    required this.fonte,
+    this.modelo,
+    this.arquivadoEm,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['criado_em'] = Variable<DateTime>(criadoEm);
+    map['atualizado_em'] = Variable<DateTime>(atualizadoEm);
+    if (!nullToAbsent || excluidoEm != null) {
+      map['excluido_em'] = Variable<DateTime>(excluidoEm);
+    }
+    map['versao'] = Variable<int>(versao);
+    map['nome'] = Variable<String>(nome);
+    if (!nullToAbsent || icone != null) {
+      map['icone'] = Variable<String>(icone);
+    }
+    map['tipo'] = Variable<String>(tipo);
+    if (!nullToAbsent || unidade != null) {
+      map['unidade'] = Variable<String>(unidade);
+    }
+    if (!nullToAbsent || meta != null) {
+      map['meta'] = Variable<double>(meta);
+    }
+    map['direcao'] = Variable<String>(direcao);
+    map['frequencia'] = Variable<String>(frequencia);
+    map['dias_semana'] = Variable<String>(diasSemana);
+    if (!nullToAbsent || vezesSemana != null) {
+      map['vezes_semana'] = Variable<int>(vezesSemana);
+    }
+    map['fonte'] = Variable<String>(fonte);
+    if (!nullToAbsent || modelo != null) {
+      map['modelo'] = Variable<String>(modelo);
+    }
+    if (!nullToAbsent || arquivadoEm != null) {
+      map['arquivado_em'] = Variable<DateTime>(arquivadoEm);
+    }
+    return map;
+  }
+
+  HabitosCompanion toCompanion(bool nullToAbsent) {
+    return HabitosCompanion(
+      id: Value(id),
+      criadoEm: Value(criadoEm),
+      atualizadoEm: Value(atualizadoEm),
+      excluidoEm: excluidoEm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(excluidoEm),
+      versao: Value(versao),
+      nome: Value(nome),
+      icone: icone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(icone),
+      tipo: Value(tipo),
+      unidade: unidade == null && nullToAbsent
+          ? const Value.absent()
+          : Value(unidade),
+      meta: meta == null && nullToAbsent ? const Value.absent() : Value(meta),
+      direcao: Value(direcao),
+      frequencia: Value(frequencia),
+      diasSemana: Value(diasSemana),
+      vezesSemana: vezesSemana == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vezesSemana),
+      fonte: Value(fonte),
+      modelo: modelo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(modelo),
+      arquivadoEm: arquivadoEm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(arquivadoEm),
+    );
+  }
+
+  factory Habito.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Habito(
+      id: serializer.fromJson<String>(json['id']),
+      criadoEm: serializer.fromJson<DateTime>(json['criadoEm']),
+      atualizadoEm: serializer.fromJson<DateTime>(json['atualizadoEm']),
+      excluidoEm: serializer.fromJson<DateTime?>(json['excluidoEm']),
+      versao: serializer.fromJson<int>(json['versao']),
+      nome: serializer.fromJson<String>(json['nome']),
+      icone: serializer.fromJson<String?>(json['icone']),
+      tipo: serializer.fromJson<String>(json['tipo']),
+      unidade: serializer.fromJson<String?>(json['unidade']),
+      meta: serializer.fromJson<double?>(json['meta']),
+      direcao: serializer.fromJson<String>(json['direcao']),
+      frequencia: serializer.fromJson<String>(json['frequencia']),
+      diasSemana: serializer.fromJson<String>(json['diasSemana']),
+      vezesSemana: serializer.fromJson<int?>(json['vezesSemana']),
+      fonte: serializer.fromJson<String>(json['fonte']),
+      modelo: serializer.fromJson<String?>(json['modelo']),
+      arquivadoEm: serializer.fromJson<DateTime?>(json['arquivadoEm']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'criadoEm': serializer.toJson<DateTime>(criadoEm),
+      'atualizadoEm': serializer.toJson<DateTime>(atualizadoEm),
+      'excluidoEm': serializer.toJson<DateTime?>(excluidoEm),
+      'versao': serializer.toJson<int>(versao),
+      'nome': serializer.toJson<String>(nome),
+      'icone': serializer.toJson<String?>(icone),
+      'tipo': serializer.toJson<String>(tipo),
+      'unidade': serializer.toJson<String?>(unidade),
+      'meta': serializer.toJson<double?>(meta),
+      'direcao': serializer.toJson<String>(direcao),
+      'frequencia': serializer.toJson<String>(frequencia),
+      'diasSemana': serializer.toJson<String>(diasSemana),
+      'vezesSemana': serializer.toJson<int?>(vezesSemana),
+      'fonte': serializer.toJson<String>(fonte),
+      'modelo': serializer.toJson<String?>(modelo),
+      'arquivadoEm': serializer.toJson<DateTime?>(arquivadoEm),
+    };
+  }
+
+  Habito copyWith({
+    String? id,
+    DateTime? criadoEm,
+    DateTime? atualizadoEm,
+    Value<DateTime?> excluidoEm = const Value.absent(),
+    int? versao,
+    String? nome,
+    Value<String?> icone = const Value.absent(),
+    String? tipo,
+    Value<String?> unidade = const Value.absent(),
+    Value<double?> meta = const Value.absent(),
+    String? direcao,
+    String? frequencia,
+    String? diasSemana,
+    Value<int?> vezesSemana = const Value.absent(),
+    String? fonte,
+    Value<String?> modelo = const Value.absent(),
+    Value<DateTime?> arquivadoEm = const Value.absent(),
+  }) => Habito(
+    id: id ?? this.id,
+    criadoEm: criadoEm ?? this.criadoEm,
+    atualizadoEm: atualizadoEm ?? this.atualizadoEm,
+    excluidoEm: excluidoEm.present ? excluidoEm.value : this.excluidoEm,
+    versao: versao ?? this.versao,
+    nome: nome ?? this.nome,
+    icone: icone.present ? icone.value : this.icone,
+    tipo: tipo ?? this.tipo,
+    unidade: unidade.present ? unidade.value : this.unidade,
+    meta: meta.present ? meta.value : this.meta,
+    direcao: direcao ?? this.direcao,
+    frequencia: frequencia ?? this.frequencia,
+    diasSemana: diasSemana ?? this.diasSemana,
+    vezesSemana: vezesSemana.present ? vezesSemana.value : this.vezesSemana,
+    fonte: fonte ?? this.fonte,
+    modelo: modelo.present ? modelo.value : this.modelo,
+    arquivadoEm: arquivadoEm.present ? arquivadoEm.value : this.arquivadoEm,
+  );
+  Habito copyWithCompanion(HabitosCompanion data) {
+    return Habito(
+      id: data.id.present ? data.id.value : this.id,
+      criadoEm: data.criadoEm.present ? data.criadoEm.value : this.criadoEm,
+      atualizadoEm: data.atualizadoEm.present
+          ? data.atualizadoEm.value
+          : this.atualizadoEm,
+      excluidoEm: data.excluidoEm.present
+          ? data.excluidoEm.value
+          : this.excluidoEm,
+      versao: data.versao.present ? data.versao.value : this.versao,
+      nome: data.nome.present ? data.nome.value : this.nome,
+      icone: data.icone.present ? data.icone.value : this.icone,
+      tipo: data.tipo.present ? data.tipo.value : this.tipo,
+      unidade: data.unidade.present ? data.unidade.value : this.unidade,
+      meta: data.meta.present ? data.meta.value : this.meta,
+      direcao: data.direcao.present ? data.direcao.value : this.direcao,
+      frequencia: data.frequencia.present
+          ? data.frequencia.value
+          : this.frequencia,
+      diasSemana: data.diasSemana.present
+          ? data.diasSemana.value
+          : this.diasSemana,
+      vezesSemana: data.vezesSemana.present
+          ? data.vezesSemana.value
+          : this.vezesSemana,
+      fonte: data.fonte.present ? data.fonte.value : this.fonte,
+      modelo: data.modelo.present ? data.modelo.value : this.modelo,
+      arquivadoEm: data.arquivadoEm.present
+          ? data.arquivadoEm.value
+          : this.arquivadoEm,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Habito(')
+          ..write('id: $id, ')
+          ..write('criadoEm: $criadoEm, ')
+          ..write('atualizadoEm: $atualizadoEm, ')
+          ..write('excluidoEm: $excluidoEm, ')
+          ..write('versao: $versao, ')
+          ..write('nome: $nome, ')
+          ..write('icone: $icone, ')
+          ..write('tipo: $tipo, ')
+          ..write('unidade: $unidade, ')
+          ..write('meta: $meta, ')
+          ..write('direcao: $direcao, ')
+          ..write('frequencia: $frequencia, ')
+          ..write('diasSemana: $diasSemana, ')
+          ..write('vezesSemana: $vezesSemana, ')
+          ..write('fonte: $fonte, ')
+          ..write('modelo: $modelo, ')
+          ..write('arquivadoEm: $arquivadoEm')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    criadoEm,
+    atualizadoEm,
+    excluidoEm,
+    versao,
+    nome,
+    icone,
+    tipo,
+    unidade,
+    meta,
+    direcao,
+    frequencia,
+    diasSemana,
+    vezesSemana,
+    fonte,
+    modelo,
+    arquivadoEm,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Habito &&
+          other.id == this.id &&
+          other.criadoEm == this.criadoEm &&
+          other.atualizadoEm == this.atualizadoEm &&
+          other.excluidoEm == this.excluidoEm &&
+          other.versao == this.versao &&
+          other.nome == this.nome &&
+          other.icone == this.icone &&
+          other.tipo == this.tipo &&
+          other.unidade == this.unidade &&
+          other.meta == this.meta &&
+          other.direcao == this.direcao &&
+          other.frequencia == this.frequencia &&
+          other.diasSemana == this.diasSemana &&
+          other.vezesSemana == this.vezesSemana &&
+          other.fonte == this.fonte &&
+          other.modelo == this.modelo &&
+          other.arquivadoEm == this.arquivadoEm);
+}
+
+class HabitosCompanion extends UpdateCompanion<Habito> {
+  final Value<String> id;
+  final Value<DateTime> criadoEm;
+  final Value<DateTime> atualizadoEm;
+  final Value<DateTime?> excluidoEm;
+  final Value<int> versao;
+  final Value<String> nome;
+  final Value<String?> icone;
+  final Value<String> tipo;
+  final Value<String?> unidade;
+  final Value<double?> meta;
+  final Value<String> direcao;
+  final Value<String> frequencia;
+  final Value<String> diasSemana;
+  final Value<int?> vezesSemana;
+  final Value<String> fonte;
+  final Value<String?> modelo;
+  final Value<DateTime?> arquivadoEm;
+  final Value<int> rowid;
+  const HabitosCompanion({
+    this.id = const Value.absent(),
+    this.criadoEm = const Value.absent(),
+    this.atualizadoEm = const Value.absent(),
+    this.excluidoEm = const Value.absent(),
+    this.versao = const Value.absent(),
+    this.nome = const Value.absent(),
+    this.icone = const Value.absent(),
+    this.tipo = const Value.absent(),
+    this.unidade = const Value.absent(),
+    this.meta = const Value.absent(),
+    this.direcao = const Value.absent(),
+    this.frequencia = const Value.absent(),
+    this.diasSemana = const Value.absent(),
+    this.vezesSemana = const Value.absent(),
+    this.fonte = const Value.absent(),
+    this.modelo = const Value.absent(),
+    this.arquivadoEm = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HabitosCompanion.insert({
+    required String id,
+    required DateTime criadoEm,
+    required DateTime atualizadoEm,
+    this.excluidoEm = const Value.absent(),
+    this.versao = const Value.absent(),
+    required String nome,
+    this.icone = const Value.absent(),
+    required String tipo,
+    this.unidade = const Value.absent(),
+    this.meta = const Value.absent(),
+    this.direcao = const Value.absent(),
+    this.frequencia = const Value.absent(),
+    this.diasSemana = const Value.absent(),
+    this.vezesSemana = const Value.absent(),
+    this.fonte = const Value.absent(),
+    this.modelo = const Value.absent(),
+    this.arquivadoEm = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       criadoEm = Value(criadoEm),
+       atualizadoEm = Value(atualizadoEm),
+       nome = Value(nome),
+       tipo = Value(tipo);
+  static Insertable<Habito> custom({
+    Expression<String>? id,
+    Expression<DateTime>? criadoEm,
+    Expression<DateTime>? atualizadoEm,
+    Expression<DateTime>? excluidoEm,
+    Expression<int>? versao,
+    Expression<String>? nome,
+    Expression<String>? icone,
+    Expression<String>? tipo,
+    Expression<String>? unidade,
+    Expression<double>? meta,
+    Expression<String>? direcao,
+    Expression<String>? frequencia,
+    Expression<String>? diasSemana,
+    Expression<int>? vezesSemana,
+    Expression<String>? fonte,
+    Expression<String>? modelo,
+    Expression<DateTime>? arquivadoEm,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (criadoEm != null) 'criado_em': criadoEm,
+      if (atualizadoEm != null) 'atualizado_em': atualizadoEm,
+      if (excluidoEm != null) 'excluido_em': excluidoEm,
+      if (versao != null) 'versao': versao,
+      if (nome != null) 'nome': nome,
+      if (icone != null) 'icone': icone,
+      if (tipo != null) 'tipo': tipo,
+      if (unidade != null) 'unidade': unidade,
+      if (meta != null) 'meta': meta,
+      if (direcao != null) 'direcao': direcao,
+      if (frequencia != null) 'frequencia': frequencia,
+      if (diasSemana != null) 'dias_semana': diasSemana,
+      if (vezesSemana != null) 'vezes_semana': vezesSemana,
+      if (fonte != null) 'fonte': fonte,
+      if (modelo != null) 'modelo': modelo,
+      if (arquivadoEm != null) 'arquivado_em': arquivadoEm,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HabitosCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? criadoEm,
+    Value<DateTime>? atualizadoEm,
+    Value<DateTime?>? excluidoEm,
+    Value<int>? versao,
+    Value<String>? nome,
+    Value<String?>? icone,
+    Value<String>? tipo,
+    Value<String?>? unidade,
+    Value<double?>? meta,
+    Value<String>? direcao,
+    Value<String>? frequencia,
+    Value<String>? diasSemana,
+    Value<int?>? vezesSemana,
+    Value<String>? fonte,
+    Value<String?>? modelo,
+    Value<DateTime?>? arquivadoEm,
+    Value<int>? rowid,
+  }) {
+    return HabitosCompanion(
+      id: id ?? this.id,
+      criadoEm: criadoEm ?? this.criadoEm,
+      atualizadoEm: atualizadoEm ?? this.atualizadoEm,
+      excluidoEm: excluidoEm ?? this.excluidoEm,
+      versao: versao ?? this.versao,
+      nome: nome ?? this.nome,
+      icone: icone ?? this.icone,
+      tipo: tipo ?? this.tipo,
+      unidade: unidade ?? this.unidade,
+      meta: meta ?? this.meta,
+      direcao: direcao ?? this.direcao,
+      frequencia: frequencia ?? this.frequencia,
+      diasSemana: diasSemana ?? this.diasSemana,
+      vezesSemana: vezesSemana ?? this.vezesSemana,
+      fonte: fonte ?? this.fonte,
+      modelo: modelo ?? this.modelo,
+      arquivadoEm: arquivadoEm ?? this.arquivadoEm,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (criadoEm.present) {
+      map['criado_em'] = Variable<DateTime>(criadoEm.value);
+    }
+    if (atualizadoEm.present) {
+      map['atualizado_em'] = Variable<DateTime>(atualizadoEm.value);
+    }
+    if (excluidoEm.present) {
+      map['excluido_em'] = Variable<DateTime>(excluidoEm.value);
+    }
+    if (versao.present) {
+      map['versao'] = Variable<int>(versao.value);
+    }
+    if (nome.present) {
+      map['nome'] = Variable<String>(nome.value);
+    }
+    if (icone.present) {
+      map['icone'] = Variable<String>(icone.value);
+    }
+    if (tipo.present) {
+      map['tipo'] = Variable<String>(tipo.value);
+    }
+    if (unidade.present) {
+      map['unidade'] = Variable<String>(unidade.value);
+    }
+    if (meta.present) {
+      map['meta'] = Variable<double>(meta.value);
+    }
+    if (direcao.present) {
+      map['direcao'] = Variable<String>(direcao.value);
+    }
+    if (frequencia.present) {
+      map['frequencia'] = Variable<String>(frequencia.value);
+    }
+    if (diasSemana.present) {
+      map['dias_semana'] = Variable<String>(diasSemana.value);
+    }
+    if (vezesSemana.present) {
+      map['vezes_semana'] = Variable<int>(vezesSemana.value);
+    }
+    if (fonte.present) {
+      map['fonte'] = Variable<String>(fonte.value);
+    }
+    if (modelo.present) {
+      map['modelo'] = Variable<String>(modelo.value);
+    }
+    if (arquivadoEm.present) {
+      map['arquivado_em'] = Variable<DateTime>(arquivadoEm.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HabitosCompanion(')
+          ..write('id: $id, ')
+          ..write('criadoEm: $criadoEm, ')
+          ..write('atualizadoEm: $atualizadoEm, ')
+          ..write('excluidoEm: $excluidoEm, ')
+          ..write('versao: $versao, ')
+          ..write('nome: $nome, ')
+          ..write('icone: $icone, ')
+          ..write('tipo: $tipo, ')
+          ..write('unidade: $unidade, ')
+          ..write('meta: $meta, ')
+          ..write('direcao: $direcao, ')
+          ..write('frequencia: $frequencia, ')
+          ..write('diasSemana: $diasSemana, ')
+          ..write('vezesSemana: $vezesSemana, ')
+          ..write('fonte: $fonte, ')
+          ..write('modelo: $modelo, ')
+          ..write('arquivadoEm: $arquivadoEm, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RegistrosHabitoTable extends RegistrosHabito
+    with TableInfo<$RegistrosHabitoTable, RegistroHabito> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RegistrosHabitoTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _criadoEmMeta = const VerificationMeta(
+    'criadoEm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> criadoEm = GeneratedColumn<DateTime>(
+    'criado_em',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _atualizadoEmMeta = const VerificationMeta(
+    'atualizadoEm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> atualizadoEm = GeneratedColumn<DateTime>(
+    'atualizado_em',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _excluidoEmMeta = const VerificationMeta(
+    'excluidoEm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> excluidoEm = GeneratedColumn<DateTime>(
+    'excluido_em',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versaoMeta = const VerificationMeta('versao');
+  @override
+  late final GeneratedColumn<int> versao = GeneratedColumn<int>(
+    'versao',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _habitoIdMeta = const VerificationMeta(
+    'habitoId',
+  );
+  @override
+  late final GeneratedColumn<String> habitoId = GeneratedColumn<String>(
+    'habito_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES habitos (id)',
+    ),
+  );
+  static const VerificationMeta _dataLocalMeta = const VerificationMeta(
+    'dataLocal',
+  );
+  @override
+  late final GeneratedColumn<String> dataLocal = GeneratedColumn<String>(
+    'data_local',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valorMeta = const VerificationMeta('valor');
+  @override
+  late final GeneratedColumn<double> valor = GeneratedColumn<double>(
+    'valor',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _metaVigenteMeta = const VerificationMeta(
+    'metaVigente',
+  );
+  @override
+  late final GeneratedColumn<double> metaVigente = GeneratedColumn<double>(
+    'meta_vigente',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _origemMeta = const VerificationMeta('origem');
+  @override
+  late final GeneratedColumn<String> origem = GeneratedColumn<String>(
+    'origem',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('usuario'),
+  );
+  static const VerificationMeta _instanteMeta = const VerificationMeta(
+    'instante',
+  );
+  @override
+  late final GeneratedColumn<DateTime> instante = GeneratedColumn<DateTime>(
+    'instante',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fusoMeta = const VerificationMeta('fuso');
+  @override
+  late final GeneratedColumn<String> fuso = GeneratedColumn<String>(
+    'fuso',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    criadoEm,
+    atualizadoEm,
+    excluidoEm,
+    versao,
+    habitoId,
+    dataLocal,
+    valor,
+    metaVigente,
+    origem,
+    instante,
+    fuso,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'registros_habito';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RegistroHabito> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('criado_em')) {
+      context.handle(
+        _criadoEmMeta,
+        criadoEm.isAcceptableOrUnknown(data['criado_em']!, _criadoEmMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_criadoEmMeta);
+    }
+    if (data.containsKey('atualizado_em')) {
+      context.handle(
+        _atualizadoEmMeta,
+        atualizadoEm.isAcceptableOrUnknown(
+          data['atualizado_em']!,
+          _atualizadoEmMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_atualizadoEmMeta);
+    }
+    if (data.containsKey('excluido_em')) {
+      context.handle(
+        _excluidoEmMeta,
+        excluidoEm.isAcceptableOrUnknown(data['excluido_em']!, _excluidoEmMeta),
+      );
+    }
+    if (data.containsKey('versao')) {
+      context.handle(
+        _versaoMeta,
+        versao.isAcceptableOrUnknown(data['versao']!, _versaoMeta),
+      );
+    }
+    if (data.containsKey('habito_id')) {
+      context.handle(
+        _habitoIdMeta,
+        habitoId.isAcceptableOrUnknown(data['habito_id']!, _habitoIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_habitoIdMeta);
+    }
+    if (data.containsKey('data_local')) {
+      context.handle(
+        _dataLocalMeta,
+        dataLocal.isAcceptableOrUnknown(data['data_local']!, _dataLocalMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dataLocalMeta);
+    }
+    if (data.containsKey('valor')) {
+      context.handle(
+        _valorMeta,
+        valor.isAcceptableOrUnknown(data['valor']!, _valorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valorMeta);
+    }
+    if (data.containsKey('meta_vigente')) {
+      context.handle(
+        _metaVigenteMeta,
+        metaVigente.isAcceptableOrUnknown(
+          data['meta_vigente']!,
+          _metaVigenteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('origem')) {
+      context.handle(
+        _origemMeta,
+        origem.isAcceptableOrUnknown(data['origem']!, _origemMeta),
+      );
+    }
+    if (data.containsKey('instante')) {
+      context.handle(
+        _instanteMeta,
+        instante.isAcceptableOrUnknown(data['instante']!, _instanteMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_instanteMeta);
+    }
+    if (data.containsKey('fuso')) {
+      context.handle(
+        _fusoMeta,
+        fuso.isAcceptableOrUnknown(data['fuso']!, _fusoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fusoMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RegistroHabito map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RegistroHabito(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      criadoEm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}criado_em'],
+      )!,
+      atualizadoEm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}atualizado_em'],
+      )!,
+      excluidoEm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}excluido_em'],
+      ),
+      versao: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}versao'],
+      )!,
+      habitoId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}habito_id'],
+      )!,
+      dataLocal: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}data_local'],
+      )!,
+      valor: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}valor'],
+      )!,
+      metaVigente: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}meta_vigente'],
+      ),
+      origem: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origem'],
+      )!,
+      instante: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}instante'],
+      )!,
+      fuso: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fuso'],
+      )!,
+    );
+  }
+
+  @override
+  $RegistrosHabitoTable createAlias(String alias) {
+    return $RegistrosHabitoTable(attachedDatabase, alias);
+  }
+}
+
+class RegistroHabito extends DataClass implements Insertable<RegistroHabito> {
+  final String id;
+  final DateTime criadoEm;
+  final DateTime atualizadoEm;
+  final DateTime? excluidoEm;
+  final int versao;
+  final String habitoId;
+  final String dataLocal;
+  final double valor;
+  final double? metaVigente;
+  final String origem;
+  final DateTime instante;
+  final String fuso;
+  const RegistroHabito({
+    required this.id,
+    required this.criadoEm,
+    required this.atualizadoEm,
+    this.excluidoEm,
+    required this.versao,
+    required this.habitoId,
+    required this.dataLocal,
+    required this.valor,
+    this.metaVigente,
+    required this.origem,
+    required this.instante,
+    required this.fuso,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['criado_em'] = Variable<DateTime>(criadoEm);
+    map['atualizado_em'] = Variable<DateTime>(atualizadoEm);
+    if (!nullToAbsent || excluidoEm != null) {
+      map['excluido_em'] = Variable<DateTime>(excluidoEm);
+    }
+    map['versao'] = Variable<int>(versao);
+    map['habito_id'] = Variable<String>(habitoId);
+    map['data_local'] = Variable<String>(dataLocal);
+    map['valor'] = Variable<double>(valor);
+    if (!nullToAbsent || metaVigente != null) {
+      map['meta_vigente'] = Variable<double>(metaVigente);
+    }
+    map['origem'] = Variable<String>(origem);
+    map['instante'] = Variable<DateTime>(instante);
+    map['fuso'] = Variable<String>(fuso);
+    return map;
+  }
+
+  RegistrosHabitoCompanion toCompanion(bool nullToAbsent) {
+    return RegistrosHabitoCompanion(
+      id: Value(id),
+      criadoEm: Value(criadoEm),
+      atualizadoEm: Value(atualizadoEm),
+      excluidoEm: excluidoEm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(excluidoEm),
+      versao: Value(versao),
+      habitoId: Value(habitoId),
+      dataLocal: Value(dataLocal),
+      valor: Value(valor),
+      metaVigente: metaVigente == null && nullToAbsent
+          ? const Value.absent()
+          : Value(metaVigente),
+      origem: Value(origem),
+      instante: Value(instante),
+      fuso: Value(fuso),
+    );
+  }
+
+  factory RegistroHabito.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RegistroHabito(
+      id: serializer.fromJson<String>(json['id']),
+      criadoEm: serializer.fromJson<DateTime>(json['criadoEm']),
+      atualizadoEm: serializer.fromJson<DateTime>(json['atualizadoEm']),
+      excluidoEm: serializer.fromJson<DateTime?>(json['excluidoEm']),
+      versao: serializer.fromJson<int>(json['versao']),
+      habitoId: serializer.fromJson<String>(json['habitoId']),
+      dataLocal: serializer.fromJson<String>(json['dataLocal']),
+      valor: serializer.fromJson<double>(json['valor']),
+      metaVigente: serializer.fromJson<double?>(json['metaVigente']),
+      origem: serializer.fromJson<String>(json['origem']),
+      instante: serializer.fromJson<DateTime>(json['instante']),
+      fuso: serializer.fromJson<String>(json['fuso']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'criadoEm': serializer.toJson<DateTime>(criadoEm),
+      'atualizadoEm': serializer.toJson<DateTime>(atualizadoEm),
+      'excluidoEm': serializer.toJson<DateTime?>(excluidoEm),
+      'versao': serializer.toJson<int>(versao),
+      'habitoId': serializer.toJson<String>(habitoId),
+      'dataLocal': serializer.toJson<String>(dataLocal),
+      'valor': serializer.toJson<double>(valor),
+      'metaVigente': serializer.toJson<double?>(metaVigente),
+      'origem': serializer.toJson<String>(origem),
+      'instante': serializer.toJson<DateTime>(instante),
+      'fuso': serializer.toJson<String>(fuso),
+    };
+  }
+
+  RegistroHabito copyWith({
+    String? id,
+    DateTime? criadoEm,
+    DateTime? atualizadoEm,
+    Value<DateTime?> excluidoEm = const Value.absent(),
+    int? versao,
+    String? habitoId,
+    String? dataLocal,
+    double? valor,
+    Value<double?> metaVigente = const Value.absent(),
+    String? origem,
+    DateTime? instante,
+    String? fuso,
+  }) => RegistroHabito(
+    id: id ?? this.id,
+    criadoEm: criadoEm ?? this.criadoEm,
+    atualizadoEm: atualizadoEm ?? this.atualizadoEm,
+    excluidoEm: excluidoEm.present ? excluidoEm.value : this.excluidoEm,
+    versao: versao ?? this.versao,
+    habitoId: habitoId ?? this.habitoId,
+    dataLocal: dataLocal ?? this.dataLocal,
+    valor: valor ?? this.valor,
+    metaVigente: metaVigente.present ? metaVigente.value : this.metaVigente,
+    origem: origem ?? this.origem,
+    instante: instante ?? this.instante,
+    fuso: fuso ?? this.fuso,
+  );
+  RegistroHabito copyWithCompanion(RegistrosHabitoCompanion data) {
+    return RegistroHabito(
+      id: data.id.present ? data.id.value : this.id,
+      criadoEm: data.criadoEm.present ? data.criadoEm.value : this.criadoEm,
+      atualizadoEm: data.atualizadoEm.present
+          ? data.atualizadoEm.value
+          : this.atualizadoEm,
+      excluidoEm: data.excluidoEm.present
+          ? data.excluidoEm.value
+          : this.excluidoEm,
+      versao: data.versao.present ? data.versao.value : this.versao,
+      habitoId: data.habitoId.present ? data.habitoId.value : this.habitoId,
+      dataLocal: data.dataLocal.present ? data.dataLocal.value : this.dataLocal,
+      valor: data.valor.present ? data.valor.value : this.valor,
+      metaVigente: data.metaVigente.present
+          ? data.metaVigente.value
+          : this.metaVigente,
+      origem: data.origem.present ? data.origem.value : this.origem,
+      instante: data.instante.present ? data.instante.value : this.instante,
+      fuso: data.fuso.present ? data.fuso.value : this.fuso,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RegistroHabito(')
+          ..write('id: $id, ')
+          ..write('criadoEm: $criadoEm, ')
+          ..write('atualizadoEm: $atualizadoEm, ')
+          ..write('excluidoEm: $excluidoEm, ')
+          ..write('versao: $versao, ')
+          ..write('habitoId: $habitoId, ')
+          ..write('dataLocal: $dataLocal, ')
+          ..write('valor: $valor, ')
+          ..write('metaVigente: $metaVigente, ')
+          ..write('origem: $origem, ')
+          ..write('instante: $instante, ')
+          ..write('fuso: $fuso')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    criadoEm,
+    atualizadoEm,
+    excluidoEm,
+    versao,
+    habitoId,
+    dataLocal,
+    valor,
+    metaVigente,
+    origem,
+    instante,
+    fuso,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RegistroHabito &&
+          other.id == this.id &&
+          other.criadoEm == this.criadoEm &&
+          other.atualizadoEm == this.atualizadoEm &&
+          other.excluidoEm == this.excluidoEm &&
+          other.versao == this.versao &&
+          other.habitoId == this.habitoId &&
+          other.dataLocal == this.dataLocal &&
+          other.valor == this.valor &&
+          other.metaVigente == this.metaVigente &&
+          other.origem == this.origem &&
+          other.instante == this.instante &&
+          other.fuso == this.fuso);
+}
+
+class RegistrosHabitoCompanion extends UpdateCompanion<RegistroHabito> {
+  final Value<String> id;
+  final Value<DateTime> criadoEm;
+  final Value<DateTime> atualizadoEm;
+  final Value<DateTime?> excluidoEm;
+  final Value<int> versao;
+  final Value<String> habitoId;
+  final Value<String> dataLocal;
+  final Value<double> valor;
+  final Value<double?> metaVigente;
+  final Value<String> origem;
+  final Value<DateTime> instante;
+  final Value<String> fuso;
+  final Value<int> rowid;
+  const RegistrosHabitoCompanion({
+    this.id = const Value.absent(),
+    this.criadoEm = const Value.absent(),
+    this.atualizadoEm = const Value.absent(),
+    this.excluidoEm = const Value.absent(),
+    this.versao = const Value.absent(),
+    this.habitoId = const Value.absent(),
+    this.dataLocal = const Value.absent(),
+    this.valor = const Value.absent(),
+    this.metaVigente = const Value.absent(),
+    this.origem = const Value.absent(),
+    this.instante = const Value.absent(),
+    this.fuso = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RegistrosHabitoCompanion.insert({
+    required String id,
+    required DateTime criadoEm,
+    required DateTime atualizadoEm,
+    this.excluidoEm = const Value.absent(),
+    this.versao = const Value.absent(),
+    required String habitoId,
+    required String dataLocal,
+    required double valor,
+    this.metaVigente = const Value.absent(),
+    this.origem = const Value.absent(),
+    required DateTime instante,
+    required String fuso,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       criadoEm = Value(criadoEm),
+       atualizadoEm = Value(atualizadoEm),
+       habitoId = Value(habitoId),
+       dataLocal = Value(dataLocal),
+       valor = Value(valor),
+       instante = Value(instante),
+       fuso = Value(fuso);
+  static Insertable<RegistroHabito> custom({
+    Expression<String>? id,
+    Expression<DateTime>? criadoEm,
+    Expression<DateTime>? atualizadoEm,
+    Expression<DateTime>? excluidoEm,
+    Expression<int>? versao,
+    Expression<String>? habitoId,
+    Expression<String>? dataLocal,
+    Expression<double>? valor,
+    Expression<double>? metaVigente,
+    Expression<String>? origem,
+    Expression<DateTime>? instante,
+    Expression<String>? fuso,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (criadoEm != null) 'criado_em': criadoEm,
+      if (atualizadoEm != null) 'atualizado_em': atualizadoEm,
+      if (excluidoEm != null) 'excluido_em': excluidoEm,
+      if (versao != null) 'versao': versao,
+      if (habitoId != null) 'habito_id': habitoId,
+      if (dataLocal != null) 'data_local': dataLocal,
+      if (valor != null) 'valor': valor,
+      if (metaVigente != null) 'meta_vigente': metaVigente,
+      if (origem != null) 'origem': origem,
+      if (instante != null) 'instante': instante,
+      if (fuso != null) 'fuso': fuso,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RegistrosHabitoCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? criadoEm,
+    Value<DateTime>? atualizadoEm,
+    Value<DateTime?>? excluidoEm,
+    Value<int>? versao,
+    Value<String>? habitoId,
+    Value<String>? dataLocal,
+    Value<double>? valor,
+    Value<double?>? metaVigente,
+    Value<String>? origem,
+    Value<DateTime>? instante,
+    Value<String>? fuso,
+    Value<int>? rowid,
+  }) {
+    return RegistrosHabitoCompanion(
+      id: id ?? this.id,
+      criadoEm: criadoEm ?? this.criadoEm,
+      atualizadoEm: atualizadoEm ?? this.atualizadoEm,
+      excluidoEm: excluidoEm ?? this.excluidoEm,
+      versao: versao ?? this.versao,
+      habitoId: habitoId ?? this.habitoId,
+      dataLocal: dataLocal ?? this.dataLocal,
+      valor: valor ?? this.valor,
+      metaVigente: metaVigente ?? this.metaVigente,
+      origem: origem ?? this.origem,
+      instante: instante ?? this.instante,
+      fuso: fuso ?? this.fuso,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (criadoEm.present) {
+      map['criado_em'] = Variable<DateTime>(criadoEm.value);
+    }
+    if (atualizadoEm.present) {
+      map['atualizado_em'] = Variable<DateTime>(atualizadoEm.value);
+    }
+    if (excluidoEm.present) {
+      map['excluido_em'] = Variable<DateTime>(excluidoEm.value);
+    }
+    if (versao.present) {
+      map['versao'] = Variable<int>(versao.value);
+    }
+    if (habitoId.present) {
+      map['habito_id'] = Variable<String>(habitoId.value);
+    }
+    if (dataLocal.present) {
+      map['data_local'] = Variable<String>(dataLocal.value);
+    }
+    if (valor.present) {
+      map['valor'] = Variable<double>(valor.value);
+    }
+    if (metaVigente.present) {
+      map['meta_vigente'] = Variable<double>(metaVigente.value);
+    }
+    if (origem.present) {
+      map['origem'] = Variable<String>(origem.value);
+    }
+    if (instante.present) {
+      map['instante'] = Variable<DateTime>(instante.value);
+    }
+    if (fuso.present) {
+      map['fuso'] = Variable<String>(fuso.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RegistrosHabitoCompanion(')
+          ..write('id: $id, ')
+          ..write('criadoEm: $criadoEm, ')
+          ..write('atualizadoEm: $atualizadoEm, ')
+          ..write('excluidoEm: $excluidoEm, ')
+          ..write('versao: $versao, ')
+          ..write('habitoId: $habitoId, ')
+          ..write('dataLocal: $dataLocal, ')
+          ..write('valor: $valor, ')
+          ..write('metaVigente: $metaVigente, ')
+          ..write('origem: $origem, ')
+          ..write('instante: $instante, ')
+          ..write('fuso: $fuso, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$Banco extends GeneratedDatabase {
   _$Banco(QueryExecutor e) : super(e);
   $BancoManager get managers => $BancoManager(this);
@@ -11943,6 +13597,10 @@ abstract class _$Banco extends GeneratedDatabase {
   late final $PreferenciasTable preferencias = $PreferenciasTable(this);
   late final $AvaliacoesReceitaTable avaliacoesReceita =
       $AvaliacoesReceitaTable(this);
+  late final $HabitosTable habitos = $HabitosTable(this);
+  late final $RegistrosHabitoTable registrosHabito = $RegistrosHabitoTable(
+    this,
+  );
   late final Index vinculoHcId = Index(
     'vinculo_hc_id',
     'CREATE UNIQUE INDEX vinculo_hc_id ON vinculos_hc (hc_id)',
@@ -12003,6 +13661,10 @@ abstract class _$Banco extends GeneratedDatabase {
     'avaliacao_receita_chave',
     'CREATE INDEX avaliacao_receita_chave ON avaliacoes_receita (receita_id, tipo_refeicao, data_local)',
   );
+  late final Index registroHabitoChave = Index(
+    'registro_habito_chave',
+    'CREATE INDEX registro_habito_chave ON registros_habito (habito_id, data_local)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -12025,6 +13687,8 @@ abstract class _$Banco extends GeneratedDatabase {
     ingredientesReceita,
     preferencias,
     avaliacoesReceita,
+    habitos,
+    registrosHabito,
     vinculoHcId,
     alimentoCodigoBarras,
     alimentoNome,
@@ -12040,6 +13704,7 @@ abstract class _$Banco extends GeneratedDatabase {
     receitaNome,
     ingredienteReceitaReceita,
     avaliacaoReceitaChave,
+    registroHabitoChave,
   ];
   @override
   DriftDatabaseOptions get options =>
@@ -19813,6 +21478,1005 @@ typedef $$AvaliacoesReceitaTableProcessedTableManager =
       AvaliacaoReceita,
       PrefetchHooks Function({bool receitaId})
     >;
+typedef $$HabitosTableCreateCompanionBuilder = HabitosCompanion Function({
+  required String id,
+  required DateTime criadoEm,
+  required DateTime atualizadoEm,
+  Value<DateTime?> excluidoEm,
+  Value<int> versao,
+  required String nome,
+  Value<String?> icone,
+  required String tipo,
+  Value<String?> unidade,
+  Value<double?> meta,
+  Value<String> direcao,
+  Value<String> frequencia,
+  Value<String> diasSemana,
+  Value<int?> vezesSemana,
+  Value<String> fonte,
+  Value<String?> modelo,
+  Value<DateTime?> arquivadoEm,
+  Value<int> rowid,
+});
+typedef $$HabitosTableUpdateCompanionBuilder = HabitosCompanion Function({
+  Value<String> id,
+  Value<DateTime> criadoEm,
+  Value<DateTime> atualizadoEm,
+  Value<DateTime?> excluidoEm,
+  Value<int> versao,
+  Value<String> nome,
+  Value<String?> icone,
+  Value<String> tipo,
+  Value<String?> unidade,
+  Value<double?> meta,
+  Value<String> direcao,
+  Value<String> frequencia,
+  Value<String> diasSemana,
+  Value<int?> vezesSemana,
+  Value<String> fonte,
+  Value<String?> modelo,
+  Value<DateTime?> arquivadoEm,
+  Value<int> rowid,
+});
+
+final class $$HabitosTableReferences
+    extends BaseReferences<_$Banco, $HabitosTable, Habito> {
+  $$HabitosTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$RegistrosHabitoTable, List<RegistroHabito>>
+  _registrosHabitoRefsTable(_$Banco db) => MultiTypedResultKey.fromTable(
+    db.registrosHabito,
+    aliasName: 'habitos__id__registros_habito__habito_id',
+  );
+
+  $$RegistrosHabitoTableProcessedTableManager get registrosHabitoRefs {
+    final manager = $$RegistrosHabitoTableTableManager(
+      $_db,
+      $_db.registrosHabito,
+    ).filter((f) => f.habitoId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _registrosHabitoRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$HabitosTableFilterComposer extends Composer<_$Banco, $HabitosTable> {
+  $$HabitosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get criadoEm => $composableBuilder(
+    column: $table.criadoEm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get atualizadoEm => $composableBuilder(
+    column: $table.atualizadoEm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get excluidoEm => $composableBuilder(
+    column: $table.excluidoEm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get versao => $composableBuilder(
+    column: $table.versao,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nome => $composableBuilder(
+    column: $table.nome,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get icone => $composableBuilder(
+    column: $table.icone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unidade => $composableBuilder(
+    column: $table.unidade,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get meta => $composableBuilder(
+    column: $table.meta,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get direcao => $composableBuilder(
+    column: $table.direcao,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get frequencia => $composableBuilder(
+    column: $table.frequencia,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get diasSemana => $composableBuilder(
+    column: $table.diasSemana,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get vezesSemana => $composableBuilder(
+    column: $table.vezesSemana,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fonte => $composableBuilder(
+    column: $table.fonte,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get modelo => $composableBuilder(
+    column: $table.modelo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get arquivadoEm => $composableBuilder(
+    column: $table.arquivadoEm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> registrosHabitoRefs(
+    Expression<bool> Function($$RegistrosHabitoTableFilterComposer f) f,
+  ) {
+    final $$RegistrosHabitoTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.registrosHabito,
+      getReferencedColumn: (t) => t.habitoId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RegistrosHabitoTableFilterComposer(
+            $db: $db,
+            $table: $db.registrosHabito,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$HabitosTableOrderingComposer extends Composer<_$Banco, $HabitosTable> {
+  $$HabitosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get criadoEm => $composableBuilder(
+    column: $table.criadoEm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get atualizadoEm => $composableBuilder(
+    column: $table.atualizadoEm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get excluidoEm => $composableBuilder(
+    column: $table.excluidoEm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get versao => $composableBuilder(
+    column: $table.versao,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nome => $composableBuilder(
+    column: $table.nome,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get icone => $composableBuilder(
+    column: $table.icone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unidade => $composableBuilder(
+    column: $table.unidade,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get meta => $composableBuilder(
+    column: $table.meta,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get direcao => $composableBuilder(
+    column: $table.direcao,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get frequencia => $composableBuilder(
+    column: $table.frequencia,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get diasSemana => $composableBuilder(
+    column: $table.diasSemana,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get vezesSemana => $composableBuilder(
+    column: $table.vezesSemana,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fonte => $composableBuilder(
+    column: $table.fonte,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get modelo => $composableBuilder(
+    column: $table.modelo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get arquivadoEm => $composableBuilder(
+    column: $table.arquivadoEm,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HabitosTableAnnotationComposer
+    extends Composer<_$Banco, $HabitosTable> {
+  $$HabitosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get criadoEm =>
+      $composableBuilder(column: $table.criadoEm, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get atualizadoEm => $composableBuilder(
+    column: $table.atualizadoEm,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get excluidoEm => $composableBuilder(
+    column: $table.excluidoEm,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get versao =>
+      $composableBuilder(column: $table.versao, builder: (column) => column);
+
+  GeneratedColumn<String> get nome =>
+      $composableBuilder(column: $table.nome, builder: (column) => column);
+
+  GeneratedColumn<String> get icone =>
+      $composableBuilder(column: $table.icone, builder: (column) => column);
+
+  GeneratedColumn<String> get tipo =>
+      $composableBuilder(column: $table.tipo, builder: (column) => column);
+
+  GeneratedColumn<String> get unidade =>
+      $composableBuilder(column: $table.unidade, builder: (column) => column);
+
+  GeneratedColumn<double> get meta =>
+      $composableBuilder(column: $table.meta, builder: (column) => column);
+
+  GeneratedColumn<String> get direcao =>
+      $composableBuilder(column: $table.direcao, builder: (column) => column);
+
+  GeneratedColumn<String> get frequencia => $composableBuilder(
+    column: $table.frequencia,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get diasSemana => $composableBuilder(
+    column: $table.diasSemana,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get vezesSemana => $composableBuilder(
+    column: $table.vezesSemana,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get fonte =>
+      $composableBuilder(column: $table.fonte, builder: (column) => column);
+
+  GeneratedColumn<String> get modelo =>
+      $composableBuilder(column: $table.modelo, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get arquivadoEm => $composableBuilder(
+    column: $table.arquivadoEm,
+    builder: (column) => column,
+  );
+
+  Expression<T> registrosHabitoRefs<T extends Object>(
+    Expression<T> Function($$RegistrosHabitoTableAnnotationComposer a) f,
+  ) {
+    final $$RegistrosHabitoTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.registrosHabito,
+      getReferencedColumn: (t) => t.habitoId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RegistrosHabitoTableAnnotationComposer(
+            $db: $db,
+            $table: $db.registrosHabito,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$HabitosTableTableManager
+    extends
+        RootTableManager<
+          _$Banco,
+          $HabitosTable,
+          Habito,
+          $$HabitosTableFilterComposer,
+          $$HabitosTableOrderingComposer,
+          $$HabitosTableAnnotationComposer,
+          $$HabitosTableCreateCompanionBuilder,
+          $$HabitosTableUpdateCompanionBuilder,
+          (Habito, $$HabitosTableReferences),
+          Habito,
+          PrefetchHooks Function({bool registrosHabitoRefs})
+        > {
+  $$HabitosTableTableManager(_$Banco db, $HabitosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HabitosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HabitosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HabitosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> criadoEm = const Value.absent(),
+                Value<DateTime> atualizadoEm = const Value.absent(),
+                Value<DateTime?> excluidoEm = const Value.absent(),
+                Value<int> versao = const Value.absent(),
+                Value<String> nome = const Value.absent(),
+                Value<String?> icone = const Value.absent(),
+                Value<String> tipo = const Value.absent(),
+                Value<String?> unidade = const Value.absent(),
+                Value<double?> meta = const Value.absent(),
+                Value<String> direcao = const Value.absent(),
+                Value<String> frequencia = const Value.absent(),
+                Value<String> diasSemana = const Value.absent(),
+                Value<int?> vezesSemana = const Value.absent(),
+                Value<String> fonte = const Value.absent(),
+                Value<String?> modelo = const Value.absent(),
+                Value<DateTime?> arquivadoEm = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HabitosCompanion(
+                id: id,
+                criadoEm: criadoEm,
+                atualizadoEm: atualizadoEm,
+                excluidoEm: excluidoEm,
+                versao: versao,
+                nome: nome,
+                icone: icone,
+                tipo: tipo,
+                unidade: unidade,
+                meta: meta,
+                direcao: direcao,
+                frequencia: frequencia,
+                diasSemana: diasSemana,
+                vezesSemana: vezesSemana,
+                fonte: fonte,
+                modelo: modelo,
+                arquivadoEm: arquivadoEm,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime criadoEm,
+                required DateTime atualizadoEm,
+                Value<DateTime?> excluidoEm = const Value.absent(),
+                Value<int> versao = const Value.absent(),
+                required String nome,
+                Value<String?> icone = const Value.absent(),
+                required String tipo,
+                Value<String?> unidade = const Value.absent(),
+                Value<double?> meta = const Value.absent(),
+                Value<String> direcao = const Value.absent(),
+                Value<String> frequencia = const Value.absent(),
+                Value<String> diasSemana = const Value.absent(),
+                Value<int?> vezesSemana = const Value.absent(),
+                Value<String> fonte = const Value.absent(),
+                Value<String?> modelo = const Value.absent(),
+                Value<DateTime?> arquivadoEm = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HabitosCompanion.insert(
+                id: id,
+                criadoEm: criadoEm,
+                atualizadoEm: atualizadoEm,
+                excluidoEm: excluidoEm,
+                versao: versao,
+                nome: nome,
+                icone: icone,
+                tipo: tipo,
+                unidade: unidade,
+                meta: meta,
+                direcao: direcao,
+                frequencia: frequencia,
+                diasSemana: diasSemana,
+                vezesSemana: vezesSemana,
+                fonte: fonte,
+                modelo: modelo,
+                arquivadoEm: arquivadoEm,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$HabitosTable, Habito>(table),
+                  $$HabitosTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({registrosHabitoRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (registrosHabitoRefs) db.registrosHabito,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (registrosHabitoRefs)
+                    await $_getPrefetchedDataByColumns<
+                      Habito,
+                      $HabitosTable,
+                      RegistroHabito,
+                      $RegistrosHabitoTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$HabitosTableReferences
+                          ._registrosHabitoRefsTable(db),
+                      managerFromTypedResult: (p0) => $$HabitosTableReferences(
+                        db,
+                        table,
+                        p0,
+                      ).registrosHabitoRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'habito_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$HabitosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Banco,
+      $HabitosTable,
+      Habito,
+      $$HabitosTableFilterComposer,
+      $$HabitosTableOrderingComposer,
+      $$HabitosTableAnnotationComposer,
+      $$HabitosTableCreateCompanionBuilder,
+      $$HabitosTableUpdateCompanionBuilder,
+      (Habito, $$HabitosTableReferences),
+      Habito,
+      PrefetchHooks Function({bool registrosHabitoRefs})
+    >;
+typedef $$RegistrosHabitoTableCreateCompanionBuilder =
+    RegistrosHabitoCompanion Function({
+      required String id,
+      required DateTime criadoEm,
+      required DateTime atualizadoEm,
+      Value<DateTime?> excluidoEm,
+      Value<int> versao,
+      required String habitoId,
+      required String dataLocal,
+      required double valor,
+      Value<double?> metaVigente,
+      Value<String> origem,
+      required DateTime instante,
+      required String fuso,
+      Value<int> rowid,
+    });
+typedef $$RegistrosHabitoTableUpdateCompanionBuilder =
+    RegistrosHabitoCompanion Function({
+      Value<String> id,
+      Value<DateTime> criadoEm,
+      Value<DateTime> atualizadoEm,
+      Value<DateTime?> excluidoEm,
+      Value<int> versao,
+      Value<String> habitoId,
+      Value<String> dataLocal,
+      Value<double> valor,
+      Value<double?> metaVigente,
+      Value<String> origem,
+      Value<DateTime> instante,
+      Value<String> fuso,
+      Value<int> rowid,
+    });
+
+final class $$RegistrosHabitoTableReferences
+    extends BaseReferences<_$Banco, $RegistrosHabitoTable, RegistroHabito> {
+  $$RegistrosHabitoTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $HabitosTable _habitoIdTable(_$Banco db) =>
+      db.habitos.createAlias('registros_habito__habito_id__habitos__id');
+
+  $$HabitosTableProcessedTableManager get habitoId {
+    final $_column = $_itemColumn<String>('habito_id')!;
+
+    final manager = $$HabitosTableTableManager(
+      $_db,
+      $_db.habitos,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_habitoIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$RegistrosHabitoTableFilterComposer
+    extends Composer<_$Banco, $RegistrosHabitoTable> {
+  $$RegistrosHabitoTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get criadoEm => $composableBuilder(
+    column: $table.criadoEm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get atualizadoEm => $composableBuilder(
+    column: $table.atualizadoEm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get excluidoEm => $composableBuilder(
+    column: $table.excluidoEm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get versao => $composableBuilder(
+    column: $table.versao,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dataLocal => $composableBuilder(
+    column: $table.dataLocal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get valor => $composableBuilder(
+    column: $table.valor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get metaVigente => $composableBuilder(
+    column: $table.metaVigente,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get origem => $composableBuilder(
+    column: $table.origem,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get instante => $composableBuilder(
+    column: $table.instante,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fuso => $composableBuilder(
+    column: $table.fuso,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$HabitosTableFilterComposer get habitoId {
+    final $$HabitosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.habitoId,
+      referencedTable: $db.habitos,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HabitosTableFilterComposer(
+            $db: $db,
+            $table: $db.habitos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RegistrosHabitoTableOrderingComposer
+    extends Composer<_$Banco, $RegistrosHabitoTable> {
+  $$RegistrosHabitoTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get criadoEm => $composableBuilder(
+    column: $table.criadoEm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get atualizadoEm => $composableBuilder(
+    column: $table.atualizadoEm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get excluidoEm => $composableBuilder(
+    column: $table.excluidoEm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get versao => $composableBuilder(
+    column: $table.versao,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dataLocal => $composableBuilder(
+    column: $table.dataLocal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get valor => $composableBuilder(
+    column: $table.valor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get metaVigente => $composableBuilder(
+    column: $table.metaVigente,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get origem => $composableBuilder(
+    column: $table.origem,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get instante => $composableBuilder(
+    column: $table.instante,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fuso => $composableBuilder(
+    column: $table.fuso,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$HabitosTableOrderingComposer get habitoId {
+    final $$HabitosTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.habitoId,
+      referencedTable: $db.habitos,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HabitosTableOrderingComposer(
+            $db: $db,
+            $table: $db.habitos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RegistrosHabitoTableAnnotationComposer
+    extends Composer<_$Banco, $RegistrosHabitoTable> {
+  $$RegistrosHabitoTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get criadoEm =>
+      $composableBuilder(column: $table.criadoEm, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get atualizadoEm => $composableBuilder(
+    column: $table.atualizadoEm,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get excluidoEm => $composableBuilder(
+    column: $table.excluidoEm,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get versao =>
+      $composableBuilder(column: $table.versao, builder: (column) => column);
+
+  GeneratedColumn<String> get dataLocal =>
+      $composableBuilder(column: $table.dataLocal, builder: (column) => column);
+
+  GeneratedColumn<double> get valor =>
+      $composableBuilder(column: $table.valor, builder: (column) => column);
+
+  GeneratedColumn<double> get metaVigente => $composableBuilder(
+    column: $table.metaVigente,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get origem =>
+      $composableBuilder(column: $table.origem, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get instante =>
+      $composableBuilder(column: $table.instante, builder: (column) => column);
+
+  GeneratedColumn<String> get fuso =>
+      $composableBuilder(column: $table.fuso, builder: (column) => column);
+
+  $$HabitosTableAnnotationComposer get habitoId {
+    final $$HabitosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.habitoId,
+      referencedTable: $db.habitos,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HabitosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.habitos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RegistrosHabitoTableTableManager
+    extends
+        RootTableManager<
+          _$Banco,
+          $RegistrosHabitoTable,
+          RegistroHabito,
+          $$RegistrosHabitoTableFilterComposer,
+          $$RegistrosHabitoTableOrderingComposer,
+          $$RegistrosHabitoTableAnnotationComposer,
+          $$RegistrosHabitoTableCreateCompanionBuilder,
+          $$RegistrosHabitoTableUpdateCompanionBuilder,
+          (RegistroHabito, $$RegistrosHabitoTableReferences),
+          RegistroHabito,
+          PrefetchHooks Function({bool habitoId})
+        > {
+  $$RegistrosHabitoTableTableManager(_$Banco db, $RegistrosHabitoTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RegistrosHabitoTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RegistrosHabitoTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RegistrosHabitoTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> criadoEm = const Value.absent(),
+                Value<DateTime> atualizadoEm = const Value.absent(),
+                Value<DateTime?> excluidoEm = const Value.absent(),
+                Value<int> versao = const Value.absent(),
+                Value<String> habitoId = const Value.absent(),
+                Value<String> dataLocal = const Value.absent(),
+                Value<double> valor = const Value.absent(),
+                Value<double?> metaVigente = const Value.absent(),
+                Value<String> origem = const Value.absent(),
+                Value<DateTime> instante = const Value.absent(),
+                Value<String> fuso = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RegistrosHabitoCompanion(
+                id: id,
+                criadoEm: criadoEm,
+                atualizadoEm: atualizadoEm,
+                excluidoEm: excluidoEm,
+                versao: versao,
+                habitoId: habitoId,
+                dataLocal: dataLocal,
+                valor: valor,
+                metaVigente: metaVigente,
+                origem: origem,
+                instante: instante,
+                fuso: fuso,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime criadoEm,
+                required DateTime atualizadoEm,
+                Value<DateTime?> excluidoEm = const Value.absent(),
+                Value<int> versao = const Value.absent(),
+                required String habitoId,
+                required String dataLocal,
+                required double valor,
+                Value<double?> metaVigente = const Value.absent(),
+                Value<String> origem = const Value.absent(),
+                required DateTime instante,
+                required String fuso,
+                Value<int> rowid = const Value.absent(),
+              }) => RegistrosHabitoCompanion.insert(
+                id: id,
+                criadoEm: criadoEm,
+                atualizadoEm: atualizadoEm,
+                excluidoEm: excluidoEm,
+                versao: versao,
+                habitoId: habitoId,
+                dataLocal: dataLocal,
+                valor: valor,
+                metaVigente: metaVigente,
+                origem: origem,
+                instante: instante,
+                fuso: fuso,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RegistrosHabitoTable, RegistroHabito>(table),
+                  $$RegistrosHabitoTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({habitoId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (habitoId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.habitoId,
+                        referencedTable: $$RegistrosHabitoTableReferences
+                            ._habitoIdTable(db),
+                        referencedColumn: $$RegistrosHabitoTableReferences
+                            ._habitoIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$RegistrosHabitoTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Banco,
+      $RegistrosHabitoTable,
+      RegistroHabito,
+      $$RegistrosHabitoTableFilterComposer,
+      $$RegistrosHabitoTableOrderingComposer,
+      $$RegistrosHabitoTableAnnotationComposer,
+      $$RegistrosHabitoTableCreateCompanionBuilder,
+      $$RegistrosHabitoTableUpdateCompanionBuilder,
+      (RegistroHabito, $$RegistrosHabitoTableReferences),
+      RegistroHabito,
+      PrefetchHooks Function({bool habitoId})
+    >;
 
 class $BancoManager {
   final _$Banco _db;
@@ -19851,4 +22515,8 @@ class $BancoManager {
       $$PreferenciasTableTableManager(_db, _db.preferencias);
   $$AvaliacoesReceitaTableTableManager get avaliacoesReceita =>
       $$AvaliacoesReceitaTableTableManager(_db, _db.avaliacoesReceita);
+  $$HabitosTableTableManager get habitos =>
+      $$HabitosTableTableManager(_db, _db.habitos);
+  $$RegistrosHabitoTableTableManager get registrosHabito =>
+      $$RegistrosHabitoTableTableManager(_db, _db.registrosHabito);
 }

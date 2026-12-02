@@ -28,4 +28,19 @@ void main() {
   test('dataLocal usa o dia local', () {
     expect(dataLocal(DateTime(2026, 1, 5, 23, 59)), '2026-01-05');
   });
+
+  test('lerDuracao e formatarDuracao', () {
+    expect(lerDuracao('7:30'), 450);
+    expect(lerDuracao('7h30'), 450);
+    expect(lerDuracao('7h'), 420);
+    expect(lerDuracao('7,5'), 450);
+    expect(lerDuracao('45 min'), 45);
+    expect(lerDuracao('7:75'), isNull);
+    expect(lerDuracao('-1'), isNull);
+    expect(lerDuracao('abc'), isNull);
+    expect(formatarDuracao(450), '7 h 30');
+    expect(formatarDuracao(425), '7 h 05');
+    expect(formatarDuracao(420), '7 h');
+    expect(formatarDuracao(45), '45 min');
+  });
 }

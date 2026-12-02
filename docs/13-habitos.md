@@ -64,6 +64,28 @@ Nenhum hábito vem ligado. Na aba Hábitos, "Novo hábito" oferece criar do zero
 - **Aba Hábitos**: lista de hábitos com sequência atual e semana em pontos (cumprido, não cumprido, não programado, sempre com texto ou forma além da cor).
 - **Detalhe do hábito**: calendário do mês, taxa de cumprimento no período (dias cumpridos ÷ dias programados), melhor sequência e, para quantidade e duração, gráfico diário com a linha da meta (fl_chart, mesmas regras de acessibilidade de [09](09-exercicios-e-progresso.md)).
 
+## Como está no app (fase 1, passo 4)
+
+Regras em [`lib/dominio/habitos.dart`](../lib/dominio/habitos.dart), sem banco; repositório em [`lib/dados/habitos.dart`](../lib/dados/habitos.dart); telas em [`lib/telas/habitos_tela.dart`](../lib/telas/habitos_tela.dart). Testes em `test/habitos_dominio_test.dart`, `test/habitos_test.dart` e `test/habitos_tela_test.dart`.
+
+- A barra inferior tem as cinco abas do [03](03-ux-ui.md). O Início mostra o cartão "Hábitos" com os hábitos programados para o dia escolhido no seletor.
+- Hábitos automáticos (dieta registrada, dentro da meta, treino) não gravam registro: o dia é calculado dos dados de origem a cada leitura. Assim a regra 6 vale sem rotina de recálculo. "Treino" conta sessão finalizada; sessão em andamento não conta.
+- Vários registros no mesmo dia somam. A meta do dia passado é a `meta_vigente` do último registro dele; hoje vale a meta atual do hábito, então editar a meta vale a partir do dia da edição.
+- Início do hábito = data local da criação. Dias anteriores aparecem no calendário como "fora do período".
+- **"No máximo"**: dia passado sem registro conta como cumprido (o valor do dia é zero). Hoje fica em aberto enquanto não passar do limite e vira "não cumprido" quando passa; nesse caso a sequência atual zera.
+- **"N vezes por semana"**: um dia conta se cumprir o hábito; a semana conta se tiver N dias. A semana atual fica em aberto até cumprir. A semana da criação só entra se cumprir: criar o hábito num domingo não quebra a sequência. Dias sem registro aparecem como "—" (não contam nem quebram). Só aceita "pelo menos".
+- **Taxa no detalhe**: mês escolhido no calendário; dias (ou semanas) cumpridos ÷ cumpridos + não cumpridos. Dia ou semana em aberto fica fora.
+- **Estados com forma além da cor**: cumprido (círculo com check), não cumprido (círculo com x), não programado (traço), em aberto (círculo tracejado), fora do período (ponto). O leitor de tela lê o nome do estado.
+- Duração é guardada em minutos e digitada como "7:30", "7h30", "7,5" (horas) ou "45 min", ou calculada pela hora de dormir e de acordar (cruza a meia-noite).
+- Excluir é exclusão lógica do hábito e dos registros, com confirmação; arquivar tira o hábito do Início e da lista principal, e "Reativar" devolve.
+- O backup leva hábitos e registros.
+
+Ainda não feito neste passo:
+
+- Health Connect: ler passos e sono e escrever água (regras 3 a 5) ficam no passo 5, "Health Connect completo". Até lá, sono e passos são registrados à mão; o modelo já grava `fonte = health_connect` para o passo 5 saber o que ler.
+- Gráfico diário com a linha da meta: vem com os gráficos do passo 6 (o app ainda não tem biblioteca de gráfico).
+- Os botões de água são +250 e +500 fixos (`// shortcut:` no código); torná-los editáveis se o usuário pedir.
+
 ## Fora de escopo
 
 - Hábitos com metas recomendadas pelo app ou "planos" prontos.
