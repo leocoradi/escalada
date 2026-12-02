@@ -1,0 +1,4914 @@
+{
+ "metadados": {
+  "descricao": "Pratos montados escritos para o app: combinações e porções definidas pelo app; valores nutricionais calculados por script a partir da TACO 4ª ed. (2011). Não são receitas publicadas pela TACO.",
+  "calculo": "soma de valor_por_100g × gramas / 100 de cada ingrediente (doc 07); por_100g = total ÷ soma dos pesos × 100; nulo quando há ingrediente pesado cru que muda de peso ao cozinhar",
+  "agua": "ingrediente 'Água' conta 0 em todos os nutrientes (leite reconstituído a partir do leite em pó, porque o leite fluido da TACO está em reavaliação)",
+  "total": 98
+ },
+ "pratos": [
+  {
+   "id": "prato:pao-frances-com-manteiga-e-cafe",
+   "nome": "Pão francês com manteiga e café",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "cafe"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:53",
+     "descricao": "Pão, trigo, francês",
+     "gramas": 50
+    },
+    {
+     "alimento_id": "taco:261",
+     "descricao": "Manteiga, com sal",
+     "gramas": 5
+    },
+    {
+     "alimento_id": "taco:471",
+     "descricao": "Café, infusão 10%",
+     "gramas": 150
+    },
+    {
+     "alimento_id": "taco:494",
+     "descricao": "Açúcar, refinado",
+     "gramas": 5
+    }
+   ],
+   "peso_ingredientes_g": 210.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 219.15,
+    "proteina_g": 5.08,
+    "carboidrato_g": 36.53,
+    "gordura_g": 5.82,
+    "fibra_g": 1.15,
+    "sodio_mg": 355.05
+   },
+   "por_100g": {
+    "energia_kcal": 104.36,
+    "proteina_g": 2.42,
+    "carboidrato_g": 17.4,
+    "gordura_g": 2.77,
+    "fibra_g": 0.55,
+    "sodio_mg": 169.07
+   },
+   "alergenos": [
+    "gluten",
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:pao-com-ovo",
+   "nome": "Pão com ovo",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "cafe",
+    "lanche"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:53",
+     "descricao": "Pão, trigo, francês",
+     "gramas": 50
+    },
+    {
+     "alimento_id": "taco:490",
+     "descricao": "Ovo, de galinha, inteiro, frito",
+     "gramas": 50
+    }
+   ],
+   "peso_ingredientes_g": 100.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 270.0,
+    "proteina_g": 11.8,
+    "carboidrato_g": 29.9,
+    "gordura_g": 10.85,
+    "fibra_g": 1.15,
+    "sodio_mg": 407.0
+   },
+   "por_100g": {
+    "energia_kcal": 270.0,
+    "proteina_g": 11.8,
+    "carboidrato_g": 29.9,
+    "gordura_g": 10.85,
+    "fibra_g": 1.15,
+    "sodio_mg": 407.0
+   },
+   "alergenos": [
+    "gluten",
+    "ovo"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:tapioca-com-manteiga-e-queijo-minas",
+   "nome": "Tapioca com manteiga e queijo minas",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "cafe",
+    "lanche"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:551",
+     "descricao": "Tapioca, com manteiga",
+     "gramas": 100
+    },
+    {
+     "alimento_id": "taco:461",
+     "descricao": "Queijo, minas, frescal",
+     "gramas": 30
+    }
+   ],
+   "peso_ingredientes_g": 130.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 427.2,
+    "proteina_g": 5.32,
+    "carboidrato_g": 64.56,
+    "gordura_g": 16.96,
+    "fibra_g": 0.0,
+    "sodio_mg": 167.3
+   },
+   "por_100g": {
+    "energia_kcal": 328.62,
+    "proteina_g": 4.09,
+    "carboidrato_g": 49.66,
+    "gordura_g": 13.05,
+    "fibra_g": 0.0,
+    "sodio_mg": 128.69
+   },
+   "alergenos": [
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:cuscuz-nordestino-com-ovo-cozido",
+   "nome": "Cuscuz nordestino com ovo cozido",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "cafe",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:533",
+     "descricao": "Cuscuz, de milho, cozido com sal",
+     "gramas": 150
+    },
+    {
+     "alimento_id": "taco:488",
+     "descricao": "Ovo, de galinha, inteiro, cozido/10minutos",
+     "gramas": 50
+    }
+   ],
+   "peso_ingredientes_g": 200.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 242.5,
+    "proteina_g": 9.95,
+    "carboidrato_g": 38.25,
+    "gordura_g": 5.8,
+    "fibra_g": 3.15,
+    "sodio_mg": 445.0
+   },
+   "por_100g": {
+    "energia_kcal": 121.25,
+    "proteina_g": 4.97,
+    "carboidrato_g": 19.12,
+    "gordura_g": 2.9,
+    "fibra_g": 1.57,
+    "sodio_mg": 222.5
+   },
+   "alergenos": [
+    "ovo"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:cuscuz-com-manteiga-e-cafe",
+   "nome": "Cuscuz com manteiga e café",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "cafe"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:533",
+     "descricao": "Cuscuz, de milho, cozido com sal",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:261",
+     "descricao": "Manteiga, com sal",
+     "gramas": 5
+    },
+    {
+     "alimento_id": "taco:471",
+     "descricao": "Café, infusão 10%",
+     "gramas": 150
+    }
+   ],
+   "peso_ingredientes_g": 275.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 185.4,
+    "proteina_g": 3.71,
+    "carboidrato_g": 32.61,
+    "gordura_g": 5.11,
+    "fibra_g": 2.52,
+    "sodio_mg": 328.05
+   },
+   "por_100g": {
+    "energia_kcal": 67.42,
+    "proteina_g": 1.35,
+    "carboidrato_g": 11.86,
+    "gordura_g": 1.86,
+    "fibra_g": 0.92,
+    "sodio_mg": 119.29
+   },
+   "alergenos": [
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:iogurte-natural-com-banana-e-aveia",
+   "nome": "Iogurte natural com banana e aveia",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "cafe",
+    "lanche"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:448",
+     "descricao": "Iogurte, natural",
+     "gramas": 170
+    },
+    {
+     "alimento_id": "taco:182",
+     "descricao": "Banana, prata, crua",
+     "gramas": 80
+    },
+    {
+     "alimento_id": "taco:7",
+     "descricao": "Aveia, flocos, crua",
+     "gramas": 20
+    }
+   ],
+   "peso_ingredientes_g": 270.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 243.9,
+    "proteina_g": 10.79,
+    "carboidrato_g": 37.35,
+    "gordura_g": 6.88,
+    "fibra_g": 3.42,
+    "sodio_mg": 89.4
+   },
+   "por_100g": {
+    "energia_kcal": 90.33,
+    "proteina_g": 4.0,
+    "carboidrato_g": 13.83,
+    "gordura_g": 2.55,
+    "fibra_g": 1.27,
+    "sodio_mg": 33.11
+   },
+   "alergenos": [
+    "gluten",
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:mamao-com-aveia-e-mel",
+   "nome": "Mamão com aveia e mel",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "cafe",
+    "lanche"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:226",
+     "descricao": "Mamão, Papaia, cru",
+     "gramas": 150
+    },
+    {
+     "alimento_id": "taco:7",
+     "descricao": "Aveia, flocos, crua",
+     "gramas": 20
+    },
+    {
+     "alimento_id": "taco:507",
+     "descricao": "Mel, de abelha",
+     "gramas": 10
+    }
+   ],
+   "peso_ingredientes_g": 180.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 169.7,
+    "proteina_g": 3.53,
+    "carboidrato_g": 37.32,
+    "gordura_g": 1.85,
+    "fibra_g": 3.32,
+    "sodio_mg": 4.6
+   },
+   "por_100g": {
+    "energia_kcal": 94.28,
+    "proteina_g": 1.96,
+    "carboidrato_g": 20.73,
+    "gordura_g": 1.03,
+    "fibra_g": 1.84,
+    "sodio_mg": 2.56
+   },
+   "alergenos": [
+    "gluten"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:pao-integral-com-requeijao-e-queijo-minas",
+   "nome": "Pão integral com requeijão e queijo minas",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "cafe",
+    "lanche"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:52",
+     "descricao": "Pão, trigo, forma, integral",
+     "gramas": 50
+    },
+    {
+     "alimento_id": "taco:468",
+     "descricao": "Queijo, requeijão, cremoso",
+     "gramas": 15
+    },
+    {
+     "alimento_id": "taco:461",
+     "descricao": "Queijo, minas, frescal",
+     "gramas": 30
+    }
+   ],
+   "peso_ingredientes_g": 95.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 244.25,
+    "proteina_g": 11.36,
+    "carboidrato_g": 26.27,
+    "gordura_g": 11.42,
+    "fibra_g": 3.45,
+    "sodio_mg": 346.0
+   },
+   "por_100g": {
+    "energia_kcal": 257.11,
+    "proteina_g": 11.96,
+    "carboidrato_g": 27.65,
+    "gordura_g": 12.02,
+    "fibra_g": 3.63,
+    "sodio_mg": 364.21
+   },
+   "alergenos": [
+    "gluten",
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:ovos-mexidos-com-tomate-e-pao-integral",
+   "nome": "Ovos mexidos com tomate e pão integral",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "cafe"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:489",
+     "descricao": "Ovo, de galinha, inteiro, cru",
+     "gramas": 100
+    },
+    {
+     "alimento_id": "taco:157",
+     "descricao": "Tomate, com semente, cru",
+     "gramas": 50
+    },
+    {
+     "alimento_id": "taco:272",
+     "descricao": "Óleo, de soja",
+     "gramas": 3
+    },
+    {
+     "alimento_id": "taco:52",
+     "descricao": "Pão, trigo, forma, integral",
+     "gramas": 50
+    }
+   ],
+   "peso_ingredientes_g": 203.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 303.52,
+    "proteina_g": 18.25,
+    "carboidrato_g": 28.1,
+    "gordura_g": 13.85,
+    "fibra_g": 4.05,
+    "sodio_mg": 421.5
+   },
+   "por_100g": {
+    "energia_kcal": 149.52,
+    "proteina_g": 8.99,
+    "carboidrato_g": 13.84,
+    "gordura_g": 6.82,
+    "fibra_g": 2.0,
+    "sodio_mg": 207.64
+   },
+   "alergenos": [
+    "gluten",
+    "ovo",
+    "soja"
+   ],
+   "incompleto": [],
+   "sem_dado": [
+    "Óleo, de soja: sodio_mg"
+   ],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:omelete-de-queijo-com-tomate",
+   "nome": "Omelete de queijo com tomate",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "cafe",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:484",
+     "descricao": "Omelete, de queijo",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:157",
+     "descricao": "Tomate, com semente, cru",
+     "gramas": 40
+    }
+   ],
+   "peso_ingredientes_g": 160.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 327.6,
+    "proteina_g": 19.16,
+    "carboidrato_g": 1.72,
+    "gordura_g": 26.48,
+    "fibra_g": 0.48,
+    "sodio_mg": 259.6
+   },
+   "por_100g": {
+    "energia_kcal": 204.75,
+    "proteina_g": 11.97,
+    "carboidrato_g": 1.07,
+    "gordura_g": 16.55,
+    "fibra_g": 0.3,
+    "sodio_mg": 162.25
+   },
+   "alergenos": [
+    "leite",
+    "ovo"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:banana-amassada-com-aveia",
+   "nome": "Banana amassada com aveia",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "cafe",
+    "lanche",
+    "ceia"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:182",
+     "descricao": "Banana, prata, crua",
+     "gramas": 100
+    },
+    {
+     "alimento_id": "taco:7",
+     "descricao": "Aveia, flocos, crua",
+     "gramas": 30
+    }
+   ],
+   "peso_ingredientes_g": 130.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 216.2,
+    "proteina_g": 5.47,
+    "carboidrato_g": 45.98,
+    "gordura_g": 2.65,
+    "fibra_g": 4.73,
+    "sodio_mg": 1.5
+   },
+   "por_100g": {
+    "energia_kcal": 166.31,
+    "proteina_g": 4.21,
+    "carboidrato_g": 35.37,
+    "gordura_g": 2.04,
+    "fibra_g": 3.64,
+    "sodio_mg": 1.15
+   },
+   "alergenos": [
+    "gluten"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:vitamina-de-mamao-com-iogurte-desnatado",
+   "nome": "Vitamina de mamão com iogurte desnatado",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "cafe",
+    "lanche"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:449",
+     "descricao": "Iogurte, natural, desnatado",
+     "gramas": 200
+    },
+    {
+     "alimento_id": "taco:226",
+     "descricao": "Mamão, Papaia, cru",
+     "gramas": 150
+    }
+   ],
+   "peso_ingredientes_g": 350.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 142.0,
+    "proteina_g": 8.35,
+    "carboidrato_g": 27.2,
+    "gordura_g": 0.75,
+    "fibra_g": 1.5,
+    "sodio_mg": 123.0
+   },
+   "por_100g": {
+    "energia_kcal": 40.57,
+    "proteina_g": 2.39,
+    "carboidrato_g": 7.77,
+    "gordura_g": 0.21,
+    "fibra_g": 0.43,
+    "sodio_mg": 35.14
+   },
+   "alergenos": [
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:pao-de-queijo-com-cafe",
+   "nome": "Pão de queijo com café",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "cafe",
+    "lanche"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:140",
+     "descricao": "Pão, de queijo, assado",
+     "gramas": 60
+    },
+    {
+     "alimento_id": "taco:471",
+     "descricao": "Café, infusão 10%",
+     "gramas": 150
+    }
+   ],
+   "peso_ingredientes_g": 210.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 231.3,
+    "proteina_g": 4.11,
+    "carboidrato_g": 22.77,
+    "gordura_g": 14.91,
+    "fibra_g": 0.36,
+    "sodio_mg": 465.3
+   },
+   "por_100g": {
+    "energia_kcal": 110.14,
+    "proteina_g": 1.96,
+    "carboidrato_g": 10.84,
+    "gordura_g": 7.1,
+    "fibra_g": 0.17,
+    "sodio_mg": 221.57
+   },
+   "alergenos": [
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:torradas-com-ricota-e-tomate",
+   "nome": "Torradas com ricota e tomate",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "cafe",
+    "lanche",
+    "ceia"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:63",
+     "descricao": "Torrada, pão francês",
+     "gramas": 30
+    },
+    {
+     "alimento_id": "taco:469",
+     "descricao": "Queijo, ricota",
+     "gramas": 50
+    },
+    {
+     "alimento_id": "taco:157",
+     "descricao": "Tomate, com semente, cru",
+     "gramas": 40
+    }
+   ],
+   "peso_ingredientes_g": 120.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 189.1,
+    "proteina_g": 9.89,
+    "carboidrato_g": 25.52,
+    "gordura_g": 5.12,
+    "fibra_g": 1.5,
+    "sodio_mg": 390.6
+   },
+   "por_100g": {
+    "energia_kcal": 157.58,
+    "proteina_g": 8.24,
+    "carboidrato_g": 21.27,
+    "gordura_g": 4.27,
+    "fibra_g": 1.25,
+    "sodio_mg": 325.5
+   },
+   "alergenos": [
+    "gluten",
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:mingau-de-aveia-com-leite",
+   "nome": "Mingau de aveia com leite",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "cafe",
+    "ceia"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:7",
+     "descricao": "Aveia, flocos, crua",
+     "gramas": 30
+    },
+    {
+     "alimento_id": "taco:459",
+     "descricao": "Leite, de vaca, integral, pó",
+     "gramas": 20
+    },
+    {
+     "alimento_id": null,
+     "descricao": "Água",
+     "gramas": 180
+    },
+    {
+     "alimento_id": "taco:494",
+     "descricao": "Açúcar, refinado",
+     "gramas": 10
+    }
+   ],
+   "peso_ingredientes_g": 240.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 256.3,
+    "proteina_g": 9.28,
+    "carboidrato_g": 37.77,
+    "gordura_g": 7.93,
+    "fibra_g": 2.73,
+    "sodio_mg": 67.3
+   },
+   "por_100g": {
+    "energia_kcal": 106.79,
+    "proteina_g": 3.87,
+    "carboidrato_g": 15.74,
+    "gordura_g": 3.3,
+    "fibra_g": 1.14,
+    "sodio_mg": 28.04
+   },
+   "alergenos": [
+    "gluten",
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:crepioca-com-mozarela",
+   "nome": "Crepioca com mozarela",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "cafe",
+    "lanche"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:489",
+     "descricao": "Ovo, de galinha, inteiro, cru",
+     "gramas": 50
+    },
+    {
+     "alimento_id": "taco:124",
+     "descricao": "Fécula, de mandioca",
+     "gramas": 20
+    },
+    {
+     "alimento_id": "taco:463",
+     "descricao": "Queijo, mozarela",
+     "gramas": 20
+    },
+    {
+     "alimento_id": "taco:272",
+     "descricao": "Óleo, de soja",
+     "gramas": 2
+    }
+   ],
+   "peso_ingredientes_g": 92.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 221.38,
+    "proteina_g": 11.12,
+    "carboidrato_g": 17.62,
+    "gordura_g": 11.55,
+    "fibra_g": 0.12,
+    "sodio_mg": 200.6
+   },
+   "por_100g": {
+    "energia_kcal": 240.63,
+    "proteina_g": 12.09,
+    "carboidrato_g": 19.15,
+    "gordura_g": 12.55,
+    "fibra_g": 0.13,
+    "sodio_mg": 218.04
+   },
+   "alergenos": [
+    "leite",
+    "ovo",
+    "soja"
+   ],
+   "incompleto": [],
+   "sem_dado": [
+    "Óleo, de soja: sodio_mg"
+   ],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:maca-com-castanha-do-para",
+   "nome": "Maçã com castanha-do-pará",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "cafe",
+    "lanche",
+    "ceia"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:222",
+     "descricao": "Maçã, Fuji, com casca, crua",
+     "gramas": 130
+    },
+    {
+     "alimento_id": "taco:589",
+     "descricao": "Castanha-do-Brasil, crua",
+     "gramas": 15
+    }
+   ],
+   "peso_ingredientes_g": 145.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 169.25,
+    "proteina_g": 2.56,
+    "carboidrato_g": 22.03,
+    "gordura_g": 9.53,
+    "fibra_g": 2.88,
+    "sodio_mg": 0.15
+   },
+   "por_100g": {
+    "energia_kcal": 116.72,
+    "proteina_g": 1.77,
+    "carboidrato_g": 15.19,
+    "gordura_g": 6.57,
+    "fibra_g": 1.98,
+    "sodio_mg": 0.1
+   },
+   "alergenos": [
+    "castanhas"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:pao-na-chapa-com-cafe-com-leite",
+   "nome": "Pão na chapa com café com leite",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "cafe"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:53",
+     "descricao": "Pão, trigo, francês",
+     "gramas": 50
+    },
+    {
+     "alimento_id": "taco:261",
+     "descricao": "Manteiga, com sal",
+     "gramas": 8
+    },
+    {
+     "alimento_id": "taco:471",
+     "descricao": "Café, infusão 10%",
+     "gramas": 100
+    },
+    {
+     "alimento_id": "taco:459",
+     "descricao": "Leite, de vaca, integral, pó",
+     "gramas": 13
+    },
+    {
+     "alimento_id": null,
+     "descricao": "Água",
+     "gramas": 100
+    }
+   ],
+   "peso_ingredientes_g": 271.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 281.69,
+    "proteina_g": 8.03,
+    "carboidrato_g": 35.9,
+    "gordura_g": 11.74,
+    "fibra_g": 1.15,
+    "sodio_mg": 413.31
+   },
+   "por_100g": {
+    "energia_kcal": 103.94,
+    "proteina_g": 2.96,
+    "carboidrato_g": 13.25,
+    "gordura_g": 4.33,
+    "fibra_g": 0.42,
+    "sodio_mg": 152.51
+   },
+   "alergenos": [
+    "gluten",
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:arroz-feijao-bife-de-alcatra-e-salada",
+   "nome": "Arroz, feijão, bife de alcatra e salada",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:561",
+     "descricao": "Feijão, carioca, cozido",
+     "gramas": 90
+    },
+    {
+     "alimento_id": "taco:370",
+     "descricao": "Carne, bovina, miolo de alcatra, sem gordura, grelhado",
+     "gramas": 100
+    },
+    {
+     "alimento_id": "taco:78",
+     "descricao": "Alface, crespa, crua",
+     "gramas": 30
+    },
+    {
+     "alimento_id": "taco:157",
+     "descricao": "Tomate, com semente, cru",
+     "gramas": 50
+    },
+    {
+     "alimento_id": "taco:260",
+     "descricao": "Azeite, de oliva, extra virgem",
+     "gramas": 5
+    }
+   ],
+   "peso_ingredientes_g": 395.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 518.0,
+    "proteina_g": 40.16,
+    "carboidrato_g": 48.02,
+    "gordura_g": 17.45,
+    "fibra_g": 10.71,
+    "sodio_mg": 56.4
+   },
+   "por_100g": {
+    "energia_kcal": 131.14,
+    "proteina_g": 10.17,
+    "carboidrato_g": 12.16,
+    "gordura_g": 4.42,
+    "fibra_g": 2.71,
+    "sodio_mg": 14.28
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [
+    "Azeite, de oliva, extra virgem: sodio_mg"
+   ],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:arroz-feijao-frango-grelhado-e-salada",
+   "nome": "Arroz, feijão, frango grelhado e salada",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:561",
+     "descricao": "Feijão, carioca, cozido",
+     "gramas": 90
+    },
+    {
+     "alimento_id": "taco:410",
+     "descricao": "Frango, peito, sem pele, grelhado",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:78",
+     "descricao": "Alface, crespa, crua",
+     "gramas": 30
+    },
+    {
+     "alimento_id": "taco:157",
+     "descricao": "Tomate, com semente, cru",
+     "gramas": 50
+    },
+    {
+     "alimento_id": "taco:110",
+     "descricao": "Cenoura, crua",
+     "gramas": 30
+    },
+    {
+     "alimento_id": "taco:260",
+     "descricao": "Azeite, de oliva, extra virgem",
+     "gramas": 5
+    }
+   ],
+   "peso_ingredientes_g": 445.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 478.0,
+    "proteina_g": 47.05,
+    "carboidrato_g": 50.33,
+    "gordura_g": 8.91,
+    "fibra_g": 11.67,
+    "sodio_mg": 65.3
+   },
+   "por_100g": {
+    "energia_kcal": 107.42,
+    "proteina_g": 10.57,
+    "carboidrato_g": 11.31,
+    "gordura_g": 2.0,
+    "fibra_g": 2.62,
+    "sodio_mg": 14.67
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [
+    "Azeite, de oliva, extra virgem: sodio_mg"
+   ],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:arroz-feijao-preto-bisteca-e-couve-refogada",
+   "nome": "Arroz, feijão preto, bisteca e couve refogada",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:567",
+     "descricao": "Feijão, preto, cozido",
+     "gramas": 90
+    },
+    {
+     "alimento_id": "taco:429",
+     "descricao": "Porco, bisteca, grelhada",
+     "gramas": 100
+    },
+    {
+     "alimento_id": "taco:116",
+     "descricao": "Couve, manteiga, refogada",
+     "gramas": 60
+    }
+   ],
+   "peso_ingredientes_g": 370.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 556.9,
+    "proteina_g": 36.97,
+    "carboidrato_g": 51.54,
+    "gordura_g": 22.05,
+    "fibra_g": 12.9,
+    "sodio_mg": 60.6
+   },
+   "por_100g": {
+    "energia_kcal": 150.51,
+    "proteina_g": 9.99,
+    "carboidrato_g": 13.93,
+    "gordura_g": 5.96,
+    "fibra_g": 3.49,
+    "sodio_mg": 16.38
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:arroz-integral-lentilha-frango-e-brocolis",
+   "nome": "Arroz integral, lentilha, frango e brócolis",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:1",
+     "descricao": "Arroz, integral, cozido",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:577",
+     "descricao": "Lentilha, cozida",
+     "gramas": 90
+    },
+    {
+     "alimento_id": "taco:410",
+     "descricao": "Frango, peito, sem pele, grelhado",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:100",
+     "descricao": "Brócolis, cozido",
+     "gramas": 80
+    }
+   ],
+   "peso_ingredientes_g": 410.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 443.3,
+    "proteina_g": 48.87,
+    "carboidrato_g": 49.15,
+    "gordura_g": 5.05,
+    "fibra_g": 13.07,
+    "sodio_mg": 63.7
+   },
+   "por_100g": {
+    "energia_kcal": 108.12,
+    "proteina_g": 11.92,
+    "carboidrato_g": 11.99,
+    "gordura_g": 1.23,
+    "fibra_g": 3.19,
+    "sodio_mg": 15.54
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:arroz-feijao-ovo-frito-e-salada",
+   "nome": "Arroz, feijão, ovo frito e salada",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:561",
+     "descricao": "Feijão, carioca, cozido",
+     "gramas": 90
+    },
+    {
+     "alimento_id": "taco:490",
+     "descricao": "Ovo, de galinha, inteiro, frito",
+     "gramas": 100
+    },
+    {
+     "alimento_id": "taco:77",
+     "descricao": "Alface, americana, crua",
+     "gramas": 30
+    },
+    {
+     "alimento_id": "taco:157",
+     "descricao": "Tomate, com semente, cru",
+     "gramas": 50
+    }
+   ],
+   "peso_ingredientes_g": 390.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 472.2,
+    "proteina_g": 23.65,
+    "carboidrato_g": 49.22,
+    "gordura_g": 19.42,
+    "fibra_g": 10.47,
+    "sodio_mg": 171.6
+   },
+   "por_100g": {
+    "energia_kcal": 121.08,
+    "proteina_g": 6.06,
+    "carboidrato_g": 12.62,
+    "gordura_g": 4.98,
+    "fibra_g": 2.68,
+    "sodio_mg": 44.0
+   },
+   "alergenos": [
+    "ovo"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:arroz-feijao-carne-moida-e-abobrinha",
+   "nome": "Arroz, feijão, carne moída e abobrinha",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:561",
+     "descricao": "Feijão, carioca, cozido",
+     "gramas": 90
+    },
+    {
+     "alimento_id": "taco:326",
+     "descricao": "Carne, bovina, acém, moído, cozido",
+     "gramas": 100
+    },
+    {
+     "alimento_id": "taco:72",
+     "descricao": "Abobrinha, italiana, refogada",
+     "gramas": 80
+    }
+   ],
+   "peso_ingredientes_g": 390.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 453.2,
+    "proteina_g": 34.9,
+    "carboidrato_g": 49.32,
+    "gordura_g": 12.23,
+    "fibra_g": 10.69,
+    "sodio_mg": 56.6
+   },
+   "por_100g": {
+    "energia_kcal": 116.21,
+    "proteina_g": 8.95,
+    "carboidrato_g": 12.65,
+    "gordura_g": 3.14,
+    "fibra_g": 2.74,
+    "sodio_mg": 14.51
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:salmao-grelhado-com-batata-doce-e-brocolis",
+   "nome": "Salmão grelhado com batata-doce e brócolis",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:317",
+     "descricao": "Salmão, sem pele, fresco, grelhado",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:88",
+     "descricao": "Batata, doce, cozida",
+     "gramas": 150
+    },
+    {
+     "alimento_id": "taco:100",
+     "descricao": "Brócolis, cozido",
+     "gramas": 80
+    },
+    {
+     "alimento_id": "taco:260",
+     "descricao": "Azeite, de oliva, extra virgem",
+     "gramas": 5
+    }
+   ],
+   "peso_ingredientes_g": 355.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 471.3,
+    "proteina_g": 33.9,
+    "carboidrato_g": 31.12,
+    "gordura_g": 22.95,
+    "fibra_g": 6.02,
+    "sodio_mg": 121.3
+   },
+   "por_100g": {
+    "energia_kcal": 132.76,
+    "proteina_g": 9.55,
+    "carboidrato_g": 8.77,
+    "gordura_g": 6.46,
+    "fibra_g": 1.7,
+    "sodio_mg": 34.17
+   },
+   "alergenos": [
+    "peixe"
+   ],
+   "incompleto": [],
+   "sem_dado": [
+    "Azeite, de oliva, extra virgem: sodio_mg"
+   ],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:merluza-assada-com-arroz-e-legumes-no-vapor",
+   "nome": "Merluza assada com arroz e legumes no vapor",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:301",
+     "descricao": "Merluza, filé, assado",
+     "gramas": 150
+    },
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:546",
+     "descricao": "Salada, de legumes, cozida no vapor",
+     "gramas": 120
+    }
+   ],
+   "peso_ingredientes_g": 390.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 378.6,
+    "proteina_g": 45.3,
+    "carboidrato_g": 42.24,
+    "gordura_g": 1.95,
+    "fibra_g": 4.92,
+    "sodio_mg": 184.8
+   },
+   "por_100g": {
+    "energia_kcal": 97.08,
+    "proteina_g": 11.62,
+    "carboidrato_g": 10.83,
+    "gordura_g": 0.5,
+    "fibra_g": 1.26,
+    "sodio_mg": 47.38
+   },
+   "alergenos": [
+    "leite",
+    "peixe"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:macarrao-com-carne-moida-ao-molho-de-tomate",
+   "nome": "Macarrão com carne moída ao molho de tomate",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:40",
+     "descricao": "Macarrão, trigo, cru",
+     "gramas": 80
+    },
+    {
+     "alimento_id": "taco:326",
+     "descricao": "Carne, bovina, acém, moído, cozido",
+     "gramas": 100
+    },
+    {
+     "alimento_id": "taco:159",
+     "descricao": "Tomate, molho industrializado",
+     "gramas": 60
+    },
+    {
+     "alimento_id": "taco:464",
+     "descricao": "Queijo, parmesão",
+     "gramas": 10
+    }
+   ],
+   "peso_ingredientes_g": 250.0,
+   "peso_final_conhecido": false,
+   "por_porcao": {
+    "energia_kcal": 576.9,
+    "proteina_g": 39.1,
+    "carboidrato_g": 67.11,
+    "gordura_g": 15.83,
+    "fibra_g": 4.18,
+    "sodio_mg": 492.8
+   },
+   "por_100g": null,
+   "alergenos": [
+    "gluten",
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:mandioca-cozida-com-carne-seca-acebolada",
+   "nome": "Mandioca cozida com carne seca acebolada",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:129",
+     "descricao": "Mandioca, cozida",
+     "gramas": 150
+    },
+    {
+     "alimento_id": "taco:384",
+     "descricao": "Carne, bovina, seca, cozida",
+     "gramas": 80
+    },
+    {
+     "alimento_id": "taco:261",
+     "descricao": "Manteiga, com sal",
+     "gramas": 5
+    },
+    {
+     "alimento_id": "taco:107",
+     "descricao": "Cebola, crua",
+     "gramas": 30
+    }
+   ],
+   "peso_ingredientes_g": 265.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 485.9,
+    "proteina_g": 22.95,
+    "carboidrato_g": 47.83,
+    "gordura_g": 22.12,
+    "fibra_g": 3.06,
+    "sodio_mg": 1585.15
+   },
+   "por_100g": {
+    "energia_kcal": 183.36,
+    "proteina_g": 8.66,
+    "carboidrato_g": 18.05,
+    "gordura_g": 8.35,
+    "fibra_g": 1.15,
+    "sodio_mg": 598.17
+   },
+   "alergenos": [
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:arroz-feijao-e-figado-acebolado",
+   "nome": "Arroz, feijão e fígado acebolado",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:561",
+     "descricao": "Feijão, carioca, cozido",
+     "gramas": 90
+    },
+    {
+     "alimento_id": "taco:356",
+     "descricao": "Carne, bovina, fígado, grelhado",
+     "gramas": 100
+    },
+    {
+     "alimento_id": "taco:107",
+     "descricao": "Cebola, crua",
+     "gramas": 40
+    },
+    {
+     "alimento_id": "taco:272",
+     "descricao": "Óleo, de soja",
+     "gramas": 5
+    }
+   ],
+   "peso_ingredientes_g": 355.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 506.8,
+    "proteina_g": 37.9,
+    "carboidrato_g": 53.72,
+    "gordura_g": 14.73,
+    "fibra_g": 10.45,
+    "sodio_mg": 85.4
+   },
+   "por_100g": {
+    "energia_kcal": 142.76,
+    "proteina_g": 10.68,
+    "carboidrato_g": 15.13,
+    "gordura_g": 4.15,
+    "fibra_g": 2.94,
+    "sodio_mg": 24.06
+   },
+   "alergenos": [
+    "soja"
+   ],
+   "incompleto": [],
+   "sem_dado": [
+    "Óleo, de soja: sodio_mg"
+   ],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:estrogonofe-de-frango-com-arroz-e-batata-palha",
+   "nome": "Estrogonofe de frango com arroz e batata palha",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:538",
+     "descricao": "Estrogonofe de frango",
+     "gramas": 200
+    },
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:90",
+     "descricao": "Batata, frita, tipo chips, industrializada",
+     "gramas": 15
+    }
+   ],
+   "peso_ingredientes_g": 335.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 549.05,
+    "proteina_g": 39.04,
+    "carboidrato_g": 46.6,
+    "gordura_g": 21.73,
+    "fibra_g": 2.29,
+    "sodio_mg": 290.25
+   },
+   "por_100g": {
+    "energia_kcal": 163.9,
+    "proteina_g": 11.65,
+    "carboidrato_g": 13.91,
+    "gordura_g": 6.49,
+    "fibra_g": 0.69,
+    "sodio_mg": 86.64
+   },
+   "alergenos": [
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [
+    "Estrogonofe de frango: fibra_g"
+   ],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:feijoada-com-arroz-couve-farofa-e-laranja",
+   "nome": "Feijoada com arroz, couve, farofa e laranja",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:540",
+     "descricao": "Feijoada",
+     "gramas": 250
+    },
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:116",
+     "descricao": "Couve, manteiga, refogada",
+     "gramas": 60
+    },
+    {
+     "alimento_id": "taco:122",
+     "descricao": "Farinha, de mandioca, torrada",
+     "gramas": 20
+    },
+    {
+     "alimento_id": "taco:214",
+     "descricao": "Laranja, pêra, crua",
+     "gramas": 130
+    }
+   ],
+   "peso_ingredientes_g": 580.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 621.2,
+    "proteina_g": 27.31,
+    "carboidrato_g": 97.35,
+    "gordura_g": 20.64,
+    "fibra_g": 20.43,
+    "sodio_mg": 704.8
+   },
+   "por_100g": {
+    "energia_kcal": 107.1,
+    "proteina_g": 4.71,
+    "carboidrato_g": 16.78,
+    "gordura_g": 3.56,
+    "fibra_g": 3.52,
+    "sodio_mg": 121.52
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:bife-a-cavalo-com-arroz",
+   "nome": "Bife à cavalo com arroz",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:529",
+     "descricao": "Bife à cavalo, com contra filé",
+     "gramas": 200
+    },
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 120
+    }
+   ],
+   "peso_ingredientes_g": 320.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 735.6,
+    "proteina_g": 50.4,
+    "carboidrato_g": 33.72,
+    "gordura_g": 42.44,
+    "fibra_g": 1.92,
+    "sodio_mg": 167.2
+   },
+   "por_100g": {
+    "energia_kcal": 229.88,
+    "proteina_g": 15.75,
+    "carboidrato_g": 10.54,
+    "gordura_g": 13.26,
+    "fibra_g": 0.6,
+    "sodio_mg": 52.25
+   },
+   "alergenos": [
+    "ovo"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:baiao-de-dois-com-salada",
+   "nome": "Baião de dois com salada",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:527",
+     "descricao": "Baião de dois, arroz e feijão-de-corda",
+     "gramas": 250
+    },
+    {
+     "alimento_id": "taco:78",
+     "descricao": "Alface, crespa, crua",
+     "gramas": 30
+    },
+    {
+     "alimento_id": "taco:157",
+     "descricao": "Tomate, com semente, cru",
+     "gramas": 50
+    }
+   ],
+   "peso_ingredientes_g": 330.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 350.8,
+    "proteina_g": 16.44,
+    "carboidrato_g": 53.06,
+    "gordura_g": 8.16,
+    "fibra_g": 13.89,
+    "sodio_mg": 233.9
+   },
+   "por_100g": {
+    "energia_kcal": 106.3,
+    "proteina_g": 4.98,
+    "carboidrato_g": 16.08,
+    "gordura_g": 2.47,
+    "fibra_g": 4.21,
+    "sodio_mg": 70.88
+   },
+   "alergenos": [
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:frango-com-acafrao-arroz-e-salada",
+   "nome": "Frango com açafrão, arroz e salada",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:541",
+     "descricao": "Frango, com açafrão",
+     "gramas": 150
+    },
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:79",
+     "descricao": "Alface, lisa, crua",
+     "gramas": 30
+    },
+    {
+     "alimento_id": "taco:157",
+     "descricao": "Tomate, com semente, cru",
+     "gramas": 50
+    }
+   ],
+   "peso_ingredientes_g": 350.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 334.8,
+    "proteina_g": 18.61,
+    "carboidrato_g": 42.14,
+    "gordura_g": 9.67,
+    "fibra_g": 3.51,
+    "sodio_mg": 46.4
+   },
+   "por_100g": {
+    "energia_kcal": 95.66,
+    "proteina_g": 5.32,
+    "carboidrato_g": 12.04,
+    "gordura_g": 2.76,
+    "fibra_g": 1.0,
+    "sodio_mg": 13.26
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:vaca-atolada",
+   "nome": "Vaca atolada",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:553",
+     "descricao": "Vaca atolada",
+     "gramas": 300
+    }
+   ],
+   "peso_ingredientes_g": 300.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 435.0,
+    "proteina_g": 15.3,
+    "carboidrato_g": 30.3,
+    "gordura_g": 27.9,
+    "fibra_g": 6.9,
+    "sodio_mg": 78.0
+   },
+   "por_100g": {
+    "energia_kcal": 145.0,
+    "proteina_g": 5.1,
+    "carboidrato_g": 10.1,
+    "gordura_g": 9.3,
+    "fibra_g": 2.3,
+    "sodio_mg": 26.0
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:macarrao-a-bolonhesa",
+   "nome": "Macarrão à bolonhesa",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:542",
+     "descricao": "Macarrão, molho bolognesa",
+     "gramas": 300
+    }
+   ],
+   "peso_ingredientes_g": 300.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 360.0,
+    "proteina_g": 14.7,
+    "carboidrato_g": 67.5,
+    "gordura_g": 2.7,
+    "fibra_g": 2.4,
+    "sodio_mg": 27.0
+   },
+   "por_100g": {
+    "energia_kcal": 120.0,
+    "proteina_g": 4.9,
+    "carboidrato_g": 22.5,
+    "gordura_g": 0.9,
+    "fibra_g": 0.8,
+    "sodio_mg": 9.0
+   },
+   "alergenos": [
+    "gluten"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:yakisoba",
+   "nome": "Yakisoba",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:556",
+     "descricao": "Yakisoba",
+     "gramas": 350
+    }
+   ],
+   "peso_ingredientes_g": 350.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 395.5,
+    "proteina_g": 26.25,
+    "carboidrato_g": 64.05,
+    "gordura_g": 9.1,
+    "fibra_g": 3.85,
+    "sodio_mg": 2779.0
+   },
+   "por_100g": {
+    "energia_kcal": 113.0,
+    "proteina_g": 7.5,
+    "carboidrato_g": 18.3,
+    "gordura_g": 2.6,
+    "fibra_g": 1.1,
+    "sodio_mg": 794.0
+   },
+   "alergenos": [
+    "gluten",
+    "soja"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:virado-a-paulista",
+   "nome": "Virado à paulista",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:555",
+     "descricao": "Virado à paulista",
+     "gramas": 300
+    }
+   ],
+   "peso_ingredientes_g": 300.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 921.0,
+    "proteina_g": 30.6,
+    "carboidrato_g": 42.3,
+    "gordura_g": 76.8,
+    "fibra_g": 6.6,
+    "sodio_mg": 1038.0
+   },
+   "por_100g": {
+    "energia_kcal": 307.0,
+    "proteina_g": 10.2,
+    "carboidrato_g": 14.1,
+    "gordura_g": 25.6,
+    "fibra_g": 2.2,
+    "sodio_mg": 346.0
+   },
+   "alergenos": [
+    "leite",
+    "ovo"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:arroz-carreteiro-com-salada",
+   "nome": "Arroz carreteiro com salada",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:526",
+     "descricao": "Arroz carreteiro",
+     "gramas": 250
+    },
+    {
+     "alimento_id": "taco:78",
+     "descricao": "Alface, crespa, crua",
+     "gramas": 30
+    },
+    {
+     "alimento_id": "taco:157",
+     "descricao": "Tomate, com semente, cru",
+     "gramas": 50
+    }
+   ],
+   "peso_ingredientes_g": 330.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 395.8,
+    "proteina_g": 27.94,
+    "carboidrato_g": 31.06,
+    "gordura_g": 17.91,
+    "fibra_g": 4.89,
+    "sodio_mg": 4056.4
+   },
+   "por_100g": {
+    "energia_kcal": 119.94,
+    "proteina_g": 8.47,
+    "carboidrato_g": 9.41,
+    "gordura_g": 5.43,
+    "fibra_g": 1.48,
+    "sodio_mg": 1229.21
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:feijao-tropeiro-com-arroz-e-couve",
+   "nome": "Feijão tropeiro com arroz e couve",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:539",
+     "descricao": "Feijão tropeiro mineiro",
+     "gramas": 150
+    },
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 100
+    },
+    {
+     "alimento_id": "taco:116",
+     "descricao": "Couve, manteiga, refogada",
+     "gramas": 60
+    }
+   ],
+   "peso_ingredientes_g": 310.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 410.0,
+    "proteina_g": 18.82,
+    "carboidrato_g": 62.72,
+    "gordura_g": 14.36,
+    "fibra_g": 10.42,
+    "sodio_mg": 555.1
+   },
+   "por_100g": {
+    "energia_kcal": 132.26,
+    "proteina_g": 6.07,
+    "carboidrato_g": 20.23,
+    "gordura_g": 4.63,
+    "fibra_g": 3.36,
+    "sodio_mg": 179.06
+   },
+   "alergenos": [
+    "ovo"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:sardinha-assada-com-arroz-e-salada-de-tomate",
+   "nome": "Sardinha assada com arroz e salada de tomate",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:318",
+     "descricao": "Sardinha, assada",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:161",
+     "descricao": "Tomate, salada",
+     "gramas": 80
+    }
+   ],
+   "peso_ingredientes_g": 320.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 367.2,
+    "proteina_g": 42.28,
+    "carboidrato_g": 37.8,
+    "gordura_g": 3.84,
+    "fibra_g": 3.76,
+    "sodio_mg": 94.0
+   },
+   "por_100g": {
+    "energia_kcal": 114.75,
+    "proteina_g": 13.21,
+    "carboidrato_g": 11.81,
+    "gordura_g": 1.2,
+    "fibra_g": 1.18,
+    "sodio_mg": 29.38
+   },
+   "alergenos": [
+    "peixe"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:omelete-com-arroz-integral-e-salada",
+   "nome": "Omelete com arroz integral e salada",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:484",
+     "descricao": "Omelete, de queijo",
+     "gramas": 150
+    },
+    {
+     "alimento_id": "taco:1",
+     "descricao": "Arroz, integral, cozido",
+     "gramas": 100
+    },
+    {
+     "alimento_id": "taco:77",
+     "descricao": "Alface, americana, crua",
+     "gramas": 40
+    },
+    {
+     "alimento_id": "taco:157",
+     "descricao": "Tomate, com semente, cru",
+     "gramas": 50
+    }
+   ],
+   "peso_ingredientes_g": 340.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 537.1,
+    "proteina_g": 26.79,
+    "carboidrato_g": 28.63,
+    "gordura_g": 34.14,
+    "fibra_g": 3.7,
+    "sodio_mg": 328.3
+   },
+   "por_100g": {
+    "energia_kcal": 157.97,
+    "proteina_g": 7.88,
+    "carboidrato_g": 8.42,
+    "gordura_g": 10.04,
+    "fibra_g": 1.09,
+    "sodio_mg": 96.56
+   },
+   "alergenos": [
+    "leite",
+    "ovo"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:hamburguer-grelhado-com-batata-cozida-e-salada",
+   "nome": "Hambúrguer grelhado com batata cozida e salada",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:417",
+     "descricao": "Hambúrguer, bovino, grelhado",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:91",
+     "descricao": "Batata, inglesa, cozida",
+     "gramas": 150
+    },
+    {
+     "alimento_id": "taco:77",
+     "descricao": "Alface, americana, crua",
+     "gramas": 30
+    },
+    {
+     "alimento_id": "taco:157",
+     "descricao": "Tomate, com semente, cru",
+     "gramas": 50
+    }
+   ],
+   "peso_ingredientes_g": 350.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 340.2,
+    "proteina_g": 18.37,
+    "carboidrato_g": 33.47,
+    "gordura_g": 15.01,
+    "fibra_g": 2.85,
+    "sodio_mg": 1313.6
+   },
+   "por_100g": {
+    "energia_kcal": 97.2,
+    "proteina_g": 5.25,
+    "carboidrato_g": 9.56,
+    "gordura_g": 4.29,
+    "fibra_g": 0.81,
+    "sodio_mg": 375.31
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [
+    "Hambúrguer, bovino, grelhado: fibra_g"
+   ],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:salada-de-atum-com-batata-e-ovo",
+   "nome": "Salada de atum com batata e ovo",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:277",
+     "descricao": "Atum, conserva em óleo",
+     "gramas": 60
+    },
+    {
+     "alimento_id": "taco:91",
+     "descricao": "Batata, inglesa, cozida",
+     "gramas": 150
+    },
+    {
+     "alimento_id": "taco:488",
+     "descricao": "Ovo, de galinha, inteiro, cozido/10minutos",
+     "gramas": 50
+    },
+    {
+     "alimento_id": "taco:157",
+     "descricao": "Tomate, com semente, cru",
+     "gramas": 50
+    },
+    {
+     "alimento_id": "taco:78",
+     "descricao": "Alface, crespa, crua",
+     "gramas": 30
+    }
+   ],
+   "peso_ingredientes_g": 340.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 261.4,
+    "proteina_g": 25.11,
+    "carboidrato_g": 20.21,
+    "gordura_g": 8.51,
+    "fibra_g": 3.09,
+    "sodio_mg": 294.6
+   },
+   "por_100g": {
+    "energia_kcal": 76.88,
+    "proteina_g": 7.39,
+    "carboidrato_g": 5.94,
+    "gordura_g": 2.5,
+    "fibra_g": 0.91,
+    "sodio_mg": 86.65
+   },
+   "alergenos": [
+    "ovo",
+    "peixe"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:tofu-com-arroz-integral-brocolis-e-shoyu",
+   "nome": "Tofu com arroz integral, brócolis e shoyu",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:584",
+     "descricao": "Soja, queijo (tofu)",
+     "gramas": 150
+    },
+    {
+     "alimento_id": "taco:1",
+     "descricao": "Arroz, integral, cozido",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:100",
+     "descricao": "Brócolis, cozido",
+     "gramas": 80
+    },
+    {
+     "alimento_id": "taco:518",
+     "descricao": "Shoyu",
+     "gramas": 10
+    }
+   ],
+   "peso_ingredientes_g": 360.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 270.9,
+    "proteina_g": 15.03,
+    "carboidrato_g": 38.79,
+    "gordura_g": 7.63,
+    "fibra_g": 7.16,
+    "sodio_mg": 506.7
+   },
+   "por_100g": {
+    "energia_kcal": 75.25,
+    "proteina_g": 4.17,
+    "carboidrato_g": 10.78,
+    "gordura_g": 2.12,
+    "fibra_g": 1.99,
+    "sodio_mg": 140.75
+   },
+   "alergenos": [
+    "gluten",
+    "soja"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:quibe-assado-com-tabule",
+   "nome": "Quibe assado com tabule",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:440",
+     "descricao": "Quibe, assado",
+     "gramas": 150
+    },
+    {
+     "alimento_id": "taco:549",
+     "descricao": "Tabule",
+     "gramas": 120
+    }
+   ],
+   "peso_ingredientes_g": 270.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 272.4,
+    "proteina_g": 24.3,
+    "carboidrato_g": 32.07,
+    "gordura_g": 5.49,
+    "fibra_g": 5.37,
+    "sodio_mg": 61.2
+   },
+   "por_100g": {
+    "energia_kcal": 100.89,
+    "proteina_g": 9.0,
+    "carboidrato_g": 11.88,
+    "gordura_g": 2.03,
+    "fibra_g": 1.99,
+    "sodio_mg": 22.67
+   },
+   "alergenos": [
+    "gluten"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:estrogonofe-de-carne-com-arroz",
+   "nome": "Estrogonofe de carne com arroz",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:537",
+     "descricao": "Estrogonofe de carne",
+     "gramas": 200
+    },
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 120
+    }
+   ],
+   "peso_ingredientes_g": 320.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 499.6,
+    "proteina_g": 33.0,
+    "carboidrato_g": 39.72,
+    "gordura_g": 21.84,
+    "fibra_g": 1.92,
+    "sodio_mg": 247.2
+   },
+   "por_100g": {
+    "energia_kcal": 156.12,
+    "proteina_g": 10.31,
+    "carboidrato_g": 12.41,
+    "gordura_g": 6.83,
+    "fibra_g": 0.6,
+    "sodio_mg": 77.25
+   },
+   "alergenos": [
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [
+    "Estrogonofe de carne: fibra_g"
+   ],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:camarao-a-baiana-com-arroz",
+   "nome": "Camarão à baiana com arroz",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:531",
+     "descricao": "Camarão à baiana",
+     "gramas": 200
+    },
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 120
+    }
+   ],
+   "peso_ingredientes_g": 320.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 355.6,
+    "proteina_g": 18.8,
+    "carboidrato_g": 40.12,
+    "gordura_g": 12.24,
+    "fibra_g": 2.72,
+    "sodio_mg": 171.2
+   },
+   "por_100g": {
+    "energia_kcal": 111.12,
+    "proteina_g": 5.88,
+    "carboidrato_g": 12.54,
+    "gordura_g": 3.82,
+    "fibra_g": 0.85,
+    "sodio_mg": 53.5
+   },
+   "alergenos": [
+    "crustaceos"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:vatapa-com-arroz",
+   "nome": "Vatapá com arroz",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:554",
+     "descricao": "Vatapá",
+     "gramas": 150
+    },
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 120
+    }
+   ],
+   "peso_ingredientes_g": 270.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 536.1,
+    "proteina_g": 12.0,
+    "carboidrato_g": 48.27,
+    "gordura_g": 35.04,
+    "fibra_g": 4.47,
+    "sodio_mg": 1321.2
+   },
+   "por_100g": {
+    "energia_kcal": 198.56,
+    "proteina_g": 4.44,
+    "carboidrato_g": 17.88,
+    "gordura_g": 12.98,
+    "fibra_g": 1.66,
+    "sodio_mg": 489.33
+   },
+   "alergenos": [
+    "amendoim",
+    "castanhas",
+    "crustaceos",
+    "gluten"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:cuscuz-paulista-com-salada",
+   "nome": "Cuscuz paulista com salada",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:534",
+     "descricao": "Cuscuz, paulista",
+     "gramas": 200
+    },
+    {
+     "alimento_id": "taco:78",
+     "descricao": "Alface, crespa, crua",
+     "gramas": 30
+    }
+   ],
+   "peso_ingredientes_g": 230.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 287.3,
+    "proteina_g": 5.59,
+    "carboidrato_g": 45.51,
+    "gordura_g": 9.26,
+    "fibra_g": 5.34,
+    "sodio_mg": 472.9
+   },
+   "por_100g": {
+    "energia_kcal": 124.91,
+    "proteina_g": 2.43,
+    "carboidrato_g": 19.79,
+    "gordura_g": 4.03,
+    "fibra_g": 2.32,
+    "sodio_mg": 205.61
+   },
+   "alergenos": [
+    "ovo",
+    "peixe"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:salpicao-de-frango-com-alface",
+   "nome": "Salpicão de frango com alface",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:547",
+     "descricao": "Salpicão, de frango",
+     "gramas": 200
+    },
+    {
+     "alimento_id": "taco:77",
+     "descricao": "Alface, americana, crua",
+     "gramas": 40
+    }
+   ],
+   "peso_ingredientes_g": 240.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 299.6,
+    "proteina_g": 28.04,
+    "carboidrato_g": 9.88,
+    "gordura_g": 15.64,
+    "fibra_g": 1.2,
+    "sodio_mg": 498.8
+   },
+   "por_100g": {
+    "energia_kcal": 124.83,
+    "proteina_g": 11.68,
+    "carboidrato_g": 4.12,
+    "gordura_g": 6.52,
+    "fibra_g": 0.5,
+    "sodio_mg": 207.83
+   },
+   "alergenos": [
+    "ovo"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:charuto-de-repolho-com-arroz",
+   "nome": "Charuto de repolho com arroz",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:532",
+     "descricao": "Charuto, de repolho",
+     "gramas": 250
+    },
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 100
+    }
+   ],
+   "peso_ingredientes_g": 350.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 323.0,
+    "proteina_g": 19.5,
+    "carboidrato_g": 53.35,
+    "gordura_g": 2.95,
+    "fibra_g": 5.35,
+    "sodio_mg": 31.0
+   },
+   "por_100g": {
+    "energia_kcal": 92.29,
+    "proteina_g": 5.57,
+    "carboidrato_g": 15.24,
+    "gordura_g": 0.84,
+    "fibra_g": 1.53,
+    "sodio_mg": 8.86
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:dobradinha-com-arroz",
+   "nome": "Dobradinha com arroz",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:536",
+     "descricao": "Dobradinha",
+     "gramas": 200
+    },
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 120
+    }
+   ],
+   "peso_ingredientes_g": 320.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 403.6,
+    "proteina_g": 42.6,
+    "carboidrato_g": 33.72,
+    "gordura_g": 9.04,
+    "fibra_g": 1.92,
+    "sodio_mg": 59.2
+   },
+   "por_100g": {
+    "energia_kcal": 126.12,
+    "proteina_g": 13.31,
+    "carboidrato_g": 10.54,
+    "gordura_g": 2.83,
+    "fibra_g": 0.6,
+    "sodio_mg": 18.5
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:lombo-assado-com-batata-cozida-e-couve",
+   "nome": "Lombo assado com batata cozida e couve",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:432",
+     "descricao": "Porco, lombo, assado",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:91",
+     "descricao": "Batata, inglesa, cozida",
+     "gramas": 150
+    },
+    {
+     "alimento_id": "taco:116",
+     "descricao": "Couve, manteiga, refogada",
+     "gramas": 60
+    }
+   ],
+   "peso_ingredientes_g": 330.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 384.0,
+    "proteina_g": 45.66,
+    "carboidrato_g": 23.07,
+    "gordura_g": 11.64,
+    "fibra_g": 5.37,
+    "sodio_mg": 56.4
+   },
+   "por_100g": {
+    "energia_kcal": 116.36,
+    "proteina_g": 13.84,
+    "carboidrato_g": 6.99,
+    "gordura_g": 3.53,
+    "fibra_g": 1.63,
+    "sodio_mg": 17.09
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:coxa-de-frango-assada-com-mandioca-e-vinagrete",
+   "nome": "Coxa de frango assada com mandioca e vinagrete",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:396",
+     "descricao": "Frango, coxa, com pele, assada",
+     "gramas": 150
+    },
+    {
+     "alimento_id": "taco:129",
+     "descricao": "Mandioca, cozida",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:157",
+     "descricao": "Tomate, com semente, cru",
+     "gramas": 40
+    },
+    {
+     "alimento_id": "taco:107",
+     "descricao": "Cebola, crua",
+     "gramas": 20
+    }
+   ],
+   "peso_ingredientes_g": 330.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 486.3,
+    "proteina_g": 44.25,
+    "carboidrato_g": 39.29,
+    "gordura_g": 16.06,
+    "fibra_g": 2.84,
+    "sodio_mg": 144.3
+   },
+   "por_100g": {
+    "energia_kcal": 147.36,
+    "proteina_g": 13.41,
+    "carboidrato_g": 11.91,
+    "gordura_g": 4.87,
+    "fibra_g": 0.86,
+    "sodio_mg": 43.73
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:pernil-assado-com-arroz-e-feijao",
+   "nome": "Pernil assado com arroz e feijão",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:435",
+     "descricao": "Porco, pernil, assado",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:561",
+     "descricao": "Feijão, carioca, cozido",
+     "gramas": 90
+    }
+   ],
+   "peso_ingredientes_g": 330.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 536.4,
+    "proteina_g": 45.84,
+    "carboidrato_g": 45.96,
+    "gordura_g": 17.37,
+    "fibra_g": 9.57,
+    "sodio_mg": 77.4
+   },
+   "por_100g": {
+    "energia_kcal": 162.55,
+    "proteina_g": 13.89,
+    "carboidrato_g": 13.93,
+    "gordura_g": 5.26,
+    "fibra_g": 2.9,
+    "sodio_mg": 23.45
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:nhoque-ao-sugo",
+   "nome": "Nhoque ao sugo",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:136",
+     "descricao": "Nhoque, batata, cozido",
+     "gramas": 250
+    },
+    {
+     "alimento_id": "taco:159",
+     "descricao": "Tomate, molho industrializado",
+     "gramas": 80
+    },
+    {
+     "alimento_id": "taco:464",
+     "descricao": "Queijo, parmesão",
+     "gramas": 10
+    }
+   ],
+   "peso_ingredientes_g": 340.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 528.2,
+    "proteina_g": 19.43,
+    "carboidrato_g": 98.33,
+    "gordura_g": 8.82,
+    "fibra_g": 6.98,
+    "sodio_mg": 536.3
+   },
+   "por_100g": {
+    "energia_kcal": 155.35,
+    "proteina_g": 5.71,
+    "carboidrato_g": 28.92,
+    "gordura_g": 2.59,
+    "fibra_g": 2.05,
+    "sodio_mg": 157.74
+   },
+   "alergenos": [
+    "gluten",
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:lasanha-a-bolonhesa",
+   "nome": "Lasanha à bolonhesa",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:37",
+     "descricao": "Lasanha, massa fresca, cozida",
+     "gramas": 100
+    },
+    {
+     "alimento_id": "taco:326",
+     "descricao": "Carne, bovina, acém, moído, cozido",
+     "gramas": 100
+    },
+    {
+     "alimento_id": "taco:159",
+     "descricao": "Tomate, molho industrializado",
+     "gramas": 80
+    },
+    {
+     "alimento_id": "taco:463",
+     "descricao": "Queijo, mozarela",
+     "gramas": 50
+    }
+   ],
+   "peso_ingredientes_g": 330.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 571.4,
+    "proteina_g": 44.92,
+    "carboidrato_g": 40.16,
+    "gordura_g": 25.42,
+    "fibra_g": 4.08,
+    "sodio_mg": 883.9
+   },
+   "por_100g": {
+    "energia_kcal": 173.15,
+    "proteina_g": 13.61,
+    "carboidrato_g": 12.17,
+    "gordura_g": 7.7,
+    "fibra_g": 1.24,
+    "sodio_mg": 267.85
+   },
+   "alergenos": [
+    "gluten",
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:polenta-com-carne-moida-ao-molho",
+   "nome": "Polenta com carne moída ao molho",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:62",
+     "descricao": "Polenta, pré-cozida",
+     "gramas": 200
+    },
+    {
+     "alimento_id": "taco:326",
+     "descricao": "Carne, bovina, acém, moído, cozido",
+     "gramas": 100
+    },
+    {
+     "alimento_id": "taco:159",
+     "descricao": "Tomate, molho industrializado",
+     "gramas": 60
+    }
+   ],
+   "peso_ingredientes_g": 360.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 440.8,
+    "proteina_g": 32.14,
+    "carboidrato_g": 51.22,
+    "gordura_g": 12.04,
+    "fibra_g": 6.66,
+    "sodio_mg": 1186.8
+   },
+   "por_100g": {
+    "energia_kcal": 122.44,
+    "proteina_g": 8.93,
+    "carboidrato_g": 14.23,
+    "gordura_g": 3.34,
+    "fibra_g": 1.85,
+    "sodio_mg": 329.67
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:barreado-com-farinha-e-banana",
+   "nome": "Barreado com farinha e banana",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:528",
+     "descricao": "Barreado",
+     "gramas": 250
+    },
+    {
+     "alimento_id": "taco:122",
+     "descricao": "Farinha, de mandioca, torrada",
+     "gramas": 30
+    },
+    {
+     "alimento_id": "taco:179",
+     "descricao": "Banana, nanica, crua",
+     "gramas": 80
+    }
+   ],
+   "peso_ingredientes_g": 360.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 595.6,
+    "proteina_g": 47.23,
+    "carboidrato_g": 46.3,
+    "gordura_g": 23.92,
+    "fibra_g": 3.72,
+    "sodio_mg": 123.0
+   },
+   "por_100g": {
+    "energia_kcal": 165.44,
+    "proteina_g": 13.12,
+    "carboidrato_g": 12.86,
+    "gordura_g": 6.64,
+    "fibra_g": 1.03,
+    "sodio_mg": 34.17
+   },
+   "alergenos": [
+    "gluten"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:manicoba-com-arroz",
+   "nome": "Maniçoba com arroz",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:543",
+     "descricao": "Maniçoba",
+     "gramas": 200
+    },
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 120
+    }
+   ],
+   "peso_ingredientes_g": 320.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 421.6,
+    "proteina_g": 23.0,
+    "carboidrato_g": 40.52,
+    "gordura_g": 17.64,
+    "fibra_g": 6.32,
+    "sodio_mg": 815.2
+   },
+   "por_100g": {
+    "energia_kcal": 131.75,
+    "proteina_g": 7.19,
+    "carboidrato_g": 12.66,
+    "gordura_g": 5.51,
+    "fibra_g": 1.98,
+    "sodio_mg": 254.75
+   },
+   "alergenos": [
+    "soja"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:sarapatel-com-arroz-e-farinha",
+   "nome": "Sarapatel com arroz e farinha",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:548",
+     "descricao": "Sarapatel",
+     "gramas": 150
+    },
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:122",
+     "descricao": "Farinha, de mandioca, torrada",
+     "gramas": 20
+    }
+   ],
+   "peso_ingredientes_g": 290.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 411.1,
+    "proteina_g": 30.99,
+    "carboidrato_g": 53.21,
+    "gordura_g": 6.9,
+    "fibra_g": 3.22,
+    "sodio_mg": 327.2
+   },
+   "por_100g": {
+    "energia_kcal": 141.76,
+    "proteina_g": 10.69,
+    "carboidrato_g": 18.35,
+    "gordura_g": 2.38,
+    "fibra_g": 1.11,
+    "sodio_mg": 112.83
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [
+    "Sarapatel: fibra_g"
+   ],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:tacaca",
+   "nome": "Tacacá",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:550",
+     "descricao": "Tacacá",
+     "gramas": 400
+    }
+   ],
+   "peso_ingredientes_g": 400.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 188.0,
+    "proteina_g": 28.0,
+    "carboidrato_g": 13.6,
+    "gordura_g": 1.6,
+    "fibra_g": 0.8,
+    "sodio_mg": 5396.0
+   },
+   "por_100g": {
+    "energia_kcal": 47.0,
+    "proteina_g": 7.0,
+    "carboidrato_g": 3.4,
+    "gordura_g": 0.4,
+    "fibra_g": 0.2,
+    "sodio_mg": 1349.0
+   },
+   "alergenos": [
+    "crustaceos"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:arroz-de-cuxa",
+   "nome": "Arroz de cuxá",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 150
+    },
+    {
+     "alimento_id": "taco:535",
+     "descricao": "Cuxá, molho",
+     "gramas": 80
+    }
+   ],
+   "peso_ingredientes_g": 230.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 256.0,
+    "proteina_g": 8.23,
+    "carboidrato_g": 46.71,
+    "gordura_g": 3.18,
+    "fibra_g": 4.8,
+    "sodio_mg": 1076.7
+   },
+   "por_100g": {
+    "energia_kcal": 111.3,
+    "proteina_g": 3.58,
+    "carboidrato_g": 20.31,
+    "gordura_g": 1.38,
+    "fibra_g": 2.09,
+    "sodio_mg": 468.13
+   },
+   "alergenos": [
+    "crustaceos"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:quibebe-com-carne-seca-e-arroz",
+   "nome": "Quibebe com carne seca e arroz",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:544",
+     "descricao": "Quibebe",
+     "gramas": 200
+    },
+    {
+     "alimento_id": "taco:384",
+     "descricao": "Carne, bovina, seca, cozida",
+     "gramas": 60
+    },
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 100
+    }
+   ],
+   "peso_ingredientes_g": 360.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 487.8,
+    "proteina_g": 35.84,
+    "carboidrato_g": 41.3,
+    "gordura_g": 18.74,
+    "fibra_g": 5.0,
+    "sodio_mg": 1660.8
+   },
+   "por_100g": {
+    "energia_kcal": 135.5,
+    "proteina_g": 9.96,
+    "carboidrato_g": 11.47,
+    "gordura_g": 5.21,
+    "fibra_g": 1.39,
+    "sodio_mg": 461.33
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:frango-grelhado-com-salada-de-legumes-com-maionese",
+   "nome": "Frango grelhado com salada de legumes com maionese",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:410",
+     "descricao": "Frango, peito, sem pele, grelhado",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:545",
+     "descricao": "Salada, de legumes, com maionese",
+     "gramas": 150
+    }
+   ],
+   "peso_ingredientes_g": 270.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 334.8,
+    "proteina_g": 40.05,
+    "carboidrato_g": 13.35,
+    "gordura_g": 13.5,
+    "fibra_g": 3.3,
+    "sodio_mg": 402.0
+   },
+   "por_100g": {
+    "energia_kcal": 124.0,
+    "proteina_g": 14.83,
+    "carboidrato_g": 4.94,
+    "gordura_g": 5.0,
+    "fibra_g": 1.22,
+    "sodio_mg": 148.89
+   },
+   "alergenos": [
+    "leite",
+    "ovo"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:peito-de-frango-cozido-com-pure-de-abobora-e-arroz",
+   "nome": "Peito de frango cozido com purê de abóbora e arroz",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:408",
+     "descricao": "Frango, peito, sem pele, cozido",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:64",
+     "descricao": "Abóbora, cabotian, cozida",
+     "gramas": 150
+    },
+    {
+     "alimento_id": "taco:3",
+     "descricao": "Arroz, tipo 1, cozido",
+     "gramas": 100
+    }
+   ],
+   "peso_ingredientes_g": 370.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 395.6,
+    "proteina_g": 42.4,
+    "carboidrato_g": 44.3,
+    "gordura_g": 5.09,
+    "fibra_g": 5.35,
+    "sodio_mg": 45.7
+   },
+   "por_100g": {
+    "energia_kcal": 106.92,
+    "proteina_g": 11.46,
+    "carboidrato_g": 11.97,
+    "gordura_g": 1.38,
+    "fibra_g": 1.45,
+    "sodio_mg": 12.35
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:patinho-grelhado-com-arroz-integral-e-cenoura",
+   "nome": "Patinho grelhado com arroz integral e cenoura",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "almoco",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:377",
+     "descricao": "Carne, bovina, patinho, sem gordura, grelhado",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:1",
+     "descricao": "Arroz, integral, cozido",
+     "gramas": 120
+    },
+    {
+     "alimento_id": "taco:109",
+     "descricao": "Cenoura, cozida",
+     "gramas": 80
+    }
+   ],
+   "peso_ingredientes_g": 320.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 435.6,
+    "proteina_g": 46.84,
+    "carboidrato_g": 36.32,
+    "gordura_g": 10.12,
+    "fibra_g": 5.32,
+    "sodio_mg": 79.6
+   },
+   "por_100g": {
+    "energia_kcal": 136.12,
+    "proteina_g": 14.64,
+    "carboidrato_g": 11.35,
+    "gordura_g": 3.16,
+    "fibra_g": 1.66,
+    "sodio_mg": 24.88
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:iogurte-natural-com-morango-e-aveia",
+   "nome": "Iogurte natural com morango e aveia",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche",
+    "cafe",
+    "ceia"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:448",
+     "descricao": "Iogurte, natural",
+     "gramas": 170
+    },
+    {
+     "alimento_id": "taco:239",
+     "descricao": "Morango, cru",
+     "gramas": 100
+    },
+    {
+     "alimento_id": "taco:7",
+     "descricao": "Aveia, flocos, crua",
+     "gramas": 15
+    }
+   ],
+   "peso_ingredientes_g": 285.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 175.8,
+    "proteina_g": 9.95,
+    "carboidrato_g": 20.02,
+    "gordura_g": 6.67,
+    "fibra_g": 3.06,
+    "sodio_mg": 89.15
+   },
+   "por_100g": {
+    "energia_kcal": 61.68,
+    "proteina_g": 3.49,
+    "carboidrato_g": 7.02,
+    "gordura_g": 2.34,
+    "fibra_g": 1.08,
+    "sodio_mg": 31.28
+   },
+   "alergenos": [
+    "gluten",
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:banana-com-castanha-do-para",
+   "nome": "Banana com castanha-do-pará",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche",
+    "ceia"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:182",
+     "descricao": "Banana, prata, crua",
+     "gramas": 100
+    },
+    {
+     "alimento_id": "taco:589",
+     "descricao": "Castanha-do-Brasil, crua",
+     "gramas": 10
+    }
+   ],
+   "peso_ingredientes_g": 110.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 162.3,
+    "proteina_g": 2.75,
+    "carboidrato_g": 27.51,
+    "gordura_g": 6.45,
+    "fibra_g": 2.79,
+    "sodio_mg": 0.1
+   },
+   "por_100g": {
+    "energia_kcal": 147.55,
+    "proteina_g": 2.5,
+    "carboidrato_g": 25.01,
+    "gordura_g": 5.86,
+    "fibra_g": 2.54,
+    "sodio_mg": 0.09
+   },
+   "alergenos": [
+    "castanhas"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:maca-com-amendoim-torrado",
+   "nome": "Maçã com amendoim torrado",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:222",
+     "descricao": "Maçã, Fuji, com casca, crua",
+     "gramas": 130
+    },
+    {
+     "alimento_id": "taco:558",
+     "descricao": "Amendoim, torrado, salgado",
+     "gramas": 20
+    }
+   ],
+   "peso_ingredientes_g": 150.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 194.0,
+    "proteina_g": 4.89,
+    "carboidrato_g": 23.5,
+    "gordura_g": 10.8,
+    "fibra_g": 3.25,
+    "sodio_mg": 75.2
+   },
+   "por_100g": {
+    "energia_kcal": 129.33,
+    "proteina_g": 3.26,
+    "carboidrato_g": 15.67,
+    "gordura_g": 7.2,
+    "fibra_g": 2.17,
+    "sodio_mg": 50.13
+   },
+   "alergenos": [
+    "amendoim"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:sanduiche-natural-de-frango",
+   "nome": "Sanduíche natural de frango",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:52",
+     "descricao": "Pão, trigo, forma, integral",
+     "gramas": 50
+    },
+    {
+     "alimento_id": "taco:408",
+     "descricao": "Frango, peito, sem pele, cozido",
+     "gramas": 60
+    },
+    {
+     "alimento_id": "taco:110",
+     "descricao": "Cenoura, crua",
+     "gramas": 20
+    },
+    {
+     "alimento_id": "taco:468",
+     "descricao": "Queijo, requeijão, cremoso",
+     "gramas": 15
+    },
+    {
+     "alimento_id": "taco:78",
+     "descricao": "Alface, crespa, crua",
+     "gramas": 10
+    }
+   ],
+   "peso_ingredientes_g": 155.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 270.75,
+    "proteina_g": 25.43,
+    "carboidrato_g": 27.02,
+    "gordura_g": 7.34,
+    "fibra_g": 4.27,
+    "sodio_mg": 359.2
+   },
+   "por_100g": {
+    "energia_kcal": 174.68,
+    "proteina_g": 16.41,
+    "carboidrato_g": 17.43,
+    "gordura_g": 4.74,
+    "fibra_g": 2.75,
+    "sodio_mg": 231.74
+   },
+   "alergenos": [
+    "gluten",
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:sanduiche-de-queijo-minas-e-tomate",
+   "nome": "Sanduíche de queijo minas e tomate",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche",
+    "cafe"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:52",
+     "descricao": "Pão, trigo, forma, integral",
+     "gramas": 50
+    },
+    {
+     "alimento_id": "taco:461",
+     "descricao": "Queijo, minas, frescal",
+     "gramas": 40
+    },
+    {
+     "alimento_id": "taco:157",
+     "descricao": "Tomate, com semente, cru",
+     "gramas": 30
+    }
+   ],
+   "peso_ingredientes_g": 120.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 236.6,
+    "proteina_g": 11.99,
+    "carboidrato_g": 27.16,
+    "gordura_g": 9.99,
+    "fibra_g": 3.81,
+    "sodio_mg": 265.7
+   },
+   "por_100g": {
+    "energia_kcal": 197.17,
+    "proteina_g": 9.99,
+    "carboidrato_g": 22.63,
+    "gordura_g": 8.33,
+    "fibra_g": 3.17,
+    "sodio_mg": 221.42
+   },
+   "alergenos": [
+    "gluten",
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:pao-de-queijo",
+   "nome": "Pão de queijo",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:140",
+     "descricao": "Pão, de queijo, assado",
+     "gramas": 90
+    }
+   ],
+   "peso_ingredientes_g": 90.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 326.7,
+    "proteina_g": 4.59,
+    "carboidrato_g": 30.78,
+    "gordura_g": 22.14,
+    "fibra_g": 0.54,
+    "sodio_mg": 695.7
+   },
+   "por_100g": {
+    "energia_kcal": 363.0,
+    "proteina_g": 5.1,
+    "carboidrato_g": 34.2,
+    "gordura_g": 24.6,
+    "fibra_g": 0.6,
+    "sodio_mg": 773.0
+   },
+   "alergenos": [
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:ovos-cozidos-com-tomate",
+   "nome": "Ovos cozidos com tomate",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche",
+    "ceia"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:488",
+     "descricao": "Ovo, de galinha, inteiro, cozido/10minutos",
+     "gramas": 100
+    },
+    {
+     "alimento_id": "taco:157",
+     "descricao": "Tomate, com semente, cru",
+     "gramas": 80
+    }
+   ],
+   "peso_ingredientes_g": 180.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 158.0,
+    "proteina_g": 14.18,
+    "carboidrato_g": 3.08,
+    "gordura_g": 9.66,
+    "fibra_g": 0.96,
+    "sodio_mg": 146.8
+   },
+   "por_100g": {
+    "energia_kcal": 87.78,
+    "proteina_g": 7.88,
+    "carboidrato_g": 1.71,
+    "gordura_g": 5.37,
+    "fibra_g": 0.53,
+    "sodio_mg": 81.56
+   },
+   "alergenos": [
+    "ovo"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:tapioca-com-frango-e-requeijao",
+   "nome": "Tapioca com frango e requeijão",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche",
+    "cafe",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:551",
+     "descricao": "Tapioca, com manteiga",
+     "gramas": 80
+    },
+    {
+     "alimento_id": "taco:408",
+     "descricao": "Frango, peito, sem pele, cozido",
+     "gramas": 50
+    },
+    {
+     "alimento_id": "taco:468",
+     "descricao": "Queijo, requeijão, cremoso",
+     "gramas": 15
+    }
+   ],
+   "peso_ingredientes_g": 145.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 398.45,
+    "proteina_g": 17.27,
+    "carboidrato_g": 51.24,
+    "gordura_g": 13.83,
+    "fibra_g": 0.0,
+    "sodio_mg": 228.1
+   },
+   "por_100g": {
+    "energia_kcal": 274.79,
+    "proteina_g": 11.91,
+    "carboidrato_g": 35.34,
+    "gordura_g": 9.54,
+    "fibra_g": 0.0,
+    "sodio_mg": 157.31
+   },
+   "alergenos": [
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:mix-de-castanhas",
+   "nome": "Mix de castanhas",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche",
+    "ceia"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:588",
+     "descricao": "Castanha-de-caju, torrada, salgada",
+     "gramas": 15
+    },
+    {
+     "alimento_id": "taco:589",
+     "descricao": "Castanha-do-Brasil, crua",
+     "gramas": 10
+    },
+    {
+     "alimento_id": "taco:597",
+     "descricao": "Noz, crua",
+     "gramas": 10
+    }
+   ],
+   "peso_ingredientes_g": 35.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 211.8,
+    "proteina_g": 5.62,
+    "carboidrato_g": 7.71,
+    "gordura_g": 19.23,
+    "fibra_g": 2.07,
+    "sodio_mg": 19.35
+   },
+   "por_100g": {
+    "energia_kcal": 605.14,
+    "proteina_g": 16.07,
+    "carboidrato_g": 22.04,
+    "gordura_g": 54.96,
+    "fibra_g": 5.9,
+    "sodio_mg": 55.29
+   },
+   "alergenos": [
+    "castanhas"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:creme-de-abacate-com-limao-e-mel",
+   "nome": "Creme de abacate com limão e mel",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche",
+    "cafe"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:163",
+     "descricao": "Abacate, cru",
+     "gramas": 100
+    },
+    {
+     "alimento_id": "taco:507",
+     "descricao": "Mel, de abelha",
+     "gramas": 10
+    },
+    {
+     "alimento_id": "taco:219",
+     "descricao": "Limão, galego, suco",
+     "gramas": 10
+    }
+   ],
+   "peso_ingredientes_g": 120.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 129.1,
+    "proteina_g": 1.26,
+    "carboidrato_g": 15.13,
+    "gordura_g": 8.41,
+    "fibra_g": 6.3,
+    "sodio_mg": 0.6
+   },
+   "por_100g": {
+    "energia_kcal": 107.58,
+    "proteina_g": 1.05,
+    "carboidrato_g": 12.61,
+    "gordura_g": 7.01,
+    "fibra_g": 5.25,
+    "sodio_mg": 0.5
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:vitamina-de-banana-com-aveia",
+   "nome": "Vitamina de banana com aveia",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche",
+    "cafe"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:459",
+     "descricao": "Leite, de vaca, integral, pó",
+     "gramas": 25
+    },
+    {
+     "alimento_id": null,
+     "descricao": "Água",
+     "gramas": 200
+    },
+    {
+     "alimento_id": "taco:179",
+     "descricao": "Banana, nanica, crua",
+     "gramas": 100
+    },
+    {
+     "alimento_id": "taco:7",
+     "descricao": "Aveia, flocos, crua",
+     "gramas": 15
+    }
+   ],
+   "peso_ingredientes_g": 340.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 275.35,
+    "proteina_g": 9.84,
+    "carboidrato_g": 43.59,
+    "gordura_g": 8.1,
+    "fibra_g": 3.26,
+    "sodio_mg": 81.5
+   },
+   "por_100g": {
+    "energia_kcal": 80.99,
+    "proteina_g": 2.89,
+    "carboidrato_g": 12.82,
+    "gordura_g": 2.38,
+    "fibra_g": 0.96,
+    "sodio_mg": 23.97
+   },
+   "alergenos": [
+    "gluten",
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:acai-com-banana",
+   "nome": "Açaí com banana",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:167",
+     "descricao": "Açaí, polpa, com xarope de guaraná e glucose",
+     "gramas": 200
+    },
+    {
+     "alimento_id": "taco:179",
+     "descricao": "Banana, nanica, crua",
+     "gramas": 60
+    }
+   ],
+   "peso_ingredientes_g": 260.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 275.2,
+    "proteina_g": 2.24,
+    "carboidrato_g": 57.28,
+    "gordura_g": 7.46,
+    "fibra_g": 4.54,
+    "sodio_mg": 30.0
+   },
+   "por_100g": {
+    "energia_kcal": 105.85,
+    "proteina_g": 0.86,
+    "carboidrato_g": 22.03,
+    "gordura_g": 2.87,
+    "fibra_g": 1.75,
+    "sodio_mg": 11.54
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:bolinho-de-arroz",
+   "nome": "Bolinho de arroz",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:530",
+     "descricao": "Bolinho de arroz",
+     "gramas": 100
+    }
+   ],
+   "peso_ingredientes_g": 100.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 274.0,
+    "proteina_g": 8.0,
+    "carboidrato_g": 41.7,
+    "gordura_g": 8.3,
+    "fibra_g": 2.7,
+    "sodio_mg": 59.0
+   },
+   "por_100g": {
+    "energia_kcal": 274.0,
+    "proteina_g": 8.0,
+    "carboidrato_g": 41.7,
+    "gordura_g": 8.3,
+    "fibra_g": 2.7,
+    "sodio_mg": 59.0
+   },
+   "alergenos": [
+    "gluten",
+    "ovo"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:acaraje",
+   "nome": "Acarajé",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:525",
+     "descricao": "Acarajé",
+     "gramas": 120
+    }
+   ],
+   "peso_ingredientes_g": 120.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 346.8,
+    "proteina_g": 9.96,
+    "carboidrato_g": 22.92,
+    "gordura_g": 23.88,
+    "fibra_g": 11.28,
+    "sodio_mg": 366.0
+   },
+   "por_100g": {
+    "energia_kcal": 289.0,
+    "proteina_g": 8.3,
+    "carboidrato_g": 19.1,
+    "gordura_g": 19.9,
+    "fibra_g": 9.4,
+    "sodio_mg": 305.0
+   },
+   "alergenos": [
+    "crustaceos"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:cuscuz-com-queijo-minas",
+   "nome": "Cuscuz com queijo minas",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche",
+    "cafe",
+    "jantar"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:533",
+     "descricao": "Cuscuz, de milho, cozido com sal",
+     "gramas": 100
+    },
+    {
+     "alimento_id": "taco:461",
+     "descricao": "Queijo, minas, frescal",
+     "gramas": 30
+    }
+   ],
+   "peso_ingredientes_g": 130.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 192.2,
+    "proteina_g": 7.42,
+    "carboidrato_g": 26.26,
+    "gordura_g": 6.76,
+    "fibra_g": 2.1,
+    "sodio_mg": 257.3
+   },
+   "por_100g": {
+    "energia_kcal": 147.85,
+    "proteina_g": 5.71,
+    "carboidrato_g": 20.2,
+    "gordura_g": 5.2,
+    "fibra_g": 1.62,
+    "sodio_mg": 197.92
+   },
+   "alergenos": [
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:biscoito-cream-cracker-com-queijo-minas",
+   "nome": "Biscoito cream cracker com queijo minas",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche",
+    "ceia"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:13",
+     "descricao": "Biscoito, salgado, cream cracker",
+     "gramas": 30
+    },
+    {
+     "alimento_id": "taco:461",
+     "descricao": "Queijo, minas, frescal",
+     "gramas": 30
+    }
+   ],
+   "peso_ingredientes_g": 60.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 208.8,
+    "proteina_g": 8.25,
+    "carboidrato_g": 21.57,
+    "gordura_g": 10.38,
+    "fibra_g": 0.75,
+    "sodio_mg": 265.5
+   },
+   "por_100g": {
+    "energia_kcal": 348.0,
+    "proteina_g": 13.75,
+    "carboidrato_g": 35.95,
+    "gordura_g": 17.3,
+    "fibra_g": 1.25,
+    "sodio_mg": 442.5
+   },
+   "alergenos": [
+    "gluten",
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:salada-de-frutas",
+   "nome": "Salada de frutas",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche",
+    "cafe",
+    "ceia"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:182",
+     "descricao": "Banana, prata, crua",
+     "gramas": 60
+    },
+    {
+     "alimento_id": "taco:226",
+     "descricao": "Mamão, Papaia, cru",
+     "gramas": 80
+    },
+    {
+     "alimento_id": "taco:222",
+     "descricao": "Maçã, Fuji, com casca, crua",
+     "gramas": 60
+    },
+    {
+     "alimento_id": "taco:214",
+     "descricao": "Laranja, pêra, crua",
+     "gramas": 60
+    },
+    {
+     "alimento_id": "taco:239",
+     "descricao": "Morango, cru",
+     "gramas": 50
+    }
+   ],
+   "peso_ingredientes_g": 310.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 161.6,
+    "proteina_g": 2.41,
+    "carboidrato_g": 41.78,
+    "gordura_g": 0.35,
+    "fibra_g": 4.11,
+    "sodio_mg": 1.6
+   },
+   "por_100g": {
+    "energia_kcal": 52.13,
+    "proteina_g": 0.78,
+    "carboidrato_g": 13.48,
+    "gordura_g": 0.11,
+    "fibra_g": 1.33,
+    "sodio_mg": 0.52
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:pacoca-com-cafe",
+   "nome": "Paçoca com café",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:579",
+     "descricao": "Paçoca, amendoim",
+     "gramas": 20
+    },
+    {
+     "alimento_id": "taco:471",
+     "descricao": "Café, infusão 10%",
+     "gramas": 100
+    }
+   ],
+   "peso_ingredientes_g": 120.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 106.4,
+    "proteina_g": 3.9,
+    "carboidrato_g": 11.98,
+    "gordura_g": 5.32,
+    "fibra_g": 1.46,
+    "sodio_mg": 34.4
+   },
+   "por_100g": {
+    "energia_kcal": 88.67,
+    "proteina_g": 3.25,
+    "carboidrato_g": 9.98,
+    "gordura_g": 4.43,
+    "fibra_g": 1.22,
+    "sodio_mg": 28.67
+   },
+   "alergenos": [
+    "amendoim"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:torradas-com-atum-e-tomate",
+   "nome": "Torradas com atum e tomate",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:277",
+     "descricao": "Atum, conserva em óleo",
+     "gramas": 40
+    },
+    {
+     "alimento_id": "taco:63",
+     "descricao": "Torrada, pão francês",
+     "gramas": 20
+    },
+    {
+     "alimento_id": "taco:157",
+     "descricao": "Tomate, com semente, cru",
+     "gramas": 30
+    }
+   ],
+   "peso_ingredientes_g": 90.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 146.3,
+    "proteina_g": 12.91,
+    "carboidrato_g": 15.85,
+    "gordura_g": 3.12,
+    "fibra_g": 1.04,
+    "sodio_mg": 310.9
+   },
+   "por_100g": {
+    "energia_kcal": 162.56,
+    "proteina_g": 14.34,
+    "carboidrato_g": 17.61,
+    "gordura_g": 3.47,
+    "fibra_g": 1.16,
+    "sodio_mg": 345.44
+   },
+   "alergenos": [
+    "gluten",
+    "peixe"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:curau-de-milho-verde",
+   "nome": "Curau de milho verde",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:29",
+     "descricao": "Curau, milho verde",
+     "gramas": 150
+    }
+   ],
+   "peso_ingredientes_g": 150.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 117.0,
+    "proteina_g": 3.6,
+    "carboidrato_g": 20.85,
+    "gordura_g": 2.4,
+    "fibra_g": 0.75,
+    "sodio_mg": 31.5
+   },
+   "por_100g": {
+    "energia_kcal": 78.0,
+    "proteina_g": 2.4,
+    "carboidrato_g": 13.9,
+    "gordura_g": 1.6,
+    "fibra_g": 0.5,
+    "sodio_mg": 21.0
+   },
+   "alergenos": [],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:bolo-de-milho-com-cafe",
+   "nome": "Bolo de milho com café",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche",
+    "cafe"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:18",
+     "descricao": "Bolo, pronto, milho",
+     "gramas": 60
+    },
+    {
+     "alimento_id": "taco:471",
+     "descricao": "Café, infusão 10%",
+     "gramas": 150
+    },
+    {
+     "alimento_id": "taco:494",
+     "descricao": "Açúcar, refinado",
+     "gramas": 5
+    }
+   ],
+   "peso_ingredientes_g": 215.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 219.45,
+    "proteina_g": 3.94,
+    "carboidrato_g": 34.28,
+    "gordura_g": 7.59,
+    "fibra_g": 0.42,
+    "sodio_mg": 82.5
+   },
+   "por_100g": {
+    "energia_kcal": 102.07,
+    "proteina_g": 1.83,
+    "carboidrato_g": 15.95,
+    "gordura_g": 3.53,
+    "fibra_g": 0.2,
+    "sodio_mg": 38.37
+   },
+   "alergenos": [
+    "gluten"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:pipoca",
+   "nome": "Pipoca",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "lanche"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:61",
+     "descricao": "Pipoca, com óleo de soja, sem sal",
+     "gramas": 30
+    }
+   ],
+   "peso_ingredientes_g": 30.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 134.4,
+    "proteina_g": 2.97,
+    "carboidrato_g": 21.09,
+    "gordura_g": 4.77,
+    "fibra_g": 4.29,
+    "sodio_mg": 1.2
+   },
+   "por_100g": {
+    "energia_kcal": 448.0,
+    "proteina_g": 9.9,
+    "carboidrato_g": 70.3,
+    "gordura_g": 15.9,
+    "fibra_g": 14.3,
+    "sodio_mg": 4.0
+   },
+   "alergenos": [
+    "soja"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:iogurte-desnatado-com-linhaca",
+   "nome": "Iogurte desnatado com linhaça",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "ceia",
+    "lanche"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:449",
+     "descricao": "Iogurte, natural, desnatado",
+     "gramas": 170
+    },
+    {
+     "alimento_id": "taco:594",
+     "descricao": "Linhaça, semente",
+     "gramas": 10
+    }
+   ],
+   "peso_ingredientes_g": 180.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 119.2,
+    "proteina_g": 7.87,
+    "carboidrato_g": 14.19,
+    "gordura_g": 3.74,
+    "fibra_g": 3.35,
+    "sodio_mg": 102.9
+   },
+   "por_100g": {
+    "energia_kcal": 66.22,
+    "proteina_g": 4.37,
+    "carboidrato_g": 7.88,
+    "gordura_g": 2.08,
+    "fibra_g": 1.86,
+    "sodio_mg": 57.17
+   },
+   "alergenos": [
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:cha-de-erva-doce-com-torradas-e-ricota",
+   "nome": "Chá de erva-doce com torradas e ricota",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "ceia"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:475",
+     "descricao": "Chá, erva-doce, infusão 5%",
+     "gramas": 200
+    },
+    {
+     "alimento_id": "taco:63",
+     "descricao": "Torrada, pão francês",
+     "gramas": 20
+    },
+    {
+     "alimento_id": "taco:469",
+     "descricao": "Queijo, ricota",
+     "gramas": 30
+    }
+   ],
+   "peso_ingredientes_g": 250.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 119.4,
+    "proteina_g": 5.88,
+    "carboidrato_g": 16.86,
+    "gordura_g": 3.09,
+    "fibra_g": 0.68,
+    "sodio_mg": 252.7
+   },
+   "por_100g": {
+    "energia_kcal": 47.76,
+    "proteina_g": 2.35,
+    "carboidrato_g": 6.74,
+    "gordura_g": 1.24,
+    "fibra_g": 0.27,
+    "sodio_mg": 101.08
+   },
+   "alergenos": [
+    "gluten",
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:queijo-minas-com-goiabada",
+   "nome": "Queijo minas com goiabada",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "ceia",
+    "lanche"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:461",
+     "descricao": "Queijo, minas, frescal",
+     "gramas": 40
+    },
+    {
+     "alimento_id": "taco:198",
+     "descricao": "Goiaba, doce em pasta",
+     "gramas": 20
+    }
+   ],
+   "peso_ingredientes_g": 60.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 159.4,
+    "proteina_g": 7.08,
+    "carboidrato_g": 16.1,
+    "gordura_g": 8.08,
+    "fibra_g": 0.74,
+    "sodio_mg": 13.2
+   },
+   "por_100g": {
+    "energia_kcal": 265.67,
+    "proteina_g": 11.8,
+    "carboidrato_g": 26.83,
+    "gordura_g": 13.47,
+    "fibra_g": 1.23,
+    "sodio_mg": 22.0
+   },
+   "alergenos": [
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:leite-morno-com-mel",
+   "nome": "Leite morno com mel",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "ceia"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:459",
+     "descricao": "Leite, de vaca, integral, pó",
+     "gramas": 25
+    },
+    {
+     "alimento_id": null,
+     "descricao": "Água",
+     "gramas": 200
+    },
+    {
+     "alimento_id": "taco:507",
+     "descricao": "Mel, de abelha",
+     "gramas": 10
+    }
+   ],
+   "peso_ingredientes_g": 235.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 155.15,
+    "proteina_g": 6.35,
+    "carboidrato_g": 18.2,
+    "gordura_g": 6.72,
+    "fibra_g": 0.0,
+    "sodio_mg": 81.35
+   },
+   "por_100g": {
+    "energia_kcal": 66.02,
+    "proteina_g": 2.7,
+    "carboidrato_g": 7.74,
+    "gordura_g": 2.86,
+    "fibra_g": 0.0,
+    "sodio_mg": 34.62
+   },
+   "alergenos": [
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:kiwi-com-castanha-do-para",
+   "nome": "Kiwi com castanha-do-pará",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "ceia",
+    "lanche"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:207",
+     "descricao": "Kiwi, cru",
+     "gramas": 100
+    },
+    {
+     "alimento_id": "taco:589",
+     "descricao": "Castanha-do-Brasil, crua",
+     "gramas": 10
+    }
+   ],
+   "peso_ingredientes_g": 110.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 115.3,
+    "proteina_g": 2.75,
+    "carboidrato_g": 13.01,
+    "gordura_g": 6.95,
+    "fibra_g": 3.49,
+    "sodio_mg": 0.1
+   },
+   "por_100g": {
+    "energia_kcal": 104.82,
+    "proteina_g": 2.5,
+    "carboidrato_g": 11.83,
+    "gordura_g": 6.32,
+    "fibra_g": 3.17,
+    "sodio_mg": 0.09
+   },
+   "alergenos": [
+    "castanhas"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:ricota-com-morango-e-mel",
+   "nome": "Ricota com morango e mel",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "ceia",
+    "lanche"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:469",
+     "descricao": "Queijo, ricota",
+     "gramas": 80
+    },
+    {
+     "alimento_id": "taco:239",
+     "descricao": "Morango, cru",
+     "gramas": 50
+    },
+    {
+     "alimento_id": "taco:507",
+     "descricao": "Mel, de abelha",
+     "gramas": 5
+    }
+   ],
+   "peso_ingredientes_g": 135.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 142.45,
+    "proteina_g": 10.53,
+    "carboidrato_g": 10.64,
+    "gordura_g": 6.63,
+    "fibra_g": 0.85,
+    "sodio_mg": 226.7
+   },
+   "por_100g": {
+    "energia_kcal": 105.52,
+    "proteina_g": 7.8,
+    "carboidrato_g": 7.88,
+    "gordura_g": 4.91,
+    "fibra_g": 0.63,
+    "sodio_mg": 167.93
+   },
+   "alergenos": [
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:mamao-com-iogurte-desnatado",
+   "nome": "Mamão com iogurte desnatado",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "ceia",
+    "cafe"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:226",
+     "descricao": "Mamão, Papaia, cru",
+     "gramas": 150
+    },
+    {
+     "alimento_id": "taco:449",
+     "descricao": "Iogurte, natural, desnatado",
+     "gramas": 100
+    }
+   ],
+   "peso_ingredientes_g": 250.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 101.0,
+    "proteina_g": 4.55,
+    "carboidrato_g": 21.4,
+    "gordura_g": 0.45,
+    "fibra_g": 1.5,
+    "sodio_mg": 63.0
+   },
+   "por_100g": {
+    "energia_kcal": 40.4,
+    "proteina_g": 1.82,
+    "carboidrato_g": 8.56,
+    "gordura_g": 0.18,
+    "fibra_g": 0.6,
+    "sodio_mg": 25.2
+   },
+   "alergenos": [
+    "leite"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  },
+  {
+   "id": "prato:tangerina-e-castanha-de-caju",
+   "nome": "Tangerina e castanha-de-caju",
+   "origem": "prato_app",
+   "tipos_refeicao": [
+    "ceia",
+    "lanche"
+   ],
+   "porcoes": 1,
+   "ingredientes": [
+    {
+     "alimento_id": "taco:251",
+     "descricao": "Tangerina, Poncã, crua",
+     "gramas": 150
+    },
+    {
+     "alimento_id": "taco:588",
+     "descricao": "Castanha-de-caju, torrada, salgada",
+     "gramas": 15
+    }
+   ],
+   "peso_ingredientes_g": 165.0,
+   "peso_final_conhecido": true,
+   "por_porcao": {
+    "energia_kcal": 142.5,
+    "proteina_g": 3.97,
+    "carboidrato_g": 18.77,
+    "gordura_g": 7.1,
+    "fibra_g": 1.91,
+    "sodio_mg": 18.75
+   },
+   "por_100g": {
+    "energia_kcal": 86.36,
+    "proteina_g": 2.41,
+    "carboidrato_g": 11.37,
+    "gordura_g": 4.3,
+    "fibra_g": 1.15,
+    "sodio_mg": 11.36
+   },
+   "alergenos": [
+    "castanhas"
+   ],
+   "incompleto": [],
+   "sem_dado": [],
+   "inspiracao_id": null
+  }
+ ]
+}

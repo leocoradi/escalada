@@ -1,0 +1,108 @@
+# 05 · Segurança
+
+## Objetivo
+
+Definir a modelagem de ameaças, autenticação, criptografia em repouso e em trânsito, gestão de segredos, privacidade dos dados de saúde (incluindo o Health Connect), e backup e restauração do ponto de vista de segurança. O formato do backup e o esquema ficam em [04](04-armazenamento-de-dados.md); a integração com o Health Connect, em [02](02-arquitetura.md).
+
+## Decisões
+
+| Decisão | Motivo |
+|---|---|
+| Sem servidor e sem conta | Elimina vazamento em servidor, roubo de sessão e ataques à API. |
+| Banco SQLite cifrado desde o MVP, com chave aleatória de 256 bits guardada no Android Keystore (`flutter_secure_storage`) | Com app nativo, cifrar em repouso tem custo baixo e não exige senha a cada abertura. Protege contra extração do arquivo do banco. |
+| Backup sempre cifrado: AES-GCM 256 com chave derivada da senha por PBKDF2-SHA-256 | O arquivo de backup sai do aparelho e é o ponto mais exposto. |
+| Backup automático do Android desligado (`android:allowBackup="false"`) | Evita cópia do banco para a nuvem do Google fora do controle do usuário; o banco seria ilegível sem a chave do Keystore. |
+| Permissões do Health Connect pedidas por tipo de dado, só as usadas no MVP | Menor exposição; o usuário vê e revoga cada uma nas configurações do Health Connect. |
+| Nenhuma telemetria, analytics, crash reporting externo ou SDK de anúncios | Dado de saúde não sai do aparelho. |
+| Permissão `INTERNET` usada só pelo cliente do Open Food Facts | A leitura de código de barras entrou no MVP (02/12/2026). O código de rede fica isolado em um único serviço, que envia só o código de barras ou o termo de busca. |
+
+## Requisitos
+
+### Modelagem de ameaças (STRIDE simplificado)
+
+| Ativo | Ameaça | Cenário | Controle |
+|---|---|---|---|
+| Diário, peso e medidas | Divulgação | Alguém pega o celular desbloqueado | Bloqueio de tela do sistema; bloqueio do app por biometria na próxima fase |
+| Diário, peso e medidas | Divulgação | Extração do arquivo do banco (aparelho com root, backup ADB, perícia) | Banco cifrado; chave no Keystore; `allowBackup=false` |
+| Diário, peso e medidas | Divulgação | Arquivo de backup vazado (nuvem pessoal, e-mail) | Backup cifrado; senha de no mínimo 12 caracteres |
+| Peso, % de gordura, água, refeições, treinos | Divulgação | Outro app instalado lê os dados no Health Connect | Leitura exige permissão por tipo concedida pelo usuário; revisar permissões no Health Connect periodicamente; escrita de refeições pode ser desligada |
+| Medidas e peso | Adulteração | Outro app grava peso errado no Health Connect e o app importa | Importação mostra a origem (pacote do app) e permite descartar; só importa de apps permitidos pelo usuário (próxima fase) |
+| Código do app | Adulteração | APK trocado por versão maliciosa | APK assinado com chave própria; o Android recusa atualização com outra assinatura |
+| Diário | Adulteração | Backup alterado ou corrompido | AES-GCM autentica o conteúdo; importação valida esquema antes de gravar |
+| Diário | Indisponibilidade | Perda ou troca do aparelho | Backup a cada 7 dias com lembrete |
+| Diário | Indisponibilidade | Perda da chave de assinatura obriga a desinstalar o app | Cópia de segurança da chave e da senha da keystore fora do computador de build; backup antes de cada atualização |
+| Diário | Indisponibilidade | Chave do Keystore inválida (troca de bloqueio de tela, restauração do aparelho) torna o banco ilegível | Backup cifrado com senha independe do Keystore; teste de restauração em aparelho limpo |
+| Diário | Indisponibilidade | Migração de esquema com erro | Backup automático antes da migração; teste por migração |
+| Consultas externas (código de barras no MVP; USDA na fase 2) | Divulgação | Termo de busca revela hábito alimentar ao provedor | Só sai o termo ou código de barras; sem identificador do usuário |
+
+### Autenticação
+
+- MVP: sem login. O app confia no bloqueio de tela do aparelho; o banco é aberto com a chave do Keystore.
+- Próxima fase: bloqueio do app ao abrir com biometria ou credencial do aparelho (`local_auth`), com opção de exigir após X minutos em segundo plano.
+
+### Criptografia em repouso
+
+- **Banco**: SQLite3MultipleCiphers ou SQLCipher (escolha em [02](02-arquitetura.md)), chave aleatória de 256 bits gerada no primeiro uso com gerador criptográfico e guardada pelo `flutter_secure_storage` (Android Keystore).
+- **Backup**: AES-GCM 256, IV aleatório de 12 bytes por arquivo, sal aleatório de 16 bytes, PBKDF2-SHA-256 com 600.000 iterações (valor da recomendação OWASP para PBKDF2-HMAC-SHA256, segundo meu conhecimento; não verificado nesta sessão). Cabeçalho guarda versão do formato, sal, IV e iterações.
+- Senha do backup: mínimo de 12 caracteres; nunca é armazenada; sem recuperação.
+- **Health Connect**: o armazenamento é do sistema; o app não controla a cifra desses dados (fora do controle do projeto).
+
+### Criptografia em trânsito
+
+- Só HTTPS; `usesCleartextTraffic="false"` e Network Security Config sem exceções.
+- MVP: único destino é a API do Open Food Facts; USDA entra na fase 2.
+
+### Código e build
+
+- Dependências fixadas no `pubspec.lock`; revisão de cada nova dependência (licença é informativa, ver [12](12-bibliotecas-e-bases-de-dados.md); manutenção e permissões pedidas são o critério).
+- Ofuscação de release (`--obfuscate --split-debug-info`) e R8 ligados.
+- Logs de release sem conteúdo do diário.
+- Texto vindo de bases externas e do Health Connect é validado (tipos, faixas numéricas, tamanho) antes de gravar.
+
+### Gestão de segredos
+
+| Segredo | Onde fica |
+|---|---|
+| Chave do banco | Android Keystore, gerada no aparelho |
+| Chave de assinatura do APK e senhas da keystore | Fora do repositório; cópia cifrada em dois lugares (ex.: gerenciador de senhas e mídia offline) |
+| Chave da API USDA (fase 2) | Informada em Ajustes e guardada no `flutter_secure_storage`; nunca no repositório. Chave sem custo e com limite; exposição aceita como risco baixo |
+| Senha do backup | Só na memória do usuário ou no gerenciador de senhas dele |
+
+### Privacidade dos dados de saúde
+
+- Peso, medidas e dieta são dados pessoais sensíveis relativos à saúde segundo a LGPD (art. 5º, II). Com titular e controlador sendo a mesma pessoa em uso pessoal, a LGPD tende a não se aplicar (art. 4º, I), mas o app segue os mesmos princípios: mínimo de dados, sem compartilhamento, exportação e exclusão completas. Leitura jurídica é inferência, não parecer.
+- O Health Connect exige uma tela de política de privacidade ligada ao app (README do plugin `health`). O app inclui uma tela local, em português, dizendo quais tipos lê e escreve e que nada sai do aparelho.
+- Permissões do MVP: leitura e escrita de peso, % de gordura e água; escrita de nutrição e de exercício; leitura de sono e de passos (com a permissão de reconhecimento de atividade que o plugin exige para passos). Nenhuma permissão de histórico ou de segundo plano.
+- "Apagar tudo" em Ajustes apaga o banco, a chave do Keystore e, se o usuário marcar, os registros que o app escreveu no Health Connect.
+
+### Backup e restauração
+
+- Regras de formato, lembrete e transação: [04](04-armazenamento-de-dados.md).
+- Teste de restauração em cada release, com senha correta e errada, e uma vez em aparelho limpo.
+- Recomendação ao usuário: guardar o backup em dois lugares.
+
+## Fora de escopo
+
+- Proteção contra aparelho com root ou malware com privilégios.
+- Controle sobre o que outros apps fazem com dados lidos do Health Connect depois que o usuário concede permissão.
+- Auditoria externa de segurança e pentest.
+- Recuperação de senha do backup.
+- Conformidade formal com LGPD ou exigências da Play Store (o app não é publicado).
+
+## Em aberto
+
+- Bloqueio do app por biometria no MVP ou na próxima fase (assumido: próxima fase).
+- Lista de apps de origem permitidos para importar peso do Health Connect, quando houver balança.
+
+## Fontes
+
+- Plugin `health`, README (permissões por tipo, reconhecimento de atividade para passos, tela de política de privacidade, `READ_HEALTH_DATA_HISTORY`, leitura em segundo plano): https://github.com/carp-dk/carp-health-flutter
+- `flutter_secure_storage`: https://github.com/juliansteenbakker/flutter_secure_storage
+- `sqlite3.dart` (SQLite3MultipleCiphers/SQLCipher): https://github.com/simolus3/sqlite3.dart
+- `cryptography` (AES-GCM, PBKDF2): https://github.com/dint-dev/cryptography
+- OWASP Password Storage Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html — valor de iterações não verificado nesta sessão.
+- LGPD, Lei 13.709/2018: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm — artigos citados de memória, não verificados nesta sessão.
+
+## Pilar da tríade CIA com menos cobertura
+
+**Disponibilidade.** Os dados existem só no aparelho até o usuário exportar o backup. Perda do celular, perda da chave de assinatura (que obriga a desinstalar o app) ou invalidação da chave do Keystore deixam o banco inacessível, e só o backup manual recupera os dados; o lembrete de 7 dias depende de o usuário agir. Com o banco cifrado, a confidencialidade ficou mais coberta do que na versão PWA; a disponibilidade continua sem mitigação automática.

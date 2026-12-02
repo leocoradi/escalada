@@ -1,0 +1,216 @@
+# 03 · UX e UI
+
+## Objetivo
+
+Definir navegação, fluxos principais, wireframes em texto, uso com uma mão e requisitos de acessibilidade. As regras de cálculo exibidas nas telas pertencem a [07](07-nutricao-e-macros.md) e [09](09-exercicios-e-progresso.md).
+
+## Decisões
+
+| Decisão | Motivo |
+|---|---|
+| Tela inicial de visão geral e barra inferior com 5 abas: Início, Alimentação, Treino, Hábitos, Progresso; Ajustes pelo ícone no topo do Início | Pedido do usuário (02/12/2026): visão geral primeiro e uma aba por setor. Cinco é o máximo recomendado para `NavigationBar` do Material (não verificado nesta sessão). |
+| Aba Alimentação com duas abas internas: Diário e Receitas | Separa registro do que comi da descoberta de receitas (deslizar para aceitar ou recusar, regras em [08](08-sugestoes-e-preferencias.md)). |
+| Botão principal "Adicionar" fixo na parte de baixo do Diário e do Início | Ação mais frequente fica na zona do polegar. |
+| Registro rápido antes de busca: recentes e favoritos aparecem primeiro | A maior parte das refeições se repete (suposição); reduz o tempo de registro. |
+| Componentes padrão do Material 3 no Flutter (`NavigationBar`, `showModalBottomSheet`, `TextField` com teclado numérico, `showDatePicker`) | Acessíveis com TalkBack por padrão, sem biblioteca extra. |
+| Tema claro e escuro pelo sistema, com troca manual em Ajustes | Uso em academia e à noite. |
+| Um único sistema visual: um estilo de botão, um de card, uma escala de raio | Consistência; definido uma vez no `ThemeData`. |
+
+## Requisitos
+
+### Navegação
+
+```
+[ Início ]  [ Alimentação ]  [ Treino ]  [ Hábitos ]  [ Progresso ]
+```
+
+- **Início (visão geral)**: cartões de hoje: calorias e macros contra a meta, refeições registradas, treino do dia, hábitos programados com registro rápido, último peso, sugestões para fechar o dia. Cada cartão abre a aba do setor. Ícone de Ajustes no topo.
+- **Alimentação**
+  - **Diário**: refeições do dia, totais, adicionar, copiar refeição.
+  - **Receitas**: cartas de receitas por tipo de refeição, deslizar para aceitar ou recusar, "Escolhidas de hoje", lista e cadastro de receitas.
+- **Treino**: sessão em andamento ou botão para iniciar; modelos; histórico.
+- **Hábitos**: hábitos com sequência e semana; criar a partir de modelo ou do zero ([13](13-habitos.md)).
+- **Progresso**: peso, medidas, aderência à dieta, treino e hábitos.
+- **Ajustes**: metas, preferências (gosto, excluir, alergia), alimentos, receitas e exercícios próprios, Health Connect, backup, tema.
+
+O seletor de data fica no topo do Início e do Diário (setas ‹ › e toque na data abre o seletor de data do sistema). Primeiro uso: definir meta diária e, opcionalmente, exclusões e alergias, antes de abrir o Início.
+
+### Fluxos principais
+
+#### 1. Registrar refeição
+
+1. Início ou Alimentação → Diário → "Adicionar".
+2. Escolher a refeição (café, almoço, lanche, jantar, ceia; a sugerida segue a hora atual).
+3. Lista mostra abas "Recentes", "Favoritos", "Buscar" e o botão "Ler código de barras", que abre a câmera; produto não encontrado abre o formulário do rótulo (regras em [06](06-funcionalidades.md) e [07](07-nutricao-e-macros.md)).
+4. Tocar no alimento abre a folha de quantidade: campo numérico + seletor de unidade (g, ml ou porção cadastrada).
+5. Pré-visualização das calorias e macros do item.
+6. "Salvar" volta para o Diário com o total atualizado. Aviso (snackbar) com "Desfazer" por 5 s.
+
+Atalho: em uma refeição já registrada, "Copiar para hoje" duplica todos os itens.
+
+#### 2. Ver macros do dia
+
+Início e Diário, sem toque adicional. Mostra kcal e os três macros como valor consumido / meta e barra de progresso. Ao passar da meta, a barra muda de padrão (listrada) além da cor, para não depender só de cor.
+
+#### 3. Registrar treino
+
+1. Treino → "Iniciar treino" (vazio ou a partir de um modelo).
+2. "Adicionar exercício" → busca no catálogo.
+3. Cada exercício mostra as séries da última sessão como referência.
+4. Linha da série: carga (kg), repetições, marcador "feita". Botões − e + ajustam carga em passos configuráveis (padrão 2,5 kg) e repetições em 1.
+5. Ao marcar uma série, o cronômetro de descanso começa (opcional).
+6. "Finalizar" salva a sessão e mostra resumo (volume, recordes; ver [09](09-exercicios-e-progresso.md)).
+
+#### 4. Ver progresso
+
+Progresso → seletor de período (4 semanas, 3 meses, 1 ano, tudo) → cards: peso, medidas, aderência à dieta, volume semanal, progressão por exercício. Cada gráfico tem uma tabela equivalente acessível por "Ver dados".
+
+#### 5. Escolher receita (deslizar)
+
+1. Alimentação → Receitas. Sem meta definida, a tela mostra só "Definir meta diária".
+2. Tipo de refeição no topo (padrão pela hora; troca com um toque).
+3. Uma carta por vez: foto (se houver), nome, porção sugerida (em porções ou gramas), kcal e macros da porção, percentual do alvo da refeição e motivo. O detalhe mostra "Como fazer (inspiração)" quando o prato tiver receita ligada ([08](08-sugestoes-e-preferencias.md)).
+4. Deslizar para a direita ou botão ✓ "Quero"; para a esquerda ou botão ✕ "Agora não". Menu da carta: "Nunca mostrar", "Excluir ingrediente…". "Desfazer" após cada ação.
+5. "Escolhidas de hoje" lista as aceitas; "Registrar" lança na refeição com a porção editável.
+6. Com "Remover animações" ativo, a carta troca sem animação de arrasto.
+
+#### 6. Excluir ingrediente ou registrar alergia
+
+1. Ajustes → Preferências → "Adicionar", ou no detalhe de qualquer alimento ou ingrediente: "Não quero ver" / "Tenho alergia".
+2. Busca por alimento, grupo ou termo livre.
+3. A lista mostra cada preferência com o tipo e quantas receitas e alimentos ela filtra.
+
+#### 7. Registrar hábito
+
+No Início ou na aba Hábitos: toque no hábito sim/não marca o dia; em água, botões +250 ml e +500 ml; toque longo abre o valor exato. Regras em [13](13-habitos.md).
+
+#### 8. Conectar ao Health Connect
+
+1. Na configuração inicial (ou em Ajustes → Health Connect), o app explica em uma tela quais dados lê e escreve.
+2. "Conectar" abre a tela de permissões do Health Connect.
+3. Ao voltar, Ajustes mostra o estado de cada tipo: concedido, negado ou indisponível, com botão para abrir as permissões de novo.
+4. Peso importado de outro app aparece no histórico com a origem ("da balança X") e pode ser descartado.
+
+### Wireframes em texto
+
+#### Início (visão geral)
+
+```
+┌──────────────────────────────┐
+│  ‹   Ter, 2 dez   ›          │
+│                              │
+│  Calorias   1.420 / 2.200    │
+│  ████████████░░░░░░  65%     │
+│  Proteína    98 / 160 g      │
+│  ███████████░░░░░░░          │
+│  Carbo      150 / 230 g      │
+│  Gordura     45 / 70 g       │
+│                              │
+│  Refeições 3 de 5 · Treino A │
+│                              │
+│  Hábitos de hoje             │
+│  Água   1.250 / 2.000 ml [+] │
+│  Sono   7 h 10  ✓            │
+│  Sem refrigerante  [ ]       │
+│                              │
+│  Peso   — kg (há 2 dias)     │
+│                              │
+│        [ + Adicionar ]       │
+├──────────────────────────────┤
+│ Início Alim. Treino Háb. Prog│
+└──────────────────────────────┘
+```
+
+(Valores ilustrativos de layout, não dados nutricionais.)
+
+#### Receitas (carta)
+
+```
+┌──────────────────────────────┐
+│  Almoço ▾        Escolhidas 2│
+│ ┌──────────────────────────┐ │
+│ │      [ foto opcional ]   │ │
+│ │ Nome da receita          │ │
+│ │ 1,5 porção · 25 min      │ │
+│ │ kcal — (— % do alvo)     │ │
+│ │ P —  C —  G —            │ │
+│ │ Motivo: fecha a proteína │ │
+│ └──────────────────────────┘ │
+│   [ ✕ Agora não ] [ ✓ Quero ]│
+│   ⋯ Nunca mostrar · Excluir  │
+│     ingrediente · Desfazer   │
+└──────────────────────────────┘
+```
+
+#### Folha de quantidade
+
+```
+┌──────────────────────────────┐
+│ Arroz, tipo 1, cozido   ☆    │
+│ Fonte: TACO                  │
+│                              │
+│ Quantidade  [ 150 ]  [ g ▾ ] │
+│                              │
+│ kcal  —   P  —   C  —   G  — │
+│                              │
+│ [ Cancelar ]     [ Salvar ]  │
+└──────────────────────────────┘
+```
+
+#### Sessão de treino
+
+```
+┌──────────────────────────────┐
+│ Treino A          00:42:10   │
+│                              │
+│ Agachamento livre            │
+│ Última vez: 3×8 @ 60 kg      │
+│  1  [−] 60 kg [+]  [−] 8 [+] ✓│
+│  2  [−] 60 kg [+]  [−] 8 [+] ✓│
+│  3  [−] 60 kg [+]  [−] 8 [+] ○│
+│  + série                     │
+│                              │
+│ Descanso  01:12  [ pular ]   │
+│                              │
+│ [ + Exercício ] [ Finalizar ]│
+└──────────────────────────────┘
+```
+
+
+### Uso com uma mão
+
+1. Ações primárias (Adicionar, Salvar, marcar série, Finalizar) ficam no terço inferior da tela.
+2. Folhas e diálogos abrem de baixo para cima.
+3. Nada de gesto obrigatório: toda ação feita por deslizar também tem botão.
+
+### Acessibilidade
+
+1. Alvos de toque com pelo menos 48 × 48 dp (padrão do Material; acima do mínimo de 24 × 24 px do WCAG 2.2, critério 2.5.8).
+2. Contraste mínimo 4,5:1 para texto e 3:1 para componentes de interface e partes de gráfico (WCAG 2.2, critérios 1.4.3 e 1.4.11), nos dois temas.
+3. Tamanho de fonte do sistema até 200% (`MediaQuery.textScaler`) sem texto cortado nem sobreposto; telas com rolagem vertical em vez de altura fixa. Testar também com "Tamanho da exibição" no máximo.
+4. Estilos de texto do `TextTheme`, sem tamanho fixo que ignore a escala do sistema.
+5. Com "Remover animações" ativado no Android (`MediaQuery.disableAnimations`), o app desliga animações de barras, transições de folha e o efeito de contagem nos números.
+6. Tema inicial segue o sistema (`ThemeMode.system`); com "Texto de alto contraste" do Android, barras e botões mantêm bordas visíveis.
+7. Status por cor sempre acompanhado de texto ou padrão (ex.: "acima da meta" e barra listrada).
+8. Ordem de navegação do TalkBack segue a ordem visual; controles agrupados com `Semantics` quando necessário; foco visível com teclado físico.
+9. Gráficos têm resumo em texto e tabela equivalente.
+10. Campos têm rótulo visível (`labelText`); erros de validação aparecem abaixo do campo e são anunciados pelo TalkBack (`SemanticsService.announce` ou `errorText`).
+11. Localidade `pt_BR` (`flutter_localizations`); números formatados com `NumberFormat` do pacote `intl` em pt-BR.
+
+## Fora de escopo
+
+- Widgets da tela inicial do sistema, atalhos de voz, relógio.
+- Personalização de layout ou de abas.
+- Ilustrações e mascote; o app usa ícones e fotos só quando o catálogo tiver imagem de origem conhecida ([12](12-bibliotecas-e-bases-de-dados.md)).
+- Onboarding em vários passos: o primeiro uso pede apenas metas e restrições.
+
+## Em aberto
+
+- Lista de refeições do dia (café, almoço, lanche, jantar, ceia) é suposição; pode ser editável em Ajustes.
+- Passo padrão de carga (2,5 kg) é suposição; depende das anilhas disponíveis.
+- Teste com leitor de tela real (TalkBack, no Android) precisa acontecer antes de fechar o MVP.
+
+## Fontes
+
+- WCAG 2.2 (W3C): https://www.w3.org/TR/WCAG22/ — critérios citados por número; não abri a página nesta pesquisa, os números vêm do meu conhecimento da norma (não verificado nesta sessão).
+- Padrões de registro rápido observados em OpenNutriTracker e Liftosaur: ver [11](11-referencias-open-source.md).
