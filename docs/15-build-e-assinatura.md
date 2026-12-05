@@ -12,6 +12,7 @@ Explicar como o APK é gerado, assinado, instalado e atualizado, e listar o rote
 | A chave de assinatura entra no Actions como segredo do repositório | O arquivo `.jks` e as senhas nunca vão para o git (`.gitignore`). |
 | O app se atualiza sozinho a partir das releases do GitHub | Pedido do usuário (02/12/2026): não instalar versão nova à mão. Cada push na main com a chave configurada publica a release `build-N`. |
 | Sem segredos, o APK sai com chave de debug descartável | Serve para testar a primeira instalação, mas não atualiza um app instalado com outra chave. |
+| `android/app/proguard-rules.pro` ignora as línguas opcionais do ML Kit, e o lint Android do release fica desligado (`checkReleaseBuilds = false`) | Desde o PR #17 o build falhava: o R8 não achava os reconhecedores de chinês, japonês, coreano e devanágari, que o app não usa, e o lint travava dentro do `image_picker_android`. O Dart continua passando pelo `flutter analyze`. |
 | Flutter 3.50.1, Dart 3.14, `minSdk 28`, `compileSdk 37` | Versão estável em 02/12/2026; o Health Connect exige API 28; o plugin `health` 14 pede compilar com API 37. |
 
 ## Requisitos

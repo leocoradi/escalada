@@ -204,7 +204,9 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
       // O seletor do sistema deixa escolher pasta do aparelho ou nuvem pessoal.
       final caminho = await FilePicker.saveFile(fileName: nome, bytes: bytes);
       _avisar(caminho == null ? 'Backup cancelado.' : 'Backup salvo.');
-      final ultimo = await widget.db.lerMeta(Backup.chaveUltimoBackup);
+      if (caminho == null) return;
+      final ultimo = DateTime.now().toUtc().toIso8601String();
+      await widget.db.gravarMeta(Backup.chaveUltimoBackup, ultimo);
       if (mounted) setState(() => _ultimoBackup = ultimo);
     });
   }

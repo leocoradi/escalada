@@ -47,7 +47,16 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName(if (temChave) "release" else "debug")
+            proguardFiles("proguard-rules.pro")
         }
+    }
+
+    // O lint de release trava dentro do image_picker_android (NoSuchMethodError
+    // do próprio lint) e derruba o build. O código Dart passa pelo flutter analyze.
+    // shortcut: lint Android desligado no release; religar quando o image_picker
+    // ou o AGP corrigirem o travamento.
+    lint {
+        checkReleaseBuilds = false
     }
 }
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter/services.dart';
@@ -120,16 +121,15 @@ class Atualizador {
       final req = await cliente.getUrl(url).timeout(const Duration(seconds: 10));
       cabecalhos.forEach(req.headers.set);
       final res = await req.close().timeout(const Duration(seconds: 20));
-      final corpo = await res.timeout(const Duration(minutes: 5)).fold<List<int>>(
-        [],
-        (a, b) {
-          if (a.length + b.length > _tamanhoMaximo) {
-            throw const HttpException('Resposta grande demais.');
-          }
-          return a..addAll(b);
-        },
-      );
-      return (res.statusCode, corpo);
+      // Bytes contíguos: uma List<int> comum gasta de 4 a 8 bytes por byte do APK.
+      final corpo = BytesBuilder(copy: false);
+      await for (final b in res.timeout(const Duration(minutes: 5))) {
+        if (corpo.length + b.length > _tamanhoMaximo) {
+          throw const HttpException('Resposta grande demais.');
+        }
+        corpo.add(b);
+      }
+      return (res.statusCode, corpo.takeBytes());
     } finally {
       cliente.close(force: true);
     }

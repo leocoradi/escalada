@@ -93,6 +93,7 @@ class ServicoHealthConnect {
   Future<Importados> sincronizar() => _emFila(() async {
         if (await _estadoSdk() != HealthConnectSdkStatus.sdkAvailable) return (medidas: 0, agua: 0, sono: 0);
         final p = await permissoes();
+        await apagarReimportados();
         await _enviarPendentes(p, comErros: true);
         final r = (
           medidas: (p[HealthDataType.WEIGHT]! ? await _importarMedidas(HealthDataType.WEIGHT, 'peso') : 0) +
@@ -134,6 +135,29 @@ class ServicoHealthConnect {
         }
         return n;
       });
+
+  /// Até o filtro por `sourceName`, o app importava de volta o peso, a % de
+  /// gordura e a água que ele mesmo gravou. Exclui essas cópias: medida com a
+  /// origem do próprio pacote e água do Health Connect no mesmo instante (±1 s)
+  /// e volume de um registro do app. Sem cópia, não muda nada.
+  Future<void> apagarReimportados() async {
+    final agora = Variable(DateTime.now().toUtc());
+    await db.transaction(() async {
+      await db.customUpdate(
+          'UPDATE medidas SET excluido_em = ?1, atualizado_em = ?1, versao = versao + 1 '
+          "WHERE origem = 'health_connect' AND origem_app = ?2 AND excluido_em IS NULL",
+          variables: [agora, Variable(pacoteDoApp)],
+          updates: {db.medidas});
+      await db.customUpdate(
+          'UPDATE registros_habito SET excluido_em = ?1, atualizado_em = ?1, versao = versao + 1 '
+          "WHERE origem = 'health_connect' AND excluido_em IS NULL AND EXISTS ("
+          "SELECT 1 FROM registros_habito u WHERE u.origem = 'usuario' AND u.habito_id = registros_habito.habito_id "
+          'AND abs(u.valor - registros_habito.valor) < 0.5 '
+          'AND abs(julianday(u.instante) - julianday(registros_habito.instante)) * 86400 < 1)',
+          variables: [agora],
+          updates: {db.registrosHabito});
+    });
+  }
 
   Future<HealthConnectSdkStatus?> _estadoSdk() async {
     await _configurar();
@@ -287,17 +311,7 @@ class ServicoHealthConnect {
       startTime: agora.subtract(const Duration(days: 30)),
       endTime: agora,
     );
-    return [
-      for (final p in pontos)
-        LidoHc(
-          hcId: p.uuid,
-          origem: p.sourceId,
-          nomeOrigem: p.sourceName,
-          valor: p.value is NumericHealthValue ? (p.value as NumericHealthValue).numericValue.toDouble() : double.nan,
-          inicio: p.dateFrom,
-          fim: p.dateTo,
-        ),
-    ];
+    return [for (final p in pontos) lidoDe(p)];
   }
 
   Future<Set<String>> _conhecidos() async => {
@@ -431,6 +445,17 @@ class LidoHc {
   final double valor;
   final DateTime inicio, fim;
 }
+
+/// No plugin health 14, `sourceId` vem sempre vazio no Android; o pacote do
+/// app que gravou vem em `sourceName` (HealthDataConverter.kt, createBaseRecord).
+LidoHc lidoDe(HealthDataPoint p) => LidoHc(
+      hcId: p.uuid,
+      origem: p.sourceName,
+      nomeOrigem: p.sourceName,
+      valor: p.value is NumericHealthValue ? (p.value as NumericHealthValue).numericValue.toDouble() : double.nan,
+      inicio: p.dateFrom,
+      fim: p.dateTo,
+    );
 
 /// Escolhe o que importar: ignora o que o próprio app gravou, o que já foi
 /// importado (mesmo que depois descartado) e valores fora de [min]–[max].

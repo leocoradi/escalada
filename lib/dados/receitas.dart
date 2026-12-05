@@ -69,6 +69,16 @@ class RepositorioReceitas {
     if (!tiposPreferencia.contains(tipo) || !const ['alimento', 'grupo', 'termo'].contains(alvoTipo)) {
       throw ArgumentError('Preferência inválida.');
     }
+    // Alergia não pode valer só para um id: "Amendoim, grão, cru" tem de pegar
+    // também o torrado, a paçoca e o ingrediente sem vínculo. Vira o termo do
+    // nome até a primeira vírgula, que casa com ingredientes, nomes e alérgenos.
+    if (tipo == 'alergia' && alvoTipo == 'alimento') {
+      final a = await (db.select(db.alimentos)..where((a) => a.id.equals(alvo))).getSingleOrNull();
+      if (a != null) {
+        alvoTipo = 'termo';
+        alvo = rotulo = a.nome.split(',').first.trim();
+      }
+    }
     final agora = DateTime.now().toUtc();
     final id = novoId();
     await db.into(db.preferencias).insert(PreferenciasCompanion.insert(

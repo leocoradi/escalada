@@ -4,6 +4,7 @@ import 'package:local_auth_android/local_auth_android.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../dados/banco.dart';
+import '../tema.dart';
 import 'comum.dart';
 
 /// Bloqueio do app (doc 05, "Autenticação"): minutos fora do app até pedir
@@ -126,9 +127,11 @@ class _TravaDoAppState extends State<TravaDoApp> with WidgetsBindingObserver {
 
   Widget _cobertura(BuildContext context) {
     final t = Theme.of(context);
+    // O mesmo fundo das telas, para o vidro do botão aparecer também aqui.
     return Positioned.fill(
-      child: Material(
-        color: t.colorScheme.surface,
+      child: FundoEscalada(
+        child: Material(
+        type: MaterialType.transparency,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -145,6 +148,7 @@ class _TravaDoAppState extends State<TravaDoApp> with WidgetsBindingObserver {
             ]),
           ),
         ),
+      ),
       ),
     );
   }

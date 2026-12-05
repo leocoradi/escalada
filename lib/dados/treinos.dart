@@ -330,9 +330,11 @@ class Treinos {
   Future<({double volume, int repsSemCarga, String cardio, Map<String, List<String>> recordes})> finalizar(
       String sessaoId) async {
     final agora = DateTime.now().toUtc();
-    await (db.update(db.sessoesTreino)..where((s) => s.id.equals(sessaoId)))
-        .write(SessoesTreinoCompanion(fim: Value(agora), atualizadoEm: Value(agora)));
-    await db.marcarPendenteHc('sessao_treino', sessaoId);
+    await db.transaction(() async {
+      await (db.update(db.sessoesTreino)..where((s) => s.id.equals(sessaoId)))
+          .write(SessoesTreinoCompanion(fim: Value(agora), atualizadoEm: Value(agora)));
+      await db.marcarPendenteHc('sessao_treino', sessaoId);
+    });
     final exercicios = await observarSessao(sessaoId).first;
     final rec = <String, List<String>>{};
     final todas = <SerieDados>[];

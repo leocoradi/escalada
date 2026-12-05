@@ -98,7 +98,7 @@ O app continua sendo a fonte principal dos dados; o Health Connect é um canal d
 Regras:
 1. Toda escrita usa `clientRecordId` = UUID do registro no app e `clientRecordVersion` = versão do registro, para que edições substituam o registro em vez de duplicar. Exclusão no app apaga o registro no Health Connect por `clientRecordId`.
 2. Leitura ignora registros cuja origem é o próprio app.
-3. Leitura importada vira registro do app com `origem = 'health_connect'` e o identificador do Health Connect, para não importar duas vezes ([04](04-armazenamento-de-dados.md)).
+3. Leitura importada vira registro do app com `origem = 'health_connect'` e o identificador do Health Connect, para não importar duas vezes ([04](04-armazenamento-de-dados.md)). O que o próprio app gravou é reconhecido pelo pacote de origem, que o plugin `health` 14 entrega em `sourceName` (o `sourceId` vem vazio no Android). Até a correção de 05/12/2026 o app comparava o `sourceId` e importava de volta o próprio peso, % de gordura e água; a troca completa exclui essas cópias (`apagarReimportados`).
 4. A troca com o Health Connect roda ao abrir o app e ao salvar um registro, em primeiro plano. Sem leitura em segundo plano no MVP.
 5. Por padrão, o Health Connect limita a leitura a 30 dias antes da concessão da permissão; histórico mais antigo exige `READ_HEALTH_DATA_HISTORY` (README do plugin). O MVP não pede essa permissão: o usuário ainda não tem dados de outros apps.
 6. Permissão negada ou Health Connect indisponível não bloqueia nada: o app funciona igual, e Ajustes mostra o estado da integração.
