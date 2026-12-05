@@ -1679,6 +1679,17 @@ class $AlimentosTable extends Alimentos
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _nomeCurtoMeta = const VerificationMeta(
+    'nomeCurto',
+  );
+  @override
+  late final GeneratedColumn<String> nomeCurto = GeneratedColumn<String>(
+    'nome_curto',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1703,6 +1714,7 @@ class $AlimentosTable extends Alimentos
     conferido,
     versaoCatalogo,
     termosBusca,
+    nomeCurto,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1872,6 +1884,12 @@ class $AlimentosTable extends Alimentos
         ),
       );
     }
+    if (data.containsKey('nome_curto')) {
+      context.handle(
+        _nomeCurtoMeta,
+        nomeCurto.isAcceptableOrUnknown(data['nome_curto']!, _nomeCurtoMeta),
+      );
+    }
     return context;
   }
 
@@ -1969,6 +1987,10 @@ class $AlimentosTable extends Alimentos
         DriftSqlType.string,
         data['${effectivePrefix}termos_busca'],
       ),
+      nomeCurto: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nome_curto'],
+      ),
     );
   }
 
@@ -2001,6 +2023,7 @@ class Alimento extends DataClass implements Insertable<Alimento> {
   final bool conferido;
   final String? versaoCatalogo;
   final String? termosBusca;
+  final String? nomeCurto;
   const Alimento({
     required this.id,
     required this.criadoEm,
@@ -2024,6 +2047,7 @@ class Alimento extends DataClass implements Insertable<Alimento> {
     required this.conferido,
     this.versaoCatalogo,
     this.termosBusca,
+    this.nomeCurto,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2076,6 +2100,9 @@ class Alimento extends DataClass implements Insertable<Alimento> {
     if (!nullToAbsent || termosBusca != null) {
       map['termos_busca'] = Variable<String>(termosBusca);
     }
+    if (!nullToAbsent || nomeCurto != null) {
+      map['nome_curto'] = Variable<String>(nomeCurto);
+    }
     return map;
   }
 
@@ -2127,6 +2154,9 @@ class Alimento extends DataClass implements Insertable<Alimento> {
       termosBusca: termosBusca == null && nullToAbsent
           ? const Value.absent()
           : Value(termosBusca),
+      nomeCurto: nomeCurto == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nomeCurto),
     );
   }
 
@@ -2158,6 +2188,7 @@ class Alimento extends DataClass implements Insertable<Alimento> {
       conferido: serializer.fromJson<bool>(json['conferido']),
       versaoCatalogo: serializer.fromJson<String?>(json['versaoCatalogo']),
       termosBusca: serializer.fromJson<String?>(json['termosBusca']),
+      nomeCurto: serializer.fromJson<String?>(json['nomeCurto']),
     );
   }
   @override
@@ -2186,6 +2217,7 @@ class Alimento extends DataClass implements Insertable<Alimento> {
       'conferido': serializer.toJson<bool>(conferido),
       'versaoCatalogo': serializer.toJson<String?>(versaoCatalogo),
       'termosBusca': serializer.toJson<String?>(termosBusca),
+      'nomeCurto': serializer.toJson<String?>(nomeCurto),
     };
   }
 
@@ -2212,6 +2244,7 @@ class Alimento extends DataClass implements Insertable<Alimento> {
     bool? conferido,
     Value<String?> versaoCatalogo = const Value.absent(),
     Value<String?> termosBusca = const Value.absent(),
+    Value<String?> nomeCurto = const Value.absent(),
   }) => Alimento(
     id: id ?? this.id,
     criadoEm: criadoEm ?? this.criadoEm,
@@ -2237,6 +2270,7 @@ class Alimento extends DataClass implements Insertable<Alimento> {
         ? versaoCatalogo.value
         : this.versaoCatalogo,
     termosBusca: termosBusca.present ? termosBusca.value : this.termosBusca,
+    nomeCurto: nomeCurto.present ? nomeCurto.value : this.nomeCurto,
   );
   Alimento copyWithCompanion(AlimentosCompanion data) {
     return Alimento(
@@ -2274,6 +2308,7 @@ class Alimento extends DataClass implements Insertable<Alimento> {
       termosBusca: data.termosBusca.present
           ? data.termosBusca.value
           : this.termosBusca,
+      nomeCurto: data.nomeCurto.present ? data.nomeCurto.value : this.nomeCurto,
     );
   }
 
@@ -2301,7 +2336,8 @@ class Alimento extends DataClass implements Insertable<Alimento> {
           ..write('favorito: $favorito, ')
           ..write('conferido: $conferido, ')
           ..write('versaoCatalogo: $versaoCatalogo, ')
-          ..write('termosBusca: $termosBusca')
+          ..write('termosBusca: $termosBusca, ')
+          ..write('nomeCurto: $nomeCurto')
           ..write(')'))
         .toString();
   }
@@ -2330,6 +2366,7 @@ class Alimento extends DataClass implements Insertable<Alimento> {
     conferido,
     versaoCatalogo,
     termosBusca,
+    nomeCurto,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -2356,7 +2393,8 @@ class Alimento extends DataClass implements Insertable<Alimento> {
           other.favorito == this.favorito &&
           other.conferido == this.conferido &&
           other.versaoCatalogo == this.versaoCatalogo &&
-          other.termosBusca == this.termosBusca);
+          other.termosBusca == this.termosBusca &&
+          other.nomeCurto == this.nomeCurto);
 }
 
 class AlimentosCompanion extends UpdateCompanion<Alimento> {
@@ -2382,6 +2420,7 @@ class AlimentosCompanion extends UpdateCompanion<Alimento> {
   final Value<bool> conferido;
   final Value<String?> versaoCatalogo;
   final Value<String?> termosBusca;
+  final Value<String?> nomeCurto;
   final Value<int> rowid;
   const AlimentosCompanion({
     this.id = const Value.absent(),
@@ -2406,6 +2445,7 @@ class AlimentosCompanion extends UpdateCompanion<Alimento> {
     this.conferido = const Value.absent(),
     this.versaoCatalogo = const Value.absent(),
     this.termosBusca = const Value.absent(),
+    this.nomeCurto = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AlimentosCompanion.insert({
@@ -2431,6 +2471,7 @@ class AlimentosCompanion extends UpdateCompanion<Alimento> {
     this.conferido = const Value.absent(),
     this.versaoCatalogo = const Value.absent(),
     this.termosBusca = const Value.absent(),
+    this.nomeCurto = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        criadoEm = Value(criadoEm),
@@ -2461,6 +2502,7 @@ class AlimentosCompanion extends UpdateCompanion<Alimento> {
     Expression<bool>? conferido,
     Expression<String>? versaoCatalogo,
     Expression<String>? termosBusca,
+    Expression<String>? nomeCurto,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2486,6 +2528,7 @@ class AlimentosCompanion extends UpdateCompanion<Alimento> {
       if (conferido != null) 'conferido': conferido,
       if (versaoCatalogo != null) 'versao_catalogo': versaoCatalogo,
       if (termosBusca != null) 'termos_busca': termosBusca,
+      if (nomeCurto != null) 'nome_curto': nomeCurto,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2513,6 +2556,7 @@ class AlimentosCompanion extends UpdateCompanion<Alimento> {
     Value<bool>? conferido,
     Value<String?>? versaoCatalogo,
     Value<String?>? termosBusca,
+    Value<String?>? nomeCurto,
     Value<int>? rowid,
   }) {
     return AlimentosCompanion(
@@ -2538,6 +2582,7 @@ class AlimentosCompanion extends UpdateCompanion<Alimento> {
       conferido: conferido ?? this.conferido,
       versaoCatalogo: versaoCatalogo ?? this.versaoCatalogo,
       termosBusca: termosBusca ?? this.termosBusca,
+      nomeCurto: nomeCurto ?? this.nomeCurto,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2611,6 +2656,9 @@ class AlimentosCompanion extends UpdateCompanion<Alimento> {
     if (termosBusca.present) {
       map['termos_busca'] = Variable<String>(termosBusca.value);
     }
+    if (nomeCurto.present) {
+      map['nome_curto'] = Variable<String>(nomeCurto.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2642,6 +2690,7 @@ class AlimentosCompanion extends UpdateCompanion<Alimento> {
           ..write('conferido: $conferido, ')
           ..write('versaoCatalogo: $versaoCatalogo, ')
           ..write('termosBusca: $termosBusca, ')
+          ..write('nomeCurto: $nomeCurto, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -14575,6 +14624,7 @@ typedef $$AlimentosTableCreateCompanionBuilder = AlimentosCompanion Function({
   Value<bool> conferido,
   Value<String?> versaoCatalogo,
   Value<String?> termosBusca,
+  Value<String?> nomeCurto,
   Value<int> rowid,
 });
 typedef $$AlimentosTableUpdateCompanionBuilder = AlimentosCompanion Function({
@@ -14600,6 +14650,7 @@ typedef $$AlimentosTableUpdateCompanionBuilder = AlimentosCompanion Function({
   Value<bool> conferido,
   Value<String?> versaoCatalogo,
   Value<String?> termosBusca,
+  Value<String?> nomeCurto,
   Value<int> rowid,
 });
 
@@ -14763,6 +14814,11 @@ class $$AlimentosTableFilterComposer
 
   ColumnFilters<String> get termosBusca => $composableBuilder(
     column: $table.termosBusca,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nomeCurto => $composableBuilder(
+    column: $table.nomeCurto,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14935,6 +14991,11 @@ class $$AlimentosTableOrderingComposer
     column: $table.termosBusca,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get nomeCurto => $composableBuilder(
+    column: $table.nomeCurto,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AlimentosTableAnnotationComposer
@@ -15023,6 +15084,9 @@ class $$AlimentosTableAnnotationComposer
     column: $table.termosBusca,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get nomeCurto =>
+      $composableBuilder(column: $table.nomeCurto, builder: (column) => column);
 
   Expression<T> porcoesRefs<T extends Object>(
     Expression<T> Function($$PorcoesTableAnnotationComposer a) f,
@@ -15126,6 +15190,7 @@ class $$AlimentosTableTableManager
                 Value<bool> conferido = const Value.absent(),
                 Value<String?> versaoCatalogo = const Value.absent(),
                 Value<String?> termosBusca = const Value.absent(),
+                Value<String?> nomeCurto = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AlimentosCompanion(
                 id: id,
@@ -15150,6 +15215,7 @@ class $$AlimentosTableTableManager
                 conferido: conferido,
                 versaoCatalogo: versaoCatalogo,
                 termosBusca: termosBusca,
+                nomeCurto: nomeCurto,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -15176,6 +15242,7 @@ class $$AlimentosTableTableManager
                 Value<bool> conferido = const Value.absent(),
                 Value<String?> versaoCatalogo = const Value.absent(),
                 Value<String?> termosBusca = const Value.absent(),
+                Value<String?> nomeCurto = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AlimentosCompanion.insert(
                 id: id,
@@ -15200,6 +15267,7 @@ class $$AlimentosTableTableManager
                 conferido: conferido,
                 versaoCatalogo: versaoCatalogo,
                 termosBusca: termosBusca,
+                nomeCurto: nomeCurto,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

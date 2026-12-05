@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -5,6 +6,7 @@ import 'package:escalada/dados/alimentos.dart';
 import 'package:escalada/dados/banco.dart';
 import 'package:escalada/dados/catalogo.dart';
 import 'package:escalada/dados/diario.dart';
+import 'package:escalada/dados/receitas.dart';
 import 'package:escalada/telas/adicionar_alimento_tela.dart' show porcaoDoRegistro;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -75,4 +77,26 @@ void main() {
     expect(porcaoDoRegistro(r, [unidade]), (2.0, unidade));
     expect(porcaoDoRegistro(r, const []), (unidade.gramas * 2, null));
   });
+
+  test('nome curto: mostra "Ovo cozido", busca pelo curto e a alergia ainda olha o nome da TACO', () async {
+    final ovo = (await alimentos.porId('taco:488'))!;
+    expect((ovo.exibicao, ovo.nome), ('Ovo cozido', 'Ovo, de galinha, inteiro, cozido/10minutos'));
+    expect((await alimentos.buscar('mandioquinha')).map((a) => a.id), contains('taco:86'));
+    final id = await registrar('taco:488', 100);
+    expect((await (db.select(db.registrosAlimento)..where((r) => r.id.equals(id))).getSingle()).nome, 'Ovo cozido');
+    // "Pão francês" não diz trigo; quem tem alergia a trigo continua avisado.
+    final pao = (await alimentos.porId('taco:53'))!;
+    expect(pao.exibicao, 'Pão francês');
+    await RepositorioReceitas(db).adicionarPreferencia(alvoTipo: 'termo', alvo: 'trigo', rotulo: 'trigo', tipo: 'alergia');
+    expect((await RepositorioReceitas(db).bloqueioDe(pao))?.tipo, 'alergia');
+  });
+
+  test('dados/alimentos_nomes_curtos.json: ids existem e nomes não se repetem', () {
+    final taco = jsonDecode(File('dados/alimentos_taco.json').readAsStringSync()) as Map<String, Object?>;
+    final ids = {for (final a in (taco['alimentos'] as List).cast<Map<String, Object?>>()) a['id']};
+    final curtos = (jsonDecode(File('dados/alimentos_nomes_curtos.json').readAsStringSync()) as Map)['nomes'] as Map;
+    expect(curtos.keys.where((k) => !ids.contains(k)), isEmpty);
+    expect(curtos.values.toSet(), hasLength(curtos.length));
+  });
 }
+

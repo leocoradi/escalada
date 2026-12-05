@@ -10,6 +10,7 @@ import 'generated_migrations/schema_v3.dart' as v3;
 import 'generated_migrations/schema_v4.dart' as v4;
 import 'generated_migrations/schema_v5.dart' as v5;
 import 'generated_migrations/schema_v6.dart' as v6;
+import 'generated_migrations/schema_v7.dart' as v7;
 
 /// Cada versão do esquema migra para a atual e o resultado bate com o
 /// snapshot em drift_schemas/ (gere com `dart run drift_dev schema dump`).
@@ -125,6 +126,23 @@ void main() {
     await verificador.migrateAndValidate(db, db.schemaVersion);
     final x = await db.select(db.series).getSingle();
     expect((x.cargaKg, x.repeticoes, x.duracaoS, x.distanciaM), (80, 5, null, null));
+    await db.close();
+  });
+
+  test('v7 → atual acrescenta o nome curto aos alimentos e mantém os antigos', () async {
+    final esquema = await verificador.schemaAt(7);
+    final antigo = v7.DatabaseAtV7(esquema.newConnection());
+    await antigo.customStatement(
+        "INSERT INTO alimentos (id, criado_em, atualizado_em, versao, origem, nome, base, favorito) "
+        "VALUES ('taco:488', '2026-12-01T10:00:00.000Z', '2026-12-01T10:00:00.000Z', 1, 'taco', "
+        "'Ovo, de galinha, inteiro, cozido/10minutos', '100g', 1)");
+    await antigo.close();
+
+    final db = Banco(esquema.newConnection());
+    await verificador.migrateAndValidate(db, db.schemaVersion);
+    final a = await db.select(db.alimentos).getSingle();
+    expect((a.nome, a.nomeCurto, a.favorito, a.exibicao), ('Ovo, de galinha, inteiro, cozido/10minutos', null, true,
+        'Ovo, de galinha, inteiro, cozido/10minutos'));
     await db.close();
   });
 }

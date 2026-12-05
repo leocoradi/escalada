@@ -417,6 +417,12 @@ class RepositorioReceitas {
               .get())
           .where((a) => !ja.contains(a.id)));
     }
+    final porcoes = <String, List<PorcaoDados>>{};
+    for (final p in await (db.select(db.porcoes)
+          ..where((p) => p.excluidoEm.isNull() & p.alimentoId.isIn([for (final a in alimentos) a.id])))
+        .get()) {
+      porcoes.putIfAbsent(p.alimentoId, () => []).add((id: p.id, nome: p.nome, gramas: p.gramas));
+    }
     return sugerirAlimentos(
       meta: meta,
       consumido: consumido,
@@ -426,6 +432,8 @@ class RepositorioReceitas {
           AlimentoDados(
             id: a.id,
             nome: a.nome,
+            nomeCurto: a.nomeCurto,
+            porcoes: porcoes[a.id] ?? const [],
             grupo: a.grupo,
             favorito: a.favorito,
             diasComRegistro: dias[a.id]?.length ?? 0,

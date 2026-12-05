@@ -53,3 +53,21 @@ String formatarDuracao(double minutos) {
   if (m < 60) return '$m min';
   return m % 60 == 0 ? '${m ~/ 60} h' : '${m ~/ 60} h ${(m % 60).toString().padLeft(2, '0')}';
 }
+
+/// "4 unidades", "1,5 xícara", "2 colheres de sopa": a primeira palavra da
+/// medida vai para o plural a partir de 2.
+// shortcut: plural só por terminação (vogal, -ão, -r/-z/-s) e só da primeira
+// palavra; medida própria como "pastel" ou "porção pequena" sai no singular
+// ou sem concordância. Trocar por plural gravado com a porção se incomodar.
+String quantidadeEmMedida(double n, String medida) {
+  final casas = n == n.roundToDouble() ? 0 : 1;
+  if (n < 2) return '${decimal(n, casas: casas)} $medida';
+  final [p, ...resto] = medida.split(' ');
+  final plural = switch (p) {
+    _ when p.endsWith('ão') => '${p.substring(0, p.length - 2)}ões',
+    _ when RegExp(r'[rzs]$').hasMatch(p) => '${p}es',
+    _ when RegExp(r'[aeiouáéíóúâêô]$').hasMatch(p) => '${p}s',
+    _ => p,
+  };
+  return '${decimal(n, casas: casas)} ${[plural, ...resto].join(' ')}';
+}

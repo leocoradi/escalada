@@ -202,10 +202,10 @@ class _ReceitaTelaState extends State<ReceitaTela> {
         for (var n = 0; n < _ingredientes.length; n++)
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text(_ingredientes[n].$1.nome),
+            title: Text(_ingredientes[n].$1.exibicao),
             subtitle: Text('${decimal(_ingredientes[n].$2, casas: 0)} g'),
             trailing: IconButton(
-              tooltip: 'Tirar ${_ingredientes[n].$1.nome}',
+              tooltip: 'Tirar ${_ingredientes[n].$1.exibicao}',
               icon: const Icon(TablerIcons.x),
               onPressed: () => setState(() => _ingredientes.removeAt(n)),
             ),

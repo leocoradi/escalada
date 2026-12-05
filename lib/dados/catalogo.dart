@@ -15,9 +15,10 @@ class Catalogo {
 
   static const chaveVersao = 'catalogo_taco';
 
-  // shortcut: versão escrita à mão; aumente ao mudar alimentos_taco.json ou
-  // medidas_caseiras.json. Evoluir para hash do arquivo se mudar com frequência.
-  static const versao = 'taco4-2011+medidas-2026-12-02';
+  // shortcut: versão escrita à mão; aumente ao mudar alimentos_taco.json,
+  // medidas_caseiras.json ou alimentos_nomes_curtos.json. Evoluir para hash
+  // dos arquivos se mudarem com frequência.
+  static const versao = 'taco4-2011+medidas-2026-12-02+curtos-2026-12-05';
 
   static const chaveExercicios = 'catalogo_exercicios';
 
@@ -45,6 +46,7 @@ class Catalogo {
       await importar(
         await ler('dados/alimentos_taco.json'),
         await ler('dados/medidas_caseiras.json'),
+        await ler('dados/alimentos_nomes_curtos.json'),
       );
       mudou = true;
     }
@@ -231,11 +233,14 @@ class Catalogo {
     });
   }
 
-  Future<void> importar(String tacoJson, String medidasJson) async {
+  Future<void> importar(String tacoJson, String medidasJson, [String? nomesCurtosJson]) async {
     final agora = DateTime.now().toUtc();
+    final curtos = nomesCurtosJson == null
+        ? const <String, Object?>{}
+        : (jsonDecode(nomesCurtosJson) as Map<String, Object?>)['nomes'] as Map<String, Object?>;
     final alimentos = [
       for (final a in (jsonDecode(tacoJson) as Map)['alimentos'] as List)
-        _alimento(a as Map<String, Object?>, agora),
+        _alimento(a as Map<String, Object?>, agora, curtos[(a as Map)['id']] as String?),
     ];
     final ids = {for (final a in alimentos) a.id.value};
     final porcoes = _porcoes(jsonDecode(medidasJson) as Map<String, Object?>, ids, agora);
@@ -256,7 +261,7 @@ class Catalogo {
     });
   }
 
-  static AlimentosCompanion _alimento(Map<String, Object?> a, DateTime agora) {
+  static AlimentosCompanion _alimento(Map<String, Object?> a, DateTime agora, String? curto) {
     double? n(String k) => (a[k] as num?)?.toDouble();
     final nome = a['descricao'] as String;
     return AlimentosCompanion.insert(
@@ -266,6 +271,7 @@ class Catalogo {
       origem: 'taco',
       origemId: Value('${a['origem_id']}'),
       nome: nome,
+      nomeCurto: Value(curto),
       grupo: Value(a['grupo'] as String?),
       base: a['unidade_base'] == 'ml' ? '100ml' : '100g',
       kcal: Value(n('energia_kcal')),
@@ -275,7 +281,8 @@ class Catalogo {
       fibraG: Value(n('fibra_g')),
       sodioMg: Value(n('sodio_mg')),
       versaoCatalogo: Value(a['versao_catalogo'] as String?),
-      termosBusca: Value(termosDeBusca(nome, null)),
+      // O curto entra na busca: "mandioquinha" acha "Batata, baroa".
+      termosBusca: Value(termosDeBusca(curto == null ? nome : '$nome $curto', null)),
     );
   }
 

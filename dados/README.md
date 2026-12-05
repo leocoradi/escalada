@@ -7,6 +7,7 @@ Base de alimentos e pratos pronta para importar no build do app. Gerada em 02/12
 | Arquivo | Conteúdo |
 |---|---|
 | `alimentos_taco.json` | 597 alimentos da TACO 4ª ed. (NEPA/UNICAMP, 2011), por 100 g: kcal, proteína, carboidrato, gordura, fibra, sódio, grupo, qualificadores de dado ausente, alérgenos e, nos 32 preparados, o protocolo de preparo da TACO (modo de preparo real). |
+| `alimentos_nomes_curtos.json` | Nome curto para mostrar de 248 alimentos comuns da TACO ("Ovo cozido" no lugar de "Ovo, de galinha, inteiro, cozido/10minutos"), escrito à mão. O nome da TACO continua no banco: a busca, as preferências e a alergia comparam com ele, e a folha de quantidade o mostra embaixo. Ao editar, aumente `Catalogo.versao`. Teste em `test/busca_alimentos_test.dart`. |
 | `pratos_app.json` | 98 pratos do dia a dia montados para o app: ingredientes em gramas da TACO, totais por porção e por 100 g, tipos de refeição e alérgenos. |
 | `pratos_app.csv` | Mesmos pratos em planilha, para conferir. |
 | `medidas_caseiras.csv` / `.json` | Tabela de conversão de medidas caseiras para gramas: 207 ingredientes, 1.142 linhas, cada uma com a fonte do peso. |

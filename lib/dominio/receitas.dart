@@ -256,25 +256,39 @@ class AlimentoDados {
     required this.id,
     required this.nome,
     required this.por100,
+    this.nomeCurto,
     this.grupo,
     this.favorito = false,
     this.diasComRegistro = 0,
+    this.porcoes = const [],
   });
+  /// [nome] é o da TACO, que as preferências comparam; a tela mostra [exibicao].
   final String id, nome;
-  final String? grupo;
+  final String? nomeCurto, grupo;
+  String get exibicao => nomeCurto ?? nome;
   final Macros por100;
   final bool favorito;
 
   /// Dias com registro nos últimos 30.
   final int diasComRegistro;
 
+  /// Medidas caseiras do alimento, para a sugestão sair em "4 unidades".
+  final List<PorcaoDados> porcoes;
+
   Casavel get casavel => Casavel(alimentoId: id, grupo: grupo, texto: normalizar('$nome ${grupo ?? ''}'));
 }
 
+typedef PorcaoDados = ({String id, String nome, double gramas});
+
 class SugestaoAlimento {
-  const SugestaoAlimento(this.alimento, this.gramas, this.valores, this.motivo, this.pontos);
+  const SugestaoAlimento(this.alimento, this.gramas, this.valores, this.motivo, this.pontos,
+      {this.porcao, this.quantidade});
   final AlimentoDados alimento;
   final double gramas;
+
+  /// Com medida caseira: [quantidade] de [porcao] dão [gramas].
+  final PorcaoDados? porcao;
+  final double? quantidade;
   final Macros valores;
   final String motivo;
   final double pontos;
@@ -287,9 +301,24 @@ class SugestaoAlimento {
 // porção cadastrada ou por porção típica do grupo se não servir no uso.
 const gramasMaximasSugestao = 200.0, kcalMaximaSugestao = 500.0;
 
-/// Até 5 alimentos para fechar o dia (doc 08, "Sugestões de alimentos").
-// shortcut: a quantidade sai sempre em gramas, sem descer para a porção
-// cadastrada; usar a porção quando houver pedido.
+/// Medida caseira que expressa até [gramas]: de 1 a 6, em meios, a que chega
+/// mais perto sem passar (empate: menos unidades). Null se nenhuma serve; aí a
+/// sugestão fica em gramas.
+(PorcaoDados, double)? medidaCaseira(double gramas, List<PorcaoDados> porcoes) {
+  (PorcaoDados, double)? melhor;
+  for (final p in porcoes) {
+    if (p.gramas <= 0) continue;
+    final n = (gramas / p.gramas * 2 + 1e-9).floor() / 2;
+    if (n < 1 || n > 6) continue;
+    final (mp, mn) = melhor ?? (p, 0.0);
+    final g = n * p.gramas, mg = mn * mp.gramas;
+    if (melhor == null || g > mg + 1e-9 || ((g - mg).abs() <= 1e-9 && n < mn)) melhor = (p, n);
+  }
+  return melhor;
+}
+
+/// Até 5 alimentos para fechar o dia (doc 08, "Sugestões de alimentos"), na
+/// medida caseira quando houver uma que sirva.
 List<SugestaoAlimento> sugerirAlimentos({
   required Meta meta,
   required Macros consumido,
@@ -299,9 +328,9 @@ List<SugestaoAlimento> sugerirAlimentos({
   final resta = restanteDoDia(meta, consumido);
   if (resta.kcal! <= kcalMinimaRestante) return const [];
   final macros = [
-    ('proteína', resta.proteinaG! / max(meta.proteinaG, 1e-9), (Macros m) => m.proteinaG),
-    ('carboidrato', resta.carboidratoG! / max(meta.carboidratoG, 1e-9), (Macros m) => m.carboidratoG),
-    ('gordura', resta.gorduraG! / max(meta.gorduraG, 1e-9), (Macros m) => m.gorduraG),
+    ('a proteína', resta.proteinaG! / max(meta.proteinaG, 1e-9), (Macros m) => m.proteinaG),
+    ('o carboidrato', resta.carboidratoG! / max(meta.carboidratoG, 1e-9), (Macros m) => m.carboidratoG),
+    ('a gordura', resta.gorduraG! / max(meta.gorduraG, 1e-9), (Macros m) => m.gorduraG),
   ]..sort((a, b) => b.$2.compareTo(a.$2));
   final (nomeMacro, _, macro) = macros.first;
   final restaMacro = macro(resta)!;
@@ -309,7 +338,7 @@ List<SugestaoAlimento> sugerirAlimentos({
 
   final bloqueios = prefs.where((p) => p.tipo != 'gosto').toList();
   final gostos = prefs.where((p) => p.tipo == 'gosto').toList();
-  final parciais = <(AlimentoDados, double, double, bool, bool fecha)>[];
+  final parciais = <(AlimentoDados, double, double, bool, double paraOMacro)>[];
   for (final a in candidatos) {
     final kcal = a.por100.kcal, m = macro(a.por100);
     if (kcal == null || kcal <= 0 || m == null || m <= 0) continue;
@@ -319,25 +348,32 @@ List<SugestaoAlimento> sugerirAlimentos({
     final g = (min(paraOMacro, teto) / 10 + 1e-9).floor() * 10.0;
     // Abaixo de 20 g, ou que traz menos de 10% do macro que falta, não ajuda.
     if (g < 20 || g * m / 100 < 0.1 * restaMacro) continue;
-    parciais.add((a, g, m / kcal, gostos.any((p) => casa(p, a.casavel)), paraOMacro <= teto));
+    parciais.add((a, g, m / kcal, gostos.any((p) => casa(p, a.casavel)), paraOMacro));
   }
   if (parciais.isEmpty) return const [];
   final maiorDensidade = parciais.map((p) => p.$3).reduce(max);
-  final r = [
-    for (final (a, g, densidade, gosto, fecha) in parciais)
-      SugestaoAlimento(
-        a,
-        g,
-        a.por100.paraQuantidade(g),
-        [
-          fecha ? 'fecha $nomeMacro' : 'ajuda na $nomeMacro',
-          if (a.favorito) 'favorito',
-          if (gosto) 'você gosta',
-          if (a.diasComRegistro > 0)
-            'comido em ${a.diasComRegistro} ${a.diasComRegistro == 1 ? 'dia' : 'dias'} do último mês',
-        ].join(' · '),
-        densidade / maiorDensidade + (gosto ? 0.1 : 0) + min(0.05 * a.diasComRegistro, 0.5),
-      ),
-  ]..sort((a, b) => b.pontos.compareTo(a.pontos));
+  final r = <SugestaoAlimento>[];
+  for (final (a, g, densidade, gosto, paraOMacro) in parciais) {
+    final medida = medidaCaseira(g, a.porcoes);
+    final gramas = medida == null ? g : medida.$2 * medida.$1.gramas;
+    r.add(SugestaoAlimento(
+      a,
+      gramas,
+      a.por100.paraQuantidade(gramas),
+      [
+        // Arredondar para 10 g ou para a medida pode deixar até 5% de fora.
+        // "a proteína" vira "na proteína"; "o carboidrato", "no carboidrato".
+        gramas >= 0.95 * paraOMacro ? 'Completa $nomeMacro que falta' : 'Ajuda n$nomeMacro que falta',
+        if (a.favorito) 'seu favorito',
+        if (gosto) 'você gosta',
+        if (a.diasComRegistro > 0)
+          'você comeu em ${a.diasComRegistro} ${a.diasComRegistro == 1 ? 'dia' : 'dias'} dos últimos 30',
+      ].join(' · '),
+      densidade / maiorDensidade + (gosto ? 0.1 : 0) + min(0.05 * a.diasComRegistro, 0.5),
+      porcao: medida?.$1,
+      quantidade: medida?.$2,
+    ));
+  }
+  r.sort((a, b) => b.pontos.compareTo(a.pontos));
   return r.take(5).toList();
 }
