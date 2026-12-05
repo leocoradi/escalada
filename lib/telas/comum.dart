@@ -105,7 +105,7 @@ class _Barra extends StatelessWidget {
       label: '$rotulo: $texto${acima ? ', acima da meta' : ''}',
       child: ExcludeSemantics(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
+          padding: const EdgeInsets.symmetric(vertical: Espaco.x2),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -113,13 +113,13 @@ class _Barra extends StatelessWidget {
                 Expanded(child: Text(rotulo, style: t.bodyMedium)),
                 if (acima)
                   Padding(
-                    padding: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.only(right: Espaco.x2),
                     child: Text('acima da meta', style: t.labelMedium!.copyWith(color: esquema.error)),
                   ),
                 Text(texto, style: t.bodyLarge),
               ]),
               if (a != null && a > 0) ...[
-                const SizedBox(height: 4),
+                const SizedBox(height: Espaco.x1),
                 SizedBox(
                   height: 8,
                   child: CustomPaint(
@@ -202,7 +202,7 @@ class Vidro extends StatelessWidget {
     final cores = Theme.of(context).colorScheme;
     final solido = MediaQuery.highContrastOf(context);
     // Raio 28 numa barra de 64: quase cápsula, sem a curva cortar o rótulo das pontas.
-    const raio = BorderRadius.all(Radius.circular(28));
+    const raio = BorderRadius.all(Radius.circular(Raio.folha));
     final ShapeBorder forma = solido
         ? (capsula
             ? RoundedRectangleBorder(borderRadius: raio, side: BorderSide(color: cores.outlineVariant))

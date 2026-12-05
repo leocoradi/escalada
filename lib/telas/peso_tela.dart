@@ -16,6 +16,7 @@ import 'health_connect_tela.dart';
 import 'medidas_tela.dart';
 import 'privacidade_tela.dart';
 import 'progresso_graficos.dart';
+import '../tema.dart';
 
 /// Aba Progresso: gráficos (doc 09), peso, Health Connect, backup e
 /// atualização do app.
@@ -137,10 +138,10 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
           final lista = snap.data ?? const <Medida>[];
           return ListView(
             // Espaço para o botão flutuante não cobrir o último item.
-            padding: EdgeInsets.fromLTRB(16, 8 + MediaQuery.paddingOf(context).top, 16, 96 + MediaQuery.paddingOf(context).bottom), // folga das barras de vidro e do botão
+            padding: EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2 + MediaQuery.paddingOf(context).top, Espaco.x4, Espaco.folgaBotao + MediaQuery.paddingOf(context).bottom), // folga das barras de vidro e do botão
             children: [
               GraficosProgresso(db: widget.db),
-              const SizedBox(height: 24),
+              const SizedBox(height: Espaco.x6),
               _CartaoHealthConnect(
                 estado: _estadoHc,
                 aoDetalhes: () => Navigator.of(context).push(MaterialPageRoute<void>(
@@ -155,7 +156,7 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
                   await _sincronizar();
                 }),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: Espaco.x2),
               Text(
                 _ultimoBackup == null
                     ? 'Nenhum backup feito neste aparelho.'
@@ -163,12 +164,12 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
                 style: t.bodyMedium!.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: Espaco.x6),
               Text('Histórico de peso', style: t.titleLarge),
-              const SizedBox(height: 8),
+              const SizedBox(height: Espaco.x2),
               if (snap.hasData && lista.isEmpty)
                 const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
+                  padding: EdgeInsets.symmetric(vertical: Espaco.x4),
                   child: Text('Nenhum peso ainda. Registre o primeiro pelo '
                       'botão abaixo; com o Health Connect conectado, ele vai '
                       'para lá também.'),
@@ -328,7 +329,7 @@ class _CartaoHealthConnect extends StatelessWidget {
       child: InkWell(
         onTap: estado == EstadoHc.indisponivel || estado == null ? null : aoDetalhes,
         child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(Espaco.x4),
         child: Row(
           children: [
             Expanded(
@@ -337,13 +338,13 @@ class _CartaoHealthConnect extends StatelessWidget {
                 children: [
                   Text('Health Connect',
                       style: Theme.of(context).textTheme.labelMedium),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: Espaco.x1),
                   Text(texto),
                 ],
               ),
             ),
             if (acao != null) ...[
-              const SizedBox(width: 12),
+              const SizedBox(width: Espaco.x3),
               FilledButton.tonal(onPressed: aoConectar, child: Text(acao)),
             ],
           ],
@@ -394,7 +395,7 @@ class _DialogoSenhaState extends State<_DialogoSenha> {
           children: [
             if (widget.confirmar)
               const Padding(
-                padding: EdgeInsets.only(bottom: 12),
+                padding: EdgeInsets.only(bottom: Espaco.x3),
                 child: Text('Sem esta senha o backup não abre, e ela não pode '
                     'ser recuperada. Guarde num gerenciador de senhas.'),
               ),
@@ -406,7 +407,7 @@ class _DialogoSenhaState extends State<_DialogoSenha> {
                   labelText: 'Senha', errorText: widget.confirmar ? null : _erro),
             ),
             if (widget.confirmar) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: Espaco.x2),
               TextField(
                 controller: _repetir,
                 obscureText: true,

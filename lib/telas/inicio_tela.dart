@@ -116,13 +116,17 @@ class _PrincipalTelaState extends State<PrincipalTela> with WidgetsBindingObserv
         }),
         bottomNavigationBar: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+            padding: const EdgeInsets.fromLTRB(Espaco.x2, 0, Espaco.x2, Espaco.x2),
             child: Vidro(
               capsula: true,
               // Folga para os rótulos das pontas não encostarem na curva.
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: NavigationBar(
+                padding: const EdgeInsets.symmetric(horizontal: Espaco.x1),
+                // shortcut: rótulos das abas presos a 100% da fonte, porque com
+                // fonte maior "Progresso" quebra em 360 dp; o nome continua no
+                // toque longo (dica) e no TalkBack. Evoluir para só ícones se a
+                // fonte grande for o padrão.
+                child: MediaQuery.withNoTextScaling(child: NavigationBar(
                   backgroundColor: Colors.transparent,
                   elevation: 0,
                   height: 64,
@@ -135,7 +139,7 @@ class _PrincipalTelaState extends State<PrincipalTela> with WidgetsBindingObserv
                     NavigationDestination(icon: Icon(TablerIcons.list_check), label: 'Hábitos'),
                     NavigationDestination(icon: Icon(TablerIcons.chart_line), label: 'Progresso'),
                   ],
-                ),
+                )),
               ),
             ),
           ),
@@ -189,7 +193,7 @@ class InicioTela extends StatelessWidget {
               final meta = metaDoDia(ms.data ?? const [], dataLocal(d));
               final registradas = refeicoes.where((r) => tiposRefeicao.contains(r.refeicao.tipo)).length;
               return ListView(
-                padding: EdgeInsets.fromLTRB(16, 8 + MediaQuery.paddingOf(context).top, 16, 96 + MediaQuery.paddingOf(context).bottom), // folga das barras de vidro e do botão
+                padding: EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2 + MediaQuery.paddingOf(context).top, Espaco.x4, Espaco.folgaBotao + MediaQuery.paddingOf(context).bottom), // folga das barras de vidro e do botão
                 children: [
                   if (ms.hasData && meta == null)
                     Card(
@@ -201,26 +205,26 @@ class InicioTela extends StatelessWidget {
                             builder: (_) => MetaTela(db: db))),
                       ),
                     ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: Espaco.x2),
                   Card(
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       onTap: () => abrirAba(_PrincipalTelaState._alimentacao),
                       child: Padding(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(Espaco.x4),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                           BarrasDoDia(total: total, meta: meta),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: Espaco.x2),
                           Text('Refeições: $registradas de ${tiposRefeicao.length}', style: t.bodyMedium),
                         ]),
                       ),
                     ),
                   ),
                   if (meta != null) _CartaoFecharDia(db: db, dia: d, meta: meta, consumido: total),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: Espaco.x3),
                   _CartaoTreino(db: db, dia: d, abrir: () => abrirAba(_PrincipalTelaState._treino)),
                   CartaoHabitos(db: db, dia: dataLocal(d), abrir: () => abrirAba(_PrincipalTelaState._habitos)),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: Espaco.x3),
                   StreamBuilder(
                     stream: RepositorioMedidas(db).observar(),
                     builder: (context, p) {
@@ -305,7 +309,7 @@ class _CartaoFecharDiaState extends State<_CartaoFecharDia> {
           final l = s.data ?? const <SugestaoAlimento>[];
           if (l.isEmpty) return const SizedBox.shrink();
           return Padding(
-            padding: const EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.only(top: Espaco.x3),
             child: Card(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 ListTile(title: Text('Para fechar o dia', style: Theme.of(context).textTheme.titleMedium)),
@@ -404,7 +408,7 @@ class _AjustesTela extends StatelessWidget {
               ListTile(
                 title: const Text('Tema'),
                 subtitle: Padding(
-                  padding: const EdgeInsets.only(top: 8),
+                  padding: const EdgeInsets.only(top: Espaco.x2),
                   child: ValueListenableBuilder(
                     valueListenable: modoTema,
                     builder: (context, modo, _) => SegmentedButton<ThemeMode>(

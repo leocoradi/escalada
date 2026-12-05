@@ -6,6 +6,7 @@ import '../dados/banco.dart';
 import '../externo/open_food_facts.dart';
 import '../util/formato.dart';
 import 'adicionar_alimento_tela.dart';
+import '../tema.dart';
 
 /// Leitura de código de barras (doc 06): base local, depois Open Food Facts,
 /// depois cadastro pelo rótulo. Com [escolher], devolve o alimento para o
@@ -97,10 +98,10 @@ class _CodigoBarrasTelaState extends State<CodigoBarrasTela> {
                 child: LinearProgressIndicator(semanticsLabel: 'Consultando')),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(Espaco.x4),
         children: [
           ClipRRect(
-            borderRadius: const BorderRadius.all(Radius.circular(10)),
+            borderRadius: const BorderRadius.all(Radius.circular(Raio.campo)),
             child: SizedBox(
               height: 240,
               child: Semantics(
@@ -115,7 +116,7 @@ class _CodigoBarrasTelaState extends State<CodigoBarrasTela> {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: Espaco.x3),
           Row(
             children: [
               Expanded(
@@ -126,18 +127,18 @@ class _CodigoBarrasTelaState extends State<CodigoBarrasTela> {
                   onSubmitted: _consultar,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: Espaco.x2),
               FilledButton(
                 onPressed: () => _consultar(_digitado.text),
                 child: const Text('Buscar'),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: Espaco.x4),
           if (_mensagem != null) Text(_mensagem!),
           if (_naoEncontrado != null)
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: Espaco.x2),
               child: FilledButton(
                 onPressed: () => _cadastrar(_naoEncontrado!),
                 child: const Text('Cadastrar pelo rótulo'),
@@ -146,13 +147,13 @@ class _CodigoBarrasTelaState extends State<CodigoBarrasTela> {
           if (_resultado != null) _CartaoProduto(a: _resultado!),
           if (_resultado != null && widget.escolher)
             Padding(
-              padding: const EdgeInsets.only(top: 12),
+              padding: const EdgeInsets.only(top: Espaco.x3),
               child: FilledButton(
                 onPressed: () => Navigator.of(context).pop(_resultado),
                 child: const Text('Usar este alimento'),
               ),
             ),
-          const SizedBox(height: 24),
+          const SizedBox(height: Espaco.x6),
           if (!widget.escolher)
             StreamBuilder(
             stream: alimentos.observarContagemOff(),
@@ -190,7 +191,7 @@ class _CartaoProduto extends StatelessWidget {
     ];
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(Espaco.x4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -199,14 +200,14 @@ class _CartaoProduto extends StatelessWidget {
               '${a.marca ?? 'Sem marca'} · ${a.codigoBarras} · ${fonteDoAlimento(a)}',
               style: t.bodySmall,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Espaco.x2),
             Text(alimentoCompleto(a) ? 'Completo' : 'Incompleto: falta valor no rótulo',
                 style: t.labelMedium),
-            const SizedBox(height: 8),
+            const SizedBox(height: Espaco.x2),
             Text('Por $unidade', style: t.labelMedium),
             for (final (rotulo, valor) in linhas)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
+                padding: const EdgeInsets.symmetric(vertical: Espaco.x1),
                 child: Row(children: [
                   Expanded(child: Text(rotulo)),
                   Text(valor, style: t.bodyLarge),

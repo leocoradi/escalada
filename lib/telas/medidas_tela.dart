@@ -6,6 +6,7 @@ import '../dados/medidas.dart';
 import '../dominio/nutricao.dart' show formatarInteiro;
 import '../util/formato.dart';
 import 'progresso_graficos.dart';
+import '../tema.dart';
 
 String valorMedida(Medida m) => '${decimal(m.valor)} ${m.unidade}';
 
@@ -81,7 +82,7 @@ class _FolhaMedidaState extends State<FolhaMedida> {
     final rotulo = _t.rotulo;
     return Padding(
       // Sobe junto com o teclado.
-      padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(Espaco.x4, 0, Espaco.x4, Espaco.x4 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -90,7 +91,7 @@ class _FolhaMedidaState extends State<FolhaMedida> {
             _novo ? 'Registrar ${widget.tipo == null ? 'medida' : rotulo.toLowerCase()}' : (_importado ? '$rotulo importado' : 'Editar ${rotulo.toLowerCase()}'),
             style: Theme.of(context).textTheme.titleLarge,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: Espaco.x4),
           if (_importado)
             Text('${valorMedida(widget.medida!)}, gravado por ${widget.medida!.origemApp ?? 'outro app'}. '
                 'Descartar tira o registro só do Escalada; no Health Connect ele continua.')
@@ -108,7 +109,7 @@ class _FolhaMedidaState extends State<FolhaMedida> {
                   for (final MapEntry(key: k, value: t) in tiposMedida.entries) DropdownMenuEntry(value: k, label: t.rotulo),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: Espaco.x3),
             ],
             TextField(
               controller: _valor,
@@ -117,7 +118,7 @@ class _FolhaMedidaState extends State<FolhaMedida> {
               decoration: InputDecoration(labelText: rotulo, suffixText: _t.unidade, errorText: _erro),
               onSubmitted: (_) => _salvar(),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Espaco.x2),
             OutlinedButton.icon(
               onPressed: _escolherData,
               icon: const Icon(TablerIcons.calendar),
@@ -126,12 +127,12 @@ class _FolhaMedidaState extends State<FolhaMedida> {
             ),
             if (tiposMedidaHc.contains(_tipo))
               Padding(
-                padding: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.only(top: Espaco.x2),
                 child: Text('Com o Health Connect conectado, vai para lá também.',
                     style: Theme.of(context).textTheme.bodySmall),
               ),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: Espaco.x4),
           Row(
             children: [
               if (!_novo)
@@ -174,7 +175,7 @@ class MedidaTela extends StatelessWidget {
           final lista = snap.data ?? const <Medida>[];
           final cronologica = lista.reversed.toList();
           return ListView(
-            padding: EdgeInsets.fromLTRB(16, 8, 16, 96 + MediaQuery.paddingOf(context).bottom),
+            padding: EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, Espaco.folgaBotao + MediaQuery.paddingOf(context).bottom),
             children: [
               if (lista.isNotEmpty)
                 CartaoGrafico(
@@ -191,10 +192,10 @@ class MedidaTela extends StatelessWidget {
                 ),
               if (snap.hasData && lista.isEmpty)
                 const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
+                  padding: EdgeInsets.symmetric(vertical: Espaco.x4),
                   child: Text('Nenhum registro ainda. Use o botão abaixo.'),
                 ),
-              const SizedBox(height: 16),
+              const SizedBox(height: Espaco.x4),
               for (final m in lista)
                 ListTile(
                   contentPadding: EdgeInsets.zero,

@@ -1,27 +1,70 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Paleta amarelo e preto (pedido do usuário em 05/12/2026, no lugar do
-/// grafite, mármore e louro do manual v1.1; o ícone continua o do manual).
-/// O tema escuro é o principal: preto com acento amarelo. O claro inverte o
-/// papel: creme com acento preto, e o amarelo fica no fundo e nas seleções.
+/// Paleta (tokens primitivos). As telas não usam estas cores: usam os papéis
+/// do `ColorScheme` (tokens semânticos, doc 14 seção 7), definidos abaixo em
+/// [temaEscuro] e [temaClaro].
+///
+/// Amarelo e preto por pedido do usuário (05/12/2026); o amarelo é o âmbar
+/// #FFC53D, mais quente que o limão anterior e próximo do dourado do ícone.
+/// O tema escuro é o principal. No claro o papel se inverte: destaque preto
+/// sobre fundo quase branco, e o amarelo fica nos brilhos e nas seleções.
 abstract final class Cores {
-  static const breu = Color(0xFF0A0A0B);
-  static const carvao = Color(0xFF141416);
-  static const grafite = Color(0xFF1D1D20);
-  static const chumbo = Color(0xFF2A2A2E);
-  static const linha = Color(0xFF3A3A3F);
-  static const neve = Color(0xFFF7F6F2);
-  static const cinza = Color(0xFFCFCBBF);
-  static const amarelo = Color(0xFFFFD60A);
+  // Escuro, do fundo para cima: fundo, superfície, superfície elevada.
+  static const noite = Color(0xFF0E0E10);
+  static const carvao = Color(0xFF18181B);
+  static const grafite = Color(0xFF232327);
+  static const linha = Color(0xFF34343A);
+  static const neve = Color(0xFFF5F5F2);
+  static const cinza = Color(0xFFC9C6BD);
+  static const amarelo = Color(0xFFFFC53D);
   static const ambar = Color(0xFFFF9F0A);
-  /// Amarelo misturado ao preto: seleção tonal no escuro.
-  static const mel = Color(0xFF3F3510);
+  /// Amarelo a 20% sobre a superfície: seleção tonal no escuro.
+  static const mel = Color(0xFF45391F);
+  // Claro.
+  static const papel = Color(0xFFFAF8F2);
+  static const areia = Color(0xFFF1EEE4);
+  static const duna = Color(0xFFE8E4D6);
   /// Amarelo claro das seleções no tema claro.
-  static const gema = Color(0xFFFFE14D);
-  static const creme = Color(0xFFFFFBEB);
-  static const tinta = Color(0xFF121212);
+  static const gema = Color(0xFFFFE6A3);
+  static const tinta = Color(0xFF141414);
   static const erroEscuro = Color(0xFFFF7B6B);
   static const erroClaro = Color(0xFFB3261E);
+}
+
+/// Escala de espaço (o `theme.space` do Styled System): múltiplos de 4 dp.
+/// Toda margem, recuo e vão das telas sai daqui; nome = múltiplo de 4.
+abstract final class Espaco {
+  static const x1 = 4.0;
+  static const x2 = 8.0;
+  static const x3 = 12.0;
+  static const x4 = 16.0;
+  static const x6 = 24.0;
+  static const x8 = 32.0;
+  /// Fim das listas com botão flutuante: o último item rola para cima dele.
+  static const folgaBotao = 96.0;
+  /// Folga do ícone de 24 dentro da caixa de toque de 48 de um IconButton.
+  static const recuoIcone = 12.0;
+}
+
+/// Escala de tipo (`theme.fontSizes` e `theme.lineHeights`), em sp, com a
+/// altura de linha de cada degrau. Cinzel só em títulos curtos; Inter em todo
+/// o resto, com algarismos tabulares onde há números. As telas usam os
+/// estilos do `TextTheme`, nunca estes números.
+abstract final class Tipo {
+  static const legenda = (12.0, 16.0); // labelMedium, bodySmall
+  static const corpo = (14.0, 20.0); // bodyMedium
+  static const corpoGrande = (16.0, 24.0); // bodyLarge, titleMedium
+  static const secao = (20.0, 28.0); // titleLarge
+  static const titulo = (28.0, 36.0); // headlineMedium
+  static const numero = (32.0, 40.0); // displaySmall
+}
+
+/// Escala de raio (`theme.radii`): campos, cartões e cápsula das abas,
+/// folhas e diálogos. Botões usam a cápsula do Material.
+abstract final class Raio {
+  static const campo = 12.0;
+  static const cartao = 20.0;
+  static const folha = 28.0;
 }
 
 /// Cores fixas dos macros, iguais em barras, gráficos e legendas.
@@ -52,6 +95,12 @@ class CoresMacros extends ThemeExtension<CoresMacros> {
   CoresMacros lerp(CoresMacros? other, double t) => t < .5 ? this : (other ?? this);
 }
 
+// Papéis do ColorScheme usados como tokens semânticos (doc 14, seção 7):
+// surface = fundo; surfaceContainerLow = superfície (cartões, campos);
+// surfaceContainer = barras de vidro; surfaceContainerHigh = superfície
+// elevada (folhas, diálogos); primary = destaque; secondaryContainer =
+// seleção tonal; onSurface e onSurfaceVariant = texto e texto secundário;
+// outlineVariant = linha.
 ThemeData temaEscuro() => _tema(
       const ColorScheme(
         brightness: Brightness.dark,
@@ -61,20 +110,19 @@ ThemeData temaEscuro() => _tema(
         primaryContainer: Cores.mel,
         onPrimaryContainer: Cores.neve,
         secondary: Cores.cinza,
-        onSecondary: Cores.breu,
-        // Seleção tonal (segmentos, botão tonal).
+        onSecondary: Cores.noite,
         secondaryContainer: Cores.mel,
         onSecondaryContainer: Cores.neve,
         error: Cores.erroEscuro,
-        onError: Cores.breu,
-        surface: Cores.breu,
+        onError: Cores.noite,
+        surface: Cores.noite,
         onSurface: Cores.neve,
         onSurfaceVariant: Cores.cinza,
-        surfaceContainerLowest: Cores.breu,
+        surfaceContainerLowest: Cores.noite,
         surfaceContainerLow: Cores.carvao,
-        surfaceContainer: Cores.grafite,
-        surfaceContainerHigh: Cores.chumbo,
-        surfaceContainerHighest: Cores.chumbo,
+        surfaceContainer: Cores.carvao,
+        surfaceContainerHigh: Cores.grafite,
+        surfaceContainerHighest: Cores.grafite,
         outline: Color(0xFF8E8B82),
         outlineVariant: Cores.linha,
       ),
@@ -89,21 +137,21 @@ ThemeData temaClaro() => _tema(
         primaryContainer: Cores.gema,
         onPrimaryContainer: Cores.tinta,
         secondary: Color(0xFF3A3830),
-        onSecondary: Cores.creme,
+        onSecondary: Cores.papel,
         secondaryContainer: Cores.gema,
         onSecondaryContainer: Cores.tinta,
         error: Cores.erroClaro,
-        onError: Cores.creme,
-        surface: Cores.creme,
+        onError: Cores.papel,
+        surface: Cores.papel,
         onSurface: Cores.tinta,
         onSurfaceVariant: Color(0xFF4A473D),
         surfaceContainerLowest: Color(0xFFFFFFFF),
-        surfaceContainerLow: Color(0xFFFBF5E0),
-        surfaceContainer: Color(0xFFF6EFD6),
-        surfaceContainerHigh: Color(0xFFEFE7CB),
-        surfaceContainerHighest: Color(0xFFE8DFC0),
+        surfaceContainerLow: Color(0xFFFFFFFF),
+        surfaceContainer: Cores.areia,
+        surfaceContainerHigh: Cores.areia,
+        surfaceContainerHighest: Cores.duna,
         outline: Color(0xFF6E6A5C),
-        outlineVariant: Color(0xFFD9D1B5),
+        outlineVariant: Color(0xFFDAD5C5),
       ),
       CoresMacros.claro,
     );
@@ -116,8 +164,6 @@ const nomesTema = {ThemeMode.system: 'sistema', ThemeMode.light: 'claro', ThemeM
 ThemeMode temaDe(String? nome) =>
     nomesTema.entries.firstWhere((e) => e.value == nome, orElse: () => const MapEntry(ThemeMode.system, '')).key;
 
-/// Escala do manual (seção VIII), em sp: Cinzel só em títulos curtos; Inter
-/// em todo o resto, com algarismos tabulares onde há números.
 /// Opacidade das barras de vidro (doc 14, seção 6): o menor valor que mantém
 /// o rótulo acima de 4,5:1 sobre o fundo, um cartão ou um botão do acento por
 /// baixo (test/barra_de_vidro_test.dart).
@@ -126,9 +172,9 @@ const alfaVidro = 0.85;
 /// Vidro do conteúdo (doc 14, seção 6). Painel: cartões, campos e botão
 /// contornado; folha: folhas inferiores e diálogos, quase opacas porque têm
 /// formulário. Contraste conferido em test/barra_de_vidro_test.dart.
-Color corPainel(ColorScheme c) => c.brightness == Brightness.dark
-    ? c.surfaceContainerHigh.withValues(alpha: .42)
-    : c.surfaceContainerLowest.withValues(alpha: .62);
+/// O painel é a superfície a 86%: separa o cartão do fundo sem deixar os
+/// brilhos tingirem o conteúdo.
+Color corPainel(ColorScheme c) => c.surfaceContainerLow.withValues(alpha: .86);
 Color corFolha(ColorScheme c) => c.surfaceContainerHigh.withValues(alpha: .94);
 
 /// Reflexo branco que desce do alto do vidro, até a metade da altura:
@@ -195,11 +241,12 @@ class BordaDeVidro extends RoundedRectangleBorder {
 BordaDeVidro bordaVidro(ColorScheme c, double raio, {double reflexo = 0}) =>
     BordaDeVidro(borderRadius: BorderRadius.all(Radius.circular(raio)), aresta: arestaVidro(c), reflexo: reflexo);
 
-/// Brilhos do fundo: amarelo no alto à esquerda e âmbar embaixo à direita
-/// sobre o preto; no claro, amarelo forte sobre o creme e uma sombra preta.
+/// Brilhos do fundo: amarelo no alto à esquerda e âmbar embaixo à direita,
+/// fracos o bastante para o fundo continuar preto; no claro, amarelo sobre o
+/// papel e uma sombra preta.
 (Color, Color) brilhosDoFundo(ColorScheme c) => c.brightness == Brightness.dark
-    ? (Cores.amarelo.withValues(alpha: .28), Cores.ambar.withValues(alpha: .16))
-    : (Cores.amarelo.withValues(alpha: .45), Cores.tinta.withValues(alpha: .06));
+    ? (Cores.amarelo.withValues(alpha: .16), Cores.ambar.withValues(alpha: .08))
+    : (Cores.amarelo.withValues(alpha: .30), Cores.tinta.withValues(alpha: .05));
 
 /// Fundo com profundidade atrás de toda tela (entra pela transição de página
 /// do tema). Sem ele o vidro fica igual a uma superfície lisa. Com alto
@@ -242,8 +289,8 @@ ThemeData _tema(ColorScheme cores, CoresMacros macros) {
   final t = base.textTheme;
   const botao = Size(64, 48);
   final painel = corPainel(cores), folha = corFolha(cores);
-  TextStyle cinzel(double tamanho) => TextStyle(
-      fontFamily: 'Cinzel', fontSize: tamanho, fontWeight: FontWeight.w600);
+  TextStyle tam((double, double) d) => TextStyle(fontSize: d.$1, height: d.$2 / d.$1);
+  const cinzel = TextStyle(fontFamily: 'Cinzel', fontWeight: FontWeight.w600);
   return base.copyWith(
     extensions: [macros],
     // Telas transparentes sobre o FundoEscalada; barras do topo também.
@@ -254,26 +301,25 @@ ThemeData _tema(ColorScheme cores, CoresMacros macros) {
       for (final p in TargetPlatform.values) p: const _TransicaoComFundo(),
     }),
     textTheme: t.copyWith(
-      headlineMedium: t.headlineMedium!.merge(cinzel(28)), // título da tela
-      titleLarge: t.titleLarge!.merge(cinzel(20)), // título de seção
-      displaySmall: t.displaySmall!.copyWith(
-          fontSize: 32, fontWeight: FontWeight.w600, fontFeatures: tabular),
-      bodyLarge: t.bodyLarge!.copyWith(fontSize: 16, fontFeatures: tabular),
-      bodyMedium: t.bodyMedium!.copyWith(fontFeatures: tabular),
-      labelMedium: t.labelMedium!.copyWith(
-          fontSize: 12, fontWeight: FontWeight.w500, letterSpacing: .8),
+      headlineMedium: t.headlineMedium!.merge(tam(Tipo.titulo)).merge(cinzel), // título da tela
+      titleLarge: t.titleLarge!.merge(tam(Tipo.secao)).merge(cinzel), // título de seção
+      displaySmall: t.displaySmall!.merge(tam(Tipo.numero)).copyWith(fontWeight: FontWeight.w600, fontFeatures: tabular),
+      titleMedium: t.titleMedium!.merge(tam(Tipo.corpoGrande)),
+      bodyLarge: t.bodyLarge!.merge(tam(Tipo.corpoGrande)).copyWith(fontFeatures: tabular),
+      bodyMedium: t.bodyMedium!.merge(tam(Tipo.corpo)).copyWith(fontFeatures: tabular),
+      bodySmall: t.bodySmall!.merge(tam(Tipo.legenda)),
+      labelMedium: t.labelMedium!.merge(tam(Tipo.legenda)).copyWith(fontWeight: FontWeight.w500, letterSpacing: .8),
     ),
-    // Escala de raio do vidro: 12 em campos, 20 em cartões, 28 em folhas e
-    // diálogos; botões em cápsula (doc 14, seção 6).
+    // Raios da escala `Raio`; botões em cápsula (doc 14, seção 6).
     cardTheme: CardThemeData(
         elevation: 0,
         margin: EdgeInsets.zero,
         color: painel,
-        shape: bordaVidro(cores, 20, reflexo: reflexoPainel)),
+        shape: bordaVidro(cores, Raio.cartao, reflexo: reflexoPainel)),
     inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: painel,
-        border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12)))),
+        border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(Raio.campo)))),
     filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(minimumSize: botao)),
     outlinedButtonTheme:
         OutlinedButtonThemeData(style: OutlinedButton.styleFrom(minimumSize: botao, backgroundColor: painel)),
@@ -282,7 +328,7 @@ ThemeData _tema(ColorScheme cores, CoresMacros macros) {
     floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: cores.primary.withValues(alpha: .94),
         foregroundColor: cores.onPrimary,
-        shape: bordaVidro(cores, 28, reflexo: reflexoBotao)),
+        shape: bordaVidro(cores, Raio.folha, reflexo: reflexoBotao)),
     // Lente da aba escolhida cheia do acento, ícone na cor sobre o acento. Rótulo sem espaçamento extra: os
     // cinco cabem na cápsula de vidro em tela de 360 dp (test/barra_de_vidro_test.dart).
     navigationBarTheme: NavigationBarThemeData(
@@ -298,10 +344,10 @@ ThemeData _tema(ColorScheme cores, CoresMacros macros) {
         backgroundColor: folha,
         modalBackgroundColor: folha,
         shape: BordaDeVidro(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)), aresta: arestaVidro(cores))),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(Raio.folha)), aresta: arestaVidro(cores))),
     dialogTheme: DialogThemeData(
         backgroundColor: folha,
-        shape: bordaVidro(cores, 28)),
+        shape: bordaVidro(cores, Raio.folha)),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
   );
 }
