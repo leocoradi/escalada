@@ -70,6 +70,7 @@ class PreferenciasTela extends StatelessWidget {
       body: LaminaDeVidro(child: StreamBuilder(
         stream: repo.observarPreferencias(),
         builder: (context, s) {
+          if (estadoDeCarga([s]) case final w?) return w;
           final prefs = s.data ?? const <Preferencia>[];
           return FutureBuilder(
             future: repo.alcances(prefs),

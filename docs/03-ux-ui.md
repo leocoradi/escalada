@@ -189,15 +189,19 @@ No Início ou na aba Hábitos: toque no hábito sim/não marca o dia; em água, 
 
 1. Alvos de toque com pelo menos 48 × 48 dp (padrão do Material; acima do mínimo de 24 × 24 px do WCAG 2.2, critério 2.5.8).
 2. Contraste mínimo 4,5:1 para texto e 3:1 para componentes de interface e partes de gráfico (WCAG 2.2, critérios 1.4.3 e 1.4.11), nos dois temas.
-3. Tamanho de fonte do sistema até 200% (`MediaQuery.textScaler`) sem texto cortado nem sobreposto; telas com rolagem vertical em vez de altura fixa. Testar também com "Tamanho da exibição" no máximo.
+3. Tamanho de fonte do sistema até 200% (`MediaQuery.textScaler`) sem texto cortado nem sobreposto; telas com rolagem vertical em vez de altura fixa. Testar também com "Tamanho da exibição" no máximo. `test/transbordo_test.dart` monta as telas principais e a folha de quantidade em 360 dp com 100, 130, 150 e 200% e em 320 dp.
 4. Estilos de texto do `TextTheme`, sem tamanho fixo que ignore a escala do sistema.
 5. Com "Remover animações" ativado no Android (`MediaQuery.disableAnimations`), o app desliga animações de barras, transições de folha e o efeito de contagem nos números.
 6. Tema inicial segue o sistema (`ThemeMode.system`); com "Texto de alto contraste" do Android, barras e botões mantêm bordas visíveis.
 7. Status por cor sempre acompanhado de texto ou padrão (ex.: "acima da meta" e barra listrada).
-8. Ordem de navegação do TalkBack segue a ordem visual; controles agrupados com `Semantics` quando necessário; foco visível com teclado físico.
+8. Ordem de navegação do TalkBack segue a ordem visual; controles agrupados com `Semantics` quando necessário; foco visível com teclado físico. Nada que muda a cada segundo fica em região viva: o descanso do treino é anunciado no início, aos 10 s e no fim.
 9. Gráficos têm resumo em texto e tabela equivalente.
 10. Campos têm rótulo visível (`labelText`); erros de validação aparecem abaixo do campo e são anunciados pelo TalkBack (`SemanticsService.announce` ou `errorText`).
 11. Localidade `pt_BR` (`flutter_localizations`); números formatados com `NumberFormat` do pacote `intl` em pt-BR.
+
+### Estados de carga
+
+Toda tela que lê do banco tem três estados além do conteúdo: espera (indicador só depois de 300 ms, para não piscar), vazio (texto que diz o que fazer) e erro de leitura ("Não foi possível ler os dados", com "Tentar de novo" nas abas). Um erro nunca aparece como lista vazia ou "0 kcal" (`estadoDeCarga` em `lib/telas/comum.dart`).
 
 ## Fora de escopo
 

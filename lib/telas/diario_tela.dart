@@ -40,6 +40,7 @@ class DiarioTela extends StatelessWidget {
     // Fica dentro da aba Dieta, que tem a barra do topo (receitas_tela.dart).
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: null, // as abas ficam montadas juntas: tags iguais quebram a navegação
         onPressed: () => adicionarAlimento(context, db, dia.value),
         icon: const Icon(TablerIcons.plus),
         label: const Text('Adicionar'),
@@ -51,6 +52,7 @@ class DiarioTela extends StatelessWidget {
           builder: (context, metas) => StreamBuilder(
             stream: diario.observarDia(dataLocal(d)),
             builder: (context, s) {
+              if (estadoDeCarga([metas, s]) case final w?) return SafeArea(child: w);
               final refeicoes = s.data ?? const <RefeicaoDoDia>[];
               final total = refeicoes.fold(Macros.zero, (t, r) => t + r.total);
               final porTipo = {for (final r in refeicoes) r.refeicao.tipo: r};

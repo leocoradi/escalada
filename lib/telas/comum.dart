@@ -1,3 +1,4 @@
+import 'dart:async';
 
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -281,6 +282,98 @@ class CartaoVidro extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Espera, erro ou nada (revisão de UX, A6): leitura que falhou não pode
+/// parecer dia vazio. Devolve o widget de espera ou de erro, ou null quando
+/// todos os [snaps] já têm dados.
+Widget? estadoDeCarga(List<AsyncSnapshot<Object?>> snaps) {
+  for (final s in snaps) {
+    if (s.hasError) return FalhaAoLer(erro: s.error!);
+  }
+  return snaps.any((s) => !s.hasData) ? const Esperando() : null;
+}
+
+/// Indicador de espera que só aparece depois de 300 ms: a leitura do banco
+/// costuma vir antes disso, e um indicador piscando é pior que nada.
+class Esperando extends StatefulWidget {
+  const Esperando({super.key});
+
+  @override
+  State<Esperando> createState() => _EsperandoState();
+}
+
+class _EsperandoState extends State<Esperando> {
+  late final Timer _t;
+  bool _visivel = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _t = Timer(const Duration(milliseconds: 300), () => setState(() => _visivel = true));
+  }
+
+  @override
+  void dispose() {
+    _t.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _visivel
+      ? const Padding(
+          padding: EdgeInsets.all(Espaco.x6),
+          child: Center(child: CircularProgressIndicator(semanticsLabel: 'Carregando')),
+        )
+      : const SizedBox.shrink();
+}
+
+/// Erro de leitura com "Tentar de novo" quando há um [Recarregavel] acima.
+/// O texto do erro é do banco (não tem conteúdo do diário) e não vai para log.
+class FalhaAoLer extends StatelessWidget {
+  const FalhaAoLer({super.key, required this.erro});
+  final Object erro;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final recarregar = context.findAncestorStateOfType<_RecarregavelState>()?.recarregar;
+    return Padding(
+      padding: const EdgeInsets.all(Espaco.x6),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(TablerIcons.alert_triangle, color: Theme.of(context).colorScheme.error),
+        const SizedBox(height: Espaco.x2),
+        Text('Não foi possível ler os dados', style: t.titleMedium),
+        const SizedBox(height: Espaco.x1),
+        Text(recarregar == null
+            ? 'Os registros continuam no aparelho. Volte e abra esta tela de novo; se repetir, feche e abra o app.'
+            : 'Os registros continuam no aparelho. Tente de novo; se repetir, feche e abra o app.'),
+        const SizedBox(height: Espaco.x2),
+        SelectableText('$erro', style: t.bodySmall, maxLines: 4),
+        if (recarregar != null) ...[
+          const SizedBox(height: Espaco.x3),
+          FilledButton.tonal(onPressed: recarregar, child: const Text('Tentar de novo')),
+        ],
+      ]),
+    );
+  }
+}
+
+/// Recria a subárvore (e as leituras dela) quando [FalhaAoLer] pede.
+class Recarregavel extends StatefulWidget {
+  const Recarregavel({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<Recarregavel> createState() => _RecarregavelState();
+}
+
+class _RecarregavelState extends State<Recarregavel> {
+  int _vez = 0;
+  void recarregar() => setState(() => _vez++);
+
+  @override
+  Widget build(BuildContext context) => KeyedSubtree(key: ValueKey(_vez), child: widget.child);
 }
 
 class _DentroDoVidro extends InheritedWidget {

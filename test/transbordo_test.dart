@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'apoio/exemplo.dart';
 
 /// Nada transborda nem quebra no meio da palavra na tela estreita comum
-/// (360 dp) com a fonte do sistema em 100%, 130% e 150%, e em 320 dp (tamanho
+/// (360 dp) com a fonte do sistema em 100%, 130%, 150% e 200%, e em 320 dp (tamanho
 /// da exibição no máximo), com dados de exemplo e as fontes de verdade (doc 03,
 /// acessibilidade 3). Um transbordo do Flutter falha o teste sozinho.
 void main() {
@@ -28,7 +28,7 @@ void main() {
     }
   }
 
-  for (final (largura, escala) in [(360.0, 1.0), (360.0, 1.3), (360.0, 1.5), (320.0, 1.0)]) {
+  for (final (largura, escala) in [(360.0, 1.0), (360.0, 1.3), (360.0, 1.5), (360.0, 2.0), (320.0, 1.0)]) {
     Future<void> abrir(WidgetTester tester, Widget Function() tela, {Future<void> Function()? preparar}) async {
       tester.view
         ..physicalSize = Size(largura, 800)
@@ -94,6 +94,15 @@ void main() {
       await fechar(tester);
     });
 
+    testWidgets('folha de quantidade, ${largura.toInt()} dp, fonte ${escala * 100}%', (tester) async {
+      await abrir(tester, () => DiarioTela(db: db, dia: ValueNotifier(hoje)));
+      // Edição: a folha tem os três botões (Excluir, Cancelar, Salvar).
+      await tester.tap(find.textContaining('Pão').first);
+      await assentar(tester);
+      expect(find.text('Salvar'), findsOneWidget);
+      await fechar(tester);
+    });
+
     testWidgets('sessão de treino, ${largura.toInt()} dp, fonte ${escala * 100}%', (tester) async {
       late String sessao;
       await abrir(tester, () => SessaoTela(db: db, sessaoId: sessao), preparar: () async {
@@ -115,6 +124,8 @@ void main() {
       });
       await tester.tap(find.text('Registrar esporte ou atividade'));
       await assentar(tester);
+      // Com fonte 200% a lista fica mais longa que a tela.
+      await tester.scrollUntilVisible(find.text('Judô'), 200, scrollable: find.byType(Scrollable).last);
       await tester.tap(find.text('Judô'));
       await assentar(tester);
       expect(find.text('Registrar Judô'), findsOneWidget);

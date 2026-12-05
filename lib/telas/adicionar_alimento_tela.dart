@@ -270,6 +270,7 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
                 builder: (_, s) => _Lista(
                   prefs: prefs,
                   itens: s.data,
+                  erro: s.error,
                   vazio: 'Nada encontrado. Cadastre o alimento pelo botão no topo.',
                   aoTocar: _escolher,
                 ),
@@ -287,6 +288,7 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
                       return _Lista(
                         prefs: prefs,
                         itens: recentes?.map((r) => r.alimento).toList(),
+                        erro: s.error,
                         ultimos: {for (final r in recentes ?? const <Recente>[]) r.alimento.id: r.ultimo},
                         topo: ontem == null
                             ? null
@@ -312,6 +314,7 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
                   builder: (_, s) => _Lista(
                       prefs: prefs,
                       itens: s.data,
+                      erro: s.error,
                       vazio: 'Marque a estrela de um alimento para ele aparecer aqui.',
                       aoTocar: _escolher),
                 ),
@@ -333,6 +336,7 @@ class _Lista extends StatelessWidget {
     this.ultimos = const {},
     this.aoRepetir,
     this.topo,
+    this.erro,
   });
   final List<Pref> prefs;
   final List<Alimento>? itens;
@@ -343,11 +347,13 @@ class _Lista extends StatelessWidget {
   final Map<String, RegistroAlimento> ultimos;
   final void Function(Alimento)? aoRepetir;
   final Widget? topo;
+  final Object? erro;
 
   @override
   Widget build(BuildContext context) {
     final l = itens;
-    if (l == null) return const SizedBox.shrink();
+    if (erro != null) return FalhaAoLer(erro: erro!);
+    if (l == null) return const Esperando();
     if (l.isEmpty && topo == null) {
       return Padding(padding: const EdgeInsets.all(Espaco.x6), child: Text(vazio, textAlign: TextAlign.center));
     }
@@ -597,16 +603,26 @@ class _FolhaQuantidadeState extends State<FolhaQuantidade> {
           const SizedBox(height: Espaco.x4),
           Text(previa == null ? 'kcal — · P — · C — · G —' : resumoMacros(previa), style: t.bodyLarge),
           const SizedBox(height: Espaco.x4),
-          Row(children: [
+          // OverflowBar: com fonte grande os botões descem um para cada linha em vez
+          // de cortar o "Salvar" (doc 03, acessibilidade 3).
+          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             if (r != null)
               TextButton(
                 onPressed: () => Navigator.of(context).pop(const ResultadoFolha.excluir()),
                 child: const Text('Excluir'),
               ),
-            const Spacer(),
-            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
-            const SizedBox(width: Espaco.x2),
-            FilledButton(onPressed: _salvar, child: const Text('Salvar')),
+            Expanded(
+              child: OverflowBar(
+                alignment: MainAxisAlignment.end,
+                overflowAlignment: OverflowBarAlignment.end,
+                spacing: Espaco.x2,
+                overflowSpacing: Espaco.x2,
+                children: [
+                  TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
+                  FilledButton(onPressed: _salvar, child: const Text('Salvar')),
+                ],
+              ),
+            ),
           ]),
         ],
       ),

@@ -105,12 +105,13 @@ class _PrincipalTelaState extends State<PrincipalTela> with WidgetsBindingObserv
           return MediaQuery(
             data: mq.copyWith(
                 viewPadding: mq.viewPadding.copyWith(bottom: max(mq.viewPadding.bottom, mq.padding.bottom))),
+            // Recarregavel: "Tentar de novo" depois de um erro de leitura refaz a aba.
             child: IndexedStack(index: _aba, children: [
-              InicioTela(db: widget.db, dia: _dia, abrirAba: (i) => setState(() => _aba = i)),
-              AlimentacaoTela(db: widget.db, dia: _dia),
-              TreinoTela(db: widget.db),
-              HabitosTela(db: widget.db),
-              PesoTela(db: widget.db),
+              Recarregavel(child: InicioTela(db: widget.db, dia: _dia, abrirAba: (i) => setState(() => _aba = i))),
+              Recarregavel(child: AlimentacaoTela(db: widget.db, dia: _dia)),
+              Recarregavel(child: TreinoTela(db: widget.db)),
+              Recarregavel(child: HabitosTela(db: widget.db)),
+              Recarregavel(child: PesoTela(db: widget.db)),
             ]),
           );
         }),
@@ -199,6 +200,7 @@ class InicioTela extends StatelessWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: null, // as abas ficam montadas juntas: tags iguais quebram a navegação
         onPressed: () => adicionarAlimento(context, db, dia.value),
         icon: const Icon(TablerIcons.plus),
         label: const Text('Adicionar'),
@@ -210,6 +212,7 @@ class InicioTela extends StatelessWidget {
           builder: (context, ms) => StreamBuilder(
             stream: Diario(db).observarDia(dataLocal(d)),
             builder: (context, s) {
+              if (estadoDeCarga([ms, s]) case final w?) return SafeArea(child: w);
               final refeicoes = s.data ?? const <RefeicaoDoDia>[];
               final total = refeicoes.fold(Macros.zero, (a, r) => a + r.total);
               final meta = metaDoDia(ms.data ?? const [], dataLocal(d));

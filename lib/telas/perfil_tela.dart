@@ -101,12 +101,13 @@ class _PerfilTelaState extends State<PerfilTela> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    Widget numero(TextEditingController c, String rotulo) => Padding(
+    // Rótulo curto e o detalhe embaixo: rótulo longo vira dica cortada (revisão de UX, M5).
+    Widget numero(TextEditingController c, String rotulo, {String? ajuda}) => Padding(
           padding: const EdgeInsets.only(top: Espaco.x3),
           child: TextField(
             controller: c,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: rotulo),
+            decoration: InputDecoration(labelText: rotulo, helperText: ajuda, helperMaxLines: 2),
           ),
         );
     Widget titulo(String s) => Padding(
@@ -148,7 +149,7 @@ class _PerfilTelaState extends State<PerfilTela> {
           ),
           numero(_altura, 'Altura (cm)'),
           numero(_peso, 'Peso (kg)'),
-          numero(_gordura, '% de gordura (opcional, de bioimpedância ou DEXA)'),
+          numero(_gordura, '% de gordura', ajuda: 'Opcional, de bioimpedância ou DEXA'),
           titulo('Atividade no dia a dia'),
           for (final a in Atividade.values)
             ListTile(
