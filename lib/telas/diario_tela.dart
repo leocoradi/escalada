@@ -10,6 +10,7 @@ import '../util/formato.dart';
 import '../util/ids.dart';
 import 'adicionar_alimento_tela.dart';
 import 'comum.dart';
+import '../tema.dart';
 
 /// Abre o registro de alimento e oferece "Desfazer" (doc 03, fluxo 1).
 Future<void> adicionarAlimento(BuildContext context, Banco db, DateTime dia, {String? tipo}) async {
@@ -52,13 +53,13 @@ class DiarioTela extends StatelessWidget {
               final total = refeicoes.fold(Macros.zero, (t, r) => t + r.total);
               final porTipo = {for (final r in refeicoes) r.refeicao.tipo: r};
               return ListView(
-                padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top, 16, 96 + MediaQuery.paddingOf(context).bottom), // folga das barras de vidro e do botão
+                padding: EdgeInsets.fromLTRB(Espaco.x4, MediaQuery.paddingOf(context).top, Espaco.x4, Espaco.folgaBotao + MediaQuery.paddingOf(context).bottom), // folga das barras de vidro e do botão
                 children: [
                   Center(child: SeletorDeDia(dia: dia)),
                   BarrasDoDia(total: total, meta: metaDoDia(metas.data ?? const [], dataLocal(d))),
                   if (s.hasData && refeicoes.isEmpty)
                     Padding(
-                      padding: const EdgeInsets.only(top: 16),
+                      padding: const EdgeInsets.only(top: Espaco.x4),
                       child: Text('Nada registrado neste dia. Use o + de uma refeição ou o '
                           'botão Adicionar; a refeição sugerida segue a hora.'),
                     ),
@@ -111,12 +112,12 @@ class _Refeicao extends StatelessWidget {
       res = await showModalBottomSheet<ResultadoFolha>(
         context: context,
         builder: (c) => Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          padding: const EdgeInsets.fromLTRB(Espaco.x4, 0, Espaco.x4, Espaco.x4),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(item.nome, style: Theme.of(c).textTheme.titleLarge),
-            const SizedBox(height: 8),
+            const SizedBox(height: Espaco.x2),
             Text(resumoMacros(valoresDoRegistro(item))),
-            const SizedBox(height: 16),
+            const SizedBox(height: Espaco.x4),
             Align(
               alignment: Alignment.centerRight,
               child: FilledButton(
@@ -153,7 +154,7 @@ class _Refeicao extends StatelessWidget {
     final r = this.r;
     final hoje = DateUtils.isSameDay(dia, DateTime.now());
     return Padding(
-      padding: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.only(top: Espaco.x4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -183,7 +184,8 @@ class _Refeicao extends StatelessWidget {
           if (r != null)
             for (final item in r.itens)
               ListTile(
-                contentPadding: EdgeInsets.zero,
+                // kcal na mesma borda dos ícones de copiar e adicionar do título.
+                contentPadding: const EdgeInsetsDirectional.only(end: Espaco.recuoIcone),
                 title: Text(item.nome),
                 subtitle: Text(_quantidade(item)),
                 trailing: Text('${formatarKcal(valoresDoRegistro(item).kcal ?? 0)} kcal', style: t.bodyLarge),

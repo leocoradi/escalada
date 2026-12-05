@@ -14,6 +14,7 @@ import 'diario_tela.dart';
 import 'meta_tela.dart';
 import 'preferencias_tela.dart';
 import 'receita_tela.dart';
+import '../tema.dart';
 
 /// Aba Dieta (doc 03): Diário e Receitas. As abas trocam só pelo
 /// toque, para o deslizar das cartas não mudar de aba.
@@ -126,7 +127,7 @@ class _ReceitasTelaState extends State<ReceitasTela> {
 
   void _escolhidas(List<Receita> l, Macros alvo) => showModalBottomSheet<void>(
         context: context,
-        builder: (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.only(bottom: 16), children: [
+        builder: (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.only(bottom: Espaco.x4), children: [
           ListTile(title: Text('Escolhidas de hoje · ${nomeRefeicao(_tipo)}', style: Theme.of(c).textTheme.titleMedium)),
           if (l.isEmpty) const ListTile(title: Text('Deslize uma carta para a direita ou toque em "Quero".')),
           for (final r in l)
@@ -186,7 +187,7 @@ class _ReceitasTelaState extends State<ReceitasTela> {
                 _barra(escolhidas, alvo),
                 if (meta != null)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(horizontal: Espaco.x4),
                     child: Text('Alvo de ${nomeRefeicao(_tipo).toLowerCase()}: ${resumoMacros(alvo)}',
                         style: Theme.of(context).textTheme.bodyMedium),
                   ),
@@ -226,16 +227,26 @@ class _ReceitasTelaState extends State<ReceitasTela> {
   }
 
   Widget _barra(List<Receita> escolhidas, Macros alvo) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 4, 0),
+        padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x1, Espaco.x1, 0),
         child: Row(children: [
-          DropdownButton<String>(
-            value: _tipo,
-            underline: const SizedBox.shrink(),
-            items: [for (final t in tiposRefeicao) DropdownMenuItem(value: t, child: Text(nomeRefeicao(t)))],
-            onChanged: (t) => setState(() {
-              _tipo = t!;
-              _ocultas.clear();
-            }),
+          // Com fonte grande o nome da refeição corta com reticências em vez de
+          // empurrar "Escolhidas" para fora da tela.
+          // IntrinsicWidth: a seta fica colada ao nome quando há espaço.
+          Flexible(
+            child: IntrinsicWidth(
+                child: DropdownButton<String>(
+              isExpanded: true,
+              value: _tipo,
+              underline: const SizedBox.shrink(),
+              items: [
+                for (final t in tiposRefeicao)
+                  DropdownMenuItem(value: t, child: Text(nomeRefeicao(t), overflow: TextOverflow.ellipsis)),
+              ],
+              onChanged: (t) => setState(() {
+                _tipo = t!;
+                _ocultas.clear();
+              }),
+            )),
           ),
           const Spacer(),
           TextButton.icon(
@@ -257,10 +268,10 @@ class _ReceitasTelaState extends State<ReceitasTela> {
 
   Widget _aviso(String texto, String botao, VoidCallback acao) => Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(Espaco.x6),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text(texto, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
+            const SizedBox(height: Espaco.x4),
             FilledButton.tonal(onPressed: acao, child: Text(botao)),
           ]),
         ),
@@ -276,26 +287,26 @@ class _ReceitasTelaState extends State<ReceitasTela> {
       child: InkWell(
         onTap: () => _detalhe(r.id, c),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(Espaco.x4),
           // stretch: dentro do Dismissible (um Stack) a carta encolhia até o texto.
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(r.nome, style: t.headlineSmall),
-            const SizedBox(height: 4),
+            const SizedBox(height: Espaco.x1),
             Text('${quantidadeReceita(c.quantidade, emGramas: c.receita.porGramas)} · ${seloReceita(r)}',
                 style: t.bodyMedium),
-            const SizedBox(height: 16),
+            const SizedBox(height: Espaco.x4),
             Text('${formatarKcal(v.kcal ?? 0)} kcal (${pct(v.kcal, alvo.kcal)} do alvo)', style: t.titleMedium),
-            const SizedBox(height: 4),
+            const SizedBox(height: Espaco.x1),
             Text('P ${formatarGramas(v.proteinaG ?? 0)} g (${pct(v.proteinaG, alvo.proteinaG)}) · '
                 'C ${formatarGramas(v.carboidratoG ?? 0)} g (${pct(v.carboidratoG, alvo.carboidratoG)}) · '
                 'G ${formatarGramas(v.gorduraG ?? 0)} g (${pct(v.gorduraG, alvo.gorduraG)})'),
-            const SizedBox(height: 12),
+            const SizedBox(height: Espaco.x3),
             Text('Motivo: ${c.motivo}.', style: t.bodyMedium),
             if (c.acima) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: Espaco.x1),
               Text('Acima do alvo', style: t.labelLarge?.copyWith(color: cores.error)),
             ],
-            const SizedBox(height: 8),
+            const SizedBox(height: Espaco.x2),
             Text('Toque para ver ingredientes e modo de preparo.', style: t.bodySmall),
           ]),
         ),
@@ -303,7 +314,7 @@ class _ReceitasTelaState extends State<ReceitasTela> {
     );
     // Sem animações no sistema: só os botões, a carta troca sem arrasto (doc 03, fluxo 5).
     final semAnimacao = MediaQuery.of(context).disableAnimations;
-    return ListView(padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + MediaQuery.paddingOf(context).bottom), children: [
+    return ListView(padding: EdgeInsets.fromLTRB(Espaco.x4, Espaco.x3, Espaco.x4, Espaco.x6 + MediaQuery.paddingOf(context).bottom), children: [
       if (semAnimacao)
         cartao
       else
@@ -314,7 +325,7 @@ class _ReceitasTelaState extends State<ReceitasTela> {
           secondaryBackground: _fundo(TablerIcons.x, 'Agora não', Alignment.centerRight, cores.surfaceContainerHighest),
           child: cartao,
         ),
-      const SizedBox(height: 16),
+      const SizedBox(height: Espaco.x4),
       Row(children: [
         Expanded(
           child: OutlinedButton.icon(
@@ -323,7 +334,7 @@ class _ReceitasTelaState extends State<ReceitasTela> {
             label: const Text('Agora não'),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: Espaco.x3),
         Expanded(
           child: FilledButton.icon(
             onPressed: () => _acao(c, 'quero'),
@@ -332,7 +343,7 @@ class _ReceitasTelaState extends State<ReceitasTela> {
           ),
         ),
       ]),
-      const SizedBox(height: 8),
+      const SizedBox(height: Espaco.x2),
       Wrap(alignment: WrapAlignment.center, spacing: 8, children: [
         TextButton(onPressed: () => _nunca(c), child: const Text('Nunca mostrar')),
         TextButton(onPressed: () => _detalhe(r.id, c), child: const Text('Excluir ingrediente…')),
@@ -343,8 +354,8 @@ class _ReceitasTelaState extends State<ReceitasTela> {
   Widget _fundo(IconData icone, String texto, Alignment lado, Color cor) => Container(
         color: cor,
         alignment: lado,
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icone), const SizedBox(width: 8), Text(texto)]),
+        padding: const EdgeInsets.symmetric(horizontal: Espaco.x6),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icone), const SizedBox(width: Espaco.x2), Text(texto)]),
       );
 }
 
@@ -363,20 +374,20 @@ class _Detalhe extends StatelessWidget {
     final r = rc.receita;
     final passos = (r.modoPreparo ?? '').split('\n').where((l) => l.trim().isNotEmpty).toList();
     final porPorcao = rc.dados.valores(rc.dados.porGramas ? 100 : 1);
-    return ListView(controller: rolagem, padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
+    return ListView(controller: rolagem, padding: const EdgeInsets.fromLTRB(Espaco.x4, 0, Espaco.x4, Espaco.x6), children: [
       Text(r.nome, style: t.titleLarge),
-      const SizedBox(height: 4),
+      const SizedBox(height: Espaco.x1),
       Text(seloReceita(r), style: t.bodySmall),
-      const SizedBox(height: 8),
+      const SizedBox(height: Espaco.x2),
       if (carta case final c?)
         Text('Sugestão: ${quantidadeReceita(c.quantidade, emGramas: c.receita.porGramas)} · ${resumoMacros(c.valores)}'),
       Text('${rc.dados.porGramas ? 'Em 100 g' : 'Por porção'}: ${resumoMacros(porPorcao)}', style: t.bodyMedium),
       if (r.alergenos.isNotEmpty) ...[
-        const SizedBox(height: 8),
+        const SizedBox(height: Espaco.x2),
         Text('Alérgenos marcados: ${listaDe(r.alergenos).join(', ')}. A marcação é automática; confira os ingredientes.',
             style: t.bodySmall),
       ],
-      const SizedBox(height: 16),
+      const SizedBox(height: Espaco.x4),
       Text('Ingredientes', style: t.titleMedium),
       for (final (i, a) in rc.ingredientes)
         ListTile(
@@ -410,14 +421,14 @@ class _Detalhe extends StatelessWidget {
           ),
         ),
       if (passos.isNotEmpty) ...[
-        const SizedBox(height: 16),
+        const SizedBox(height: Espaco.x4),
         Text(r.origem == 'afrodite' ? 'Como fazer (inspiração)' : 'Como fazer', style: t.titleMedium),
         if (r.origem == 'afrodite')
           Text('Texto de receita da internet, não revisado. Os valores nutricionais foram estimados pelas medidas '
               'caseiras dos ingredientes.', style: t.bodySmall),
-        const SizedBox(height: 8),
+        const SizedBox(height: Espaco.x2),
         for (var n = 0; n < passos.length; n++)
-          Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('${n + 1}. ${passos[n]}')),
+          Padding(padding: const EdgeInsets.only(bottom: Espaco.x2), child: Text('${n + 1}. ${passos[n]}')),
       ],
     ]);
   }
@@ -465,7 +476,7 @@ class _DialogoQuantidadeState extends State<_DialogoQuantidade> {
           ),
           onChanged: (_) => setState(() {}),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: Espaco.x3),
         Text(q == null ? 'kcal — · P — · C — · G —' : resumoMacros(widget.receita.valores(q))),
       ]),
       actions: [

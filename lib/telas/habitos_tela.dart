@@ -9,6 +9,7 @@ import '../util/formato.dart';
 import '../util/ids.dart';
 import 'comum.dart';
 import 'progresso_graficos.dart';
+import '../tema.dart';
 
 /// Ícones que o usuário escolhe para um hábito; a chave vai para o banco.
 const iconesHabito = <String, IconData>{
@@ -249,7 +250,7 @@ class _DialogoValorState extends State<_DialogoValor> {
             onSubmitted: (_) => _ok(),
           ),
           if (_duracao) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: Espaco.x2),
             TextButton(onPressed: _pelasHoras, child: const Text('Pela hora de dormir e de acordar')),
           ],
         ]),
@@ -280,7 +281,7 @@ class CartaoHabitos extends StatelessWidget {
           ];
           if (l.isEmpty) return const SizedBox.shrink();
           return Padding(
-            padding: const EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.only(top: Espaco.x3),
             child: Card(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 ListTile(
@@ -361,11 +362,11 @@ class HabitosTela extends StatelessWidget {
           final ativos = [for (final s in todos) if (s.habito.arquivadoEm == null) s];
           final arquivados = [for (final s in todos) if (s.habito.arquivadoEm != null) s];
           return ListView(
-            padding: EdgeInsets.fromLTRB(16, 8 + MediaQuery.paddingOf(context).top, 16, 96 + MediaQuery.paddingOf(context).bottom),
+            padding: EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2 + MediaQuery.paddingOf(context).top, Espaco.x4, Espaco.folgaBotao + MediaQuery.paddingOf(context).bottom),
             children: [
               if (snap.hasData && ativos.isEmpty)
                 const Padding(
-                  padding: EdgeInsets.all(8),
+                  padding: EdgeInsets.all(Espaco.x2),
                   child: Text('Crie um hábito do zero ou por um modelo: água, sono, passos, dieta registrada, '
                       'dentro da meta de calorias e treino. Você define a meta.'),
                 ),
@@ -375,12 +376,15 @@ class HabitosTela extends StatelessWidget {
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                         builder: (_) => HabitoDetalheTela(db: db, habitoId: s.habito.id))),
+                    // Direita menor pela folga do botão do fim: o ícone dele fica a
+                    // 16 da borda, como o da esquerda.
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+                      padding: const EdgeInsets.fromLTRB(
+                          Espaco.x4, Espaco.x3, Espaco.x4 - Espaco.recuoIcone, Espaco.x3),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         Row(children: [
                           Icon(iconeDe(s.habito)),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: Espaco.x3),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text(s.habito.nome, style: t.titleMedium),
@@ -390,14 +394,18 @@ class HabitosTela extends StatelessWidget {
                           ),
                           AcaoRapidaHabito(db: db, s: s, dia: hoje),
                         ]),
-                        const SizedBox(height: 8),
-                        SemanaHabito(s: s, dia: hoje),
+                        const SizedBox(height: Espaco.x2),
+                        // A semana começa na coluna do texto e termina na borda do conteúdo.
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(start: Espaco.x6 + Espaco.x3, end: Espaco.recuoIcone),
+                          child: SemanaHabito(s: s, dia: hoje),
+                        ),
                       ]),
                     ),
                   ),
                 ),
               if (arquivados.isNotEmpty) ...[
-                Padding(padding: const EdgeInsets.fromLTRB(8, 24, 8, 4), child: Text('Arquivados', style: t.titleSmall)),
+                Padding(padding: const EdgeInsets.fromLTRB(Espaco.x2, Espaco.x6, Espaco.x2, Espaco.x1), child: Text('Arquivados', style: t.titleSmall)),
                 for (final s in arquivados)
                   ListTile(
                     leading: Icon(iconeDe(s.habito)),
@@ -489,19 +497,19 @@ class _HabitoDetalheTelaState extends State<HabitoDetalheTela> {
               ],
             ),
             body: ListView(
-              padding: EdgeInsets.fromLTRB(16, 8, 16, 32 + MediaQuery.paddingOf(context).bottom),
+              padding: EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, Espaco.x8 + MediaQuery.paddingOf(context).bottom),
               children: [
                 Text(textoSequencia(s), style: t.titleMedium),
                 if (s.automatico)
                   Padding(
-                    padding: const EdgeInsets.only(top: 4),
+                    padding: const EdgeInsets.only(top: Espaco.x1),
                     child: Text(switch (h.modelo) {
                       'dieta_registrada' => 'Automático: cumpre no dia com pelo menos um alimento registrado.',
                       'dentro_meta' => 'Automático: cumpre no dia registrado com as calorias dentro da tolerância da meta.',
                       _ => 'Automático: cumpre no dia com treino finalizado.',
                     }),
                   ),
-                const SizedBox(height: 16),
+                const SizedBox(height: Espaco.x4),
                 Row(children: [
                   IconButton(
                     tooltip: 'Mês anterior',
@@ -524,13 +532,13 @@ class _HabitoDetalheTelaState extends State<HabitoDetalheTela> {
                           '(${formatarPct(tx.cumpridos.toDouble(), tx.programados.toDouble())}).',
                   style: t.bodyMedium,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: Espaco.x2),
                 _Calendario(s: s, mes: _mes, ultimo: ultimo, selecionado: _dia, escolher: (d) => setState(() => _dia = d)),
                 if (h.tipo != 'sim_nao') ...[
-                  const SizedBox(height: 16),
+                  const SizedBox(height: Espaco.x4),
                   _graficoDoMes(context, s, ultimo.compareTo(hoje) < 0 ? ultimo : hoje),
                 ],
-                const SizedBox(height: 16),
+                const SizedBox(height: Espaco.x4),
                 Row(children: [
                   Expanded(
                     child: Text('${diaCurto(DateTime.parse(_dia))} · ${progressoHabito(s, _dia)}', style: t.titleSmall),
@@ -724,9 +732,9 @@ class _HabitoTelaState extends State<HabitoTela> {
         title: Text(widget.editar == null ? 'Novo hábito' : 'Editar hábito'),
         actions: [TextButton(onPressed: _salvar, child: const Text('Salvar'))],
       ),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
+      body: ListView(padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, Espaco.x8), children: [
         TextField(controller: _nome, decoration: const InputDecoration(labelText: 'Nome')),
-        const SizedBox(height: 16),
+        const SizedBox(height: Espaco.x4),
         Text('Ícone', style: t.titleSmall),
         Wrap(spacing: 4, children: [
           for (final MapEntry(key: k, value: icone) in iconesHabito.entries)
@@ -739,12 +747,12 @@ class _HabitoTelaState extends State<HabitoTela> {
               onPressed: () => setState(() => _icone = k),
             ),
         ]),
-        const SizedBox(height: 16),
+        const SizedBox(height: Espaco.x4),
         if (_automatico)
           const Text('Sim/não automático: o app marca o dia pelos dados que você já registra.')
         else ...[
           Text('Tipo', style: t.titleSmall),
-          const SizedBox(height: 4),
+          const SizedBox(height: Espaco.x1),
           SegmentedButton<String>(
             segments: const [
               ButtonSegment(value: 'sim_nao', label: Text('Sim/não')),
@@ -756,7 +764,7 @@ class _HabitoTelaState extends State<HabitoTela> {
             onSelectionChanged: widget.editar != null ? null : (s) => setState(() => _tipo = s.first),
           ),
           if (_tipo != 'sim_nao') ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: Espaco.x3),
             Row(children: [
               Expanded(
                 child: TextField(
@@ -768,14 +776,14 @@ class _HabitoTelaState extends State<HabitoTela> {
                 ),
               ),
               if (_tipo == 'quantidade') ...[
-                const SizedBox(width: 12),
+                const SizedBox(width: Espaco.x3),
                 Expanded(
                   child: TextField(
                       controller: _unidade, decoration: const InputDecoration(labelText: 'Unidade (ex.: ml, copos)')),
                 ),
               ],
             ]),
-            const SizedBox(height: 12),
+            const SizedBox(height: Espaco.x3),
             SegmentedButton<String>(
               segments: const [
                 ButtonSegment(value: 'no_minimo', label: Text('Pelo menos')),
@@ -786,9 +794,9 @@ class _HabitoTelaState extends State<HabitoTela> {
             ),
           ],
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: Espaco.x4),
         Text('Frequência', style: t.titleSmall),
-        const SizedBox(height: 4),
+        const SizedBox(height: Espaco.x1),
         SegmentedButton<String>(
           segments: const [
             ButtonSegment(value: 'diaria', label: Text('Todo dia')),
@@ -816,7 +824,7 @@ class _HabitoTelaState extends State<HabitoTela> {
           ),
         if (_erro != null)
           Padding(
-            padding: const EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.only(top: Espaco.x3),
             child: Text(_erro!, style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error)),
           ),
       ]),

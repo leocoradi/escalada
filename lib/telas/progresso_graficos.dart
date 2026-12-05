@@ -18,6 +18,7 @@ import '../util/formato.dart';
 import '../util/ids.dart';
 import 'habitos_tela.dart';
 import 'medidas_tela.dart';
+import '../tema.dart';
 
 typedef _Dados = ({
   List<RegistroPeso> pesos,
@@ -71,11 +72,11 @@ class _GraficosProgressoState extends State<GraficosProgresso> {
               onSelectionChanged: (s) => setState(() => _periodo = s.first),
             ),
             if (d != null) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: Espaco.x3),
               _peso(context, d),
-              const SizedBox(height: 12),
+              const SizedBox(height: Espaco.x3),
               _medidas(context, d),
-              const SizedBox(height: 12),
+              const SizedBox(height: Espaco.x3),
               _dieta(context, d),
               ..._treino(context, d),
             ],
@@ -226,7 +227,7 @@ class _GraficosProgressoState extends State<GraficosProgresso> {
     final de = _periodo.inicio(hoje);
     final l = [for (final x in d.series) if (noPeriodo(x.dia, de, hoje)) x];
     if (l.isEmpty) {
-      return const [SizedBox(height: 12), CartaoGrafico(titulo: 'Treino', resumo: 'Nenhum treino finalizado no período.')];
+      return const [SizedBox(height: Espaco.x3), CartaoGrafico(titulo: 'Treino', resumo: 'Nenhum treino finalizado no período.')];
     }
     final freq = frequenciaSemanal(l);
     final semanas = _semanas(de ?? l.first.dia, hoje);
@@ -251,7 +252,7 @@ class _GraficosProgressoState extends State<GraficosProgresso> {
     final comVolume = [for (final s in semanasEx) if ((volume[s] ?? 0) > 0) volume[s]!];
 
     return [
-      const SizedBox(height: 12),
+      const SizedBox(height: Espaco.x3),
       CartaoGrafico(
         titulo: 'Frequência',
         resumo: '$sessoes ${sessoes == 1 ? 'sessão' : 'sessões'} no período, '
@@ -260,7 +261,7 @@ class _GraficosProgressoState extends State<GraficosProgresso> {
         colunas: const ['Semana de', 'Sessões'],
         linhas: [for (final s in semanas.reversed) [_dia(s), '${freq[s] ?? 0}']],
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: Espaco.x3),
       CartaoGrafico(
         titulo: 'Séries por músculo',
         resumo: musculos.isEmpty
@@ -269,7 +270,7 @@ class _GraficosProgressoState extends State<GraficosProgresso> {
         extra: Column(children: [
           for (final (m, n) in musculos.take(8))
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
+              padding: const EdgeInsets.symmetric(vertical: Espaco.x1),
               child: Row(children: [
                 Expanded(child: Text(m)),
                 Text('$n ${n == 1 ? 'série' : 'séries'} · ${decimal(n / semanas.length)}/sem'),
@@ -279,7 +280,7 @@ class _GraficosProgressoState extends State<GraficosProgresso> {
         colunas: const ['Músculo', 'Séries', 'Por semana'],
         linhas: [for (final (m, n) in musculos) [m, '$n', decimal(n / semanas.length)]],
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: Espaco.x3),
       DropdownMenu<String>(
         key: ValueKey(ex),
         initialSelection: ex,
@@ -288,7 +289,7 @@ class _GraficosProgressoState extends State<GraficosProgresso> {
         onSelected: (v) => setState(() => _exercicio = v),
         dropdownMenuEntries: [for (final e in exercicios) DropdownMenuEntry(value: e, label: d.nomes[e] ?? e)],
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: Espaco.x3),
       CartaoGrafico(
         titulo: '1RM estimado',
         resumo: rm.isEmpty
@@ -301,7 +302,7 @@ class _GraficosProgressoState extends State<GraficosProgresso> {
         colunas: const ['Dia', '1RM (kg)'],
         linhas: [for (final x in rm.reversed) [_dia(x.dia), decimal(x.umRm)]],
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: Espaco.x3),
       CartaoGrafico(
         titulo: semCarga ? 'Repetições por semana' : 'Volume por semana',
         resumo: comVolume.isEmpty
@@ -323,7 +324,7 @@ class _GraficosProgressoState extends State<GraficosProgresso> {
     if (ativos.isEmpty) return const SizedBox.shrink();
     final de = _periodo.inicio(hoje);
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.only(top: Espaco.x3),
       child: CartaoGrafico(
         titulo: 'Hábitos',
         resumo: 'Cumprimento no período; dia ou semana em aberto fica fora da conta.',
@@ -389,7 +390,7 @@ class _CalendarioDieta extends StatelessWidget {
                   label: '${_dia(dia)}: ${v?.$3 ?? 'sem meta ou ainda não encerrado'}',
                   excludeSemantics: true,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    padding: const EdgeInsets.symmetric(vertical: Espaco.x1),
                     child: Column(children: [
                       Text('${int.parse(dia.substring(8))}', style: t.labelSmall),
                       v == null ? const SizedBox(height: 20) : Icon(v.$1, color: v.$2, size: 20),
@@ -399,7 +400,7 @@ class _CalendarioDieta extends StatelessWidget {
               }),
             ),
         ]),
-      const SizedBox(height: 4),
+      const SizedBox(height: Espaco.x1),
       Wrap(spacing: 12, children: [
         for (final e in EstadoDieta.values)
           if (_visual(e) case final v?) _ItemLegenda(icone: v.$1, cor: v.$2, texto: v.$3),
@@ -417,7 +418,7 @@ class _ItemLegenda extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icone, size: 14, color: cor),
-        const SizedBox(width: 4),
+        const SizedBox(width: Espaco.x1),
         Flexible(child: Text(texto, style: Theme.of(context).textTheme.bodySmall)),
       ]);
 }
@@ -447,20 +448,20 @@ class CartaoGrafico extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+        padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x3, Espaco.x4, Espaco.x2),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(titulo, style: t.titleMedium),
-          const SizedBox(height: 4),
+          const SizedBox(height: Espaco.x1),
           Text(resumo, style: t.bodyMedium),
           if (grafico != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: Espaco.x4),
             SizedBox(height: 180, child: ExcludeSemantics(child: grafico)),
           ],
           if (legenda.isNotEmpty) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: Espaco.x2),
             Wrap(spacing: 12, children: [for (final (i, r) in legenda) _ItemLegenda(icone: i, texto: r)]),
           ],
-          if (extra != null) ...[const SizedBox(height: 12), extra!],
+          if (extra != null) ...[const SizedBox(height: Espaco.x3), extra!],
           if (linhas.isNotEmpty)
             Align(
               alignment: Alignment.centerRight,
@@ -471,7 +472,7 @@ class CartaoGrafico extends StatelessWidget {
               ),
             )
           else
-            const SizedBox(height: 8),
+            const SizedBox(height: Espaco.x2),
         ]),
       ),
     );
@@ -489,7 +490,7 @@ class CartaoGrafico extends StatelessWidget {
           maxChildSize: .95,
           builder: (context, rolagem) => ListView(
             controller: rolagem,
-            padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.paddingOf(context).bottom),
+            padding: EdgeInsets.fromLTRB(Espaco.x4, 0, Espaco.x4, Espaco.x4 + MediaQuery.paddingOf(context).bottom),
             children: [
               Text(titulo, style: Theme.of(context).textTheme.titleLarge),
               SingleChildScrollView(
@@ -607,7 +608,8 @@ FlTitlesData _titulos(
     topTitles: const AxisTitles(),
     rightTitles: const AxisTitles(),
     leftTitles: AxisTitles(
-      axisNameWidget: Align(alignment: Alignment.centerLeft, child: Text(unidade, style: estilo)),
+      // O nome do eixo é girado: Center o põe no meio da altura do eixo.
+      axisNameWidget: Center(child: Text(unidade, style: estilo)),
       axisNameSize: 20,
       sideTitles: SideTitles(
         showTitles: true,

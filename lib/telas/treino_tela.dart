@@ -10,6 +10,7 @@ import '../dominio/nutricao.dart' show formatarInteiro;
 import '../dominio/treino.dart';
 import '../util/formato.dart';
 import 'comum.dart';
+import '../tema.dart';
 
 /// Aba Treino (doc 03): treino em andamento ou "Iniciar treino", modelos e
 /// histórico.
@@ -54,7 +55,7 @@ class TreinoTela extends StatelessWidget {
       ),
       // Builder: o padding do topo com a barra de vidro só existe abaixo do Scaffold.
       body: Builder(builder: (context) => ListView(
-        padding: EdgeInsets.fromLTRB(16, 8 + MediaQuery.paddingOf(context).top, 16, 96 + MediaQuery.paddingOf(context).bottom), // folga das barras de vidro e do botão
+        padding: EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2 + MediaQuery.paddingOf(context).top, Espaco.x4, Espaco.folgaBotao + MediaQuery.paddingOf(context).bottom), // folga das barras de vidro e do botão
         children: [
           Row(children: [
             Expanded(child: Text('Modelos', style: t.titleLarge)),
@@ -71,7 +72,7 @@ class TreinoTela extends StatelessWidget {
               final l = s.data ?? const <ModeloTreino>[];
               if (s.hasData && l.isEmpty) {
                 return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
+                  padding: EdgeInsets.symmetric(vertical: Espaco.x2),
                   child: Text('Crie um modelo com os exercícios que você repete (ex.: Treino A) '
                       'para começar com as séries prontas.'),
                 );
@@ -94,7 +95,7 @@ class TreinoTela extends StatelessWidget {
               ]);
             },
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: Espaco.x6),
           Text('Histórico', style: t.titleLarge),
           StreamBuilder(
             stream: treinos.observarHistorico(),
@@ -102,7 +103,7 @@ class TreinoTela extends StatelessWidget {
               final l = s.data ?? const <SessaoResumo>[];
               if (s.hasData && l.isEmpty) {
                 return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
+                  padding: EdgeInsets.symmetric(vertical: Espaco.x2),
                   child: Text('Nenhum treino finalizado ainda.'),
                 );
               }
@@ -258,7 +259,7 @@ class _SessaoTelaState extends State<SessaoTela> {
           if (r.cardio.isNotEmpty) Text('Cardio: ${r.cardio}', style: t.bodyLarge),
           if (r.repsSemCarga > 0) Text('Peso corporal: ${r.repsSemCarga} repetições', style: t.bodyLarge),
           if (r.recordes.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: Espaco.x3),
             Text('Recordes', style: t.titleMedium),
             for (final MapEntry(:key, :value) in r.recordes.entries) Text('$key: ${value.join(', ')}'),
           ],
@@ -319,7 +320,7 @@ class _SessaoTelaState extends State<SessaoTela> {
               ),
             ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, Espaco.x2),
             child: Row(children: [
               Expanded(
                 child: OutlinedButton.icon(
@@ -328,7 +329,7 @@ class _SessaoTelaState extends State<SessaoTela> {
                   label: const Text('Exercício'),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: Espaco.x3),
               Expanded(child: FilledButton(onPressed: _finalizar, child: const Text('Finalizar'))),
             ]),
           ),
@@ -340,7 +341,7 @@ class _SessaoTelaState extends State<SessaoTela> {
           final l = snap.data ?? const <ExercicioNaSessao>[];
           if (snap.hasData && l.isEmpty) {
             return const Padding(
-              padding: EdgeInsets.all(24),
+              padding: EdgeInsets.all(Espaco.x6),
               child: Text('Toque em "Exercício" para escolher o primeiro.', textAlign: TextAlign.center),
             );
           }
@@ -349,11 +350,11 @@ class _SessaoTelaState extends State<SessaoTela> {
             _referencia(ex.exercicio);
           }
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, Espaco.x4),
             children: [
               for (final ex in l) ...[
                 Padding(
-                  padding: const EdgeInsets.only(top: 16),
+                  padding: const EdgeInsets.only(top: Espaco.x4),
                   child: Text(ex.exercicio.nome, style: t.titleMedium),
                 ),
                 if ((_ultima[ex.exercicio.id] ?? '').isNotEmpty)
@@ -424,51 +425,75 @@ class _LinhaSerie extends StatelessWidget {
   final void Function(String tipo) aoTipo;
 
   static const _passo = 2.5;
+  static const _larguraNumero = 36.0, _larguraCarga = 64.0, _larguraReps = 28.0;
   static const _rotuloTipo = {'aquecimento': 'A', 'trabalho': '', 'falha': 'F'};
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final carga = serie.cargaKg == null ? '—' : decimal(serie.cargaKg!, casas: serie.cargaKg! % 1 == 0 ? 0 : 1);
+    final cargaTexto = serie.cargaKg == null ? '—' : decimal(serie.cargaKg!, casas: serie.cargaKg! % 1 == 0 ? 0 : 1);
     final reps = serie.repeticoes?.toString() ?? '—';
-    return Row(children: [
-      PopupMenuButton<String>(
-        tooltip: 'Série $numero, ${serie.tipo}. Mudar tipo ou excluir',
-        onSelected: (v) => v == 'excluir' ? aoExcluir() : aoTipo(v),
-        itemBuilder: (_) => [
-          for (final tipo in tiposSerie) PopupMenuItem(value: tipo, child: Text('Série de $tipo')),
-          const PopupMenuItem(value: 'excluir', child: Text('Excluir série')),
-        ],
-        child: SizedBox(
-          width: 36,
-          height: 48,
-          child: Center(child: Text('$numero${_rotuloTipo[serie.tipo]}', style: t.bodyLarge)),
-        ),
+    // Caixas do texto crescem com a fonte do sistema, para "82,5 kg" não quebrar.
+    final escala = MediaQuery.textScalerOf(context).scale(16) / 16;
+    final celulaNumero = PopupMenuButton<String>(
+      tooltip: 'Série $numero, ${serie.tipo}. Mudar tipo ou excluir',
+      onSelected: (v) => v == 'excluir' ? aoExcluir() : aoTipo(v),
+      itemBuilder: (_) => [
+        for (final tipo in tiposSerie) PopupMenuItem(value: tipo, child: Text('Série de $tipo')),
+        const PopupMenuItem(value: 'excluir', child: Text('Excluir série')),
+      ],
+      child: SizedBox(
+        width: _larguraNumero,
+        height: 48,
+        child: Center(child: Text('$numero${_rotuloTipo[serie.tipo]}', style: t.bodyLarge)),
       ),
+    );
+    final carga = [
       IconButton(tooltip: 'Menos $_passo kg', icon: const Icon(TablerIcons.minus), onPressed: () => aoMudarCarga(-_passo)),
       InkWell(
         onTap: aoDigitarCarga,
         child: Semantics(
-          label: 'Carga $carga quilos. Toque para digitar',
-          child: ExcludeSemantics(child: SizedBox(width: 64, height: 48, child: Center(child: Text('$carga kg', style: t.bodyLarge)))),
+          label: 'Carga $cargaTexto quilos. Toque para digitar',
+          child: ExcludeSemantics(
+              child: SizedBox(
+                  width: _larguraCarga * escala, height: 48, child: Center(child: Text('$cargaTexto kg', style: t.bodyLarge)))),
         ),
       ),
       IconButton(tooltip: 'Mais $_passo kg', icon: const Icon(TablerIcons.plus), onPressed: () => aoMudarCarga(_passo)),
-      const Spacer(),
+    ];
+    final repeticoes = [
       IconButton(tooltip: 'Uma repetição a menos', icon: const Icon(TablerIcons.minus), onPressed: () => aoMudarReps(-1)),
       Semantics(
         label: '$reps repetições',
-        child: ExcludeSemantics(child: SizedBox(width: 28, child: Center(child: Text(reps, style: t.bodyLarge)))),
+        child: ExcludeSemantics(
+            child: SizedBox(width: _larguraReps * escala, child: Center(child: Text(reps, style: t.bodyLarge)))),
       ),
       IconButton(tooltip: 'Uma repetição a mais', icon: const Icon(TablerIcons.plus), onPressed: () => aoMudarReps(1)),
-      IconButton(
-        tooltip: serie.concluida ? 'Feita. Toque para desmarcar' : 'Marcar como feita',
-        isSelected: serie.concluida,
-        icon: const Icon(TablerIcons.circle),
-        selectedIcon: const Icon(TablerIcons.circle_check_filled),
-        onPressed: aoMarcar,
-      ),
-    ]);
+    ];
+    final feita = IconButton(
+      tooltip: serie.concluida ? 'Feita. Toque para desmarcar' : 'Marcar como feita',
+      isSelected: serie.concluida,
+      icon: const Icon(TablerIcons.circle),
+      selectedIcon: const Icon(TablerIcons.circle_check_filled),
+      onPressed: aoMarcar,
+    );
+    // Numa linha: número, cinco botões de 48 e os dois textos. Em tela
+    // estreita (360 dp) ou fonte grande não cabe: as repetições descem para
+    // uma segunda linha, na coluna da carga.
+    return LayoutBuilder(builder: (context, c) {
+      if (c.maxWidth >= _larguraNumero + 5 * 48 + (_larguraCarga + _larguraReps) * escala) {
+        return Row(children: [celulaNumero, ...carga, const Spacer(), ...repeticoes, feita]);
+      }
+      return Column(children: [
+        Row(children: [celulaNumero, ...carga, const Spacer(), feita]),
+        Row(children: [
+          const SizedBox(width: _larguraNumero),
+          ...repeticoes,
+          const SizedBox(width: Espaco.x1),
+          Flexible(child: Text('repetições', style: t.bodySmall, overflow: TextOverflow.ellipsis)),
+        ]),
+      ]);
+    });
   }
 }
 
@@ -593,7 +618,7 @@ class _EscolherExercicioTelaState extends State<EscolherExercicioTela> {
         ),
         body: Column(children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, 0),
             child: TextField(
               controller: _busca,
               onChanged: (_) => _buscar(),
@@ -602,7 +627,7 @@ class _EscolherExercicioTelaState extends State<EscolherExercicioTela> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, Espaco.x2),
             child: Row(children: [
               Expanded(
                 child: DropdownButtonFormField<String?>(
@@ -619,7 +644,7 @@ class _EscolherExercicioTelaState extends State<EscolherExercicioTela> {
                   },
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: Espaco.x3),
               Expanded(
                 child: DropdownButtonFormField<String?>(
                   initialValue: _equipamento,
@@ -644,7 +669,7 @@ class _EscolherExercicioTelaState extends State<EscolherExercicioTela> {
                 final l = s.data ?? const <Exercicio>[];
                 if (s.hasData && l.isEmpty) {
                   return const Padding(
-                    padding: EdgeInsets.all(24),
+                    padding: EdgeInsets.all(Espaco.x6),
                     child: Text('Nada encontrado. Cadastre o exercício pelo botão no topo.', textAlign: TextAlign.center),
                   );
                 }
@@ -767,7 +792,7 @@ class _DialogoExercicioState extends State<_DialogoExercicio> {
                 controller: _nome,
                 autofocus: true,
                 decoration: InputDecoration(labelText: 'Nome', errorText: _erro)),
-            const SizedBox(height: 12),
+            const SizedBox(height: Espaco.x3),
             SegmentedButton<String>(
               segments: const [
                 ButtonSegment(value: 'forca', label: Text('Força')),
@@ -777,7 +802,7 @@ class _DialogoExercicioState extends State<_DialogoExercicio> {
               selected: {_tipo},
               onSelectionChanged: (s) => setState(() => _tipo = s.single),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Espaco.x3),
             DropdownButtonFormField<String?>(
               initialValue: _musculo,
               isExpanded: true,
@@ -788,7 +813,7 @@ class _DialogoExercicioState extends State<_DialogoExercicio> {
               ],
               onChanged: (v) => _musculo = v,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Espaco.x3),
             DropdownButtonFormField<String?>(
               initialValue: _equipamento,
               isExpanded: true,
@@ -896,15 +921,15 @@ class _ModeloTelaState extends State<ModeloTela> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(Espaco.x4),
         children: [
           TextField(controller: _nome, decoration: const InputDecoration(labelText: 'Nome (ex.: Treino A)')),
-          const SizedBox(height: 16),
+          const SizedBox(height: Espaco.x4),
           for (final (n, i) in _itens.indexed)
             Card(
-              margin: const EdgeInsets.only(bottom: 8),
+              margin: const EdgeInsets.only(bottom: Espaco.x2),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x2, Espaco.x2),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
                     Expanded(child: Text(i.exercicio.nome, style: t.titleMedium)),
@@ -916,9 +941,9 @@ class _ModeloTelaState extends State<ModeloTela> {
                   ]),
                   Row(children: [
                     Expanded(child: _CampoInt(rotulo: 'Séries', valor: i.series, aoMudar: (v) => i.series = v ?? 3)),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: Espaco.x2),
                     Expanded(child: _CampoInt(rotulo: 'Repetições', valor: i.reps, aoMudar: (v) => i.reps = v)),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: Espaco.x2),
                     Expanded(
                       child: TextFormField(
                         initialValue: i.carga == null ? '' : decimal(i.carga!),
@@ -932,7 +957,7 @@ class _ModeloTelaState extends State<ModeloTela> {
               ),
             ),
           if (_itens.isEmpty) const Text('Adicione os exercícios na ordem em que você faz.'),
-          const SizedBox(height: 8),
+          const SizedBox(height: Espaco.x2),
           OutlinedButton.icon(
             onPressed: () async {
               final e = await Navigator.of(context).push<Exercicio>(
@@ -944,10 +969,10 @@ class _ModeloTelaState extends State<ModeloTela> {
           ),
           if (_erro != null)
             Padding(
-              padding: const EdgeInsets.only(top: 12),
+              padding: const EdgeInsets.only(top: Espaco.x3),
               child: Text(_erro!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ),
-          const SizedBox(height: 16),
+          const SizedBox(height: Espaco.x4),
           FilledButton(onPressed: _salvar, child: const Text('Salvar modelo')),
         ],
       ),

@@ -16,6 +16,7 @@ import '../util/formato.dart';
 import 'codigo_barras_tela.dart';
 import 'comum.dart';
 import 'preferencias_tela.dart';
+import '../tema.dart';
 
 /// Registrar refeição (doc 03, fluxo 1): Recentes, Favoritos, Buscar, código
 /// de barras, registro rápido e alimento novo. Devolve os ids registrados,
@@ -137,15 +138,20 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
         appBar: AppBar(
           title: widget.ingrediente
               ? const Text('Ingrediente')
-              : DropdownButton<String>(
+              // IntrinsicWidth: a seta fica colada ao nome quando há espaço.
+              : IntrinsicWidth(
+                  child: DropdownButton<String>(
+                  // Ocupa só o espaço do título e corta com reticências: em 360 dp o
+                  // nome da refeição passava por baixo dos três ícones.
+                  isExpanded: true,
                   value: tipo,
                   underline: const SizedBox.shrink(),
                   items: [
                     for (final t in tiposRefeicao)
-                      DropdownMenuItem(value: t, child: Text(nomeRefeicao(t))),
+                      DropdownMenuItem(value: t, child: Text(nomeRefeicao(t), overflow: TextOverflow.ellipsis)),
                   ],
                   onChanged: (t) => setState(() => tipo = t!),
-                ),
+                )),
           actions: [
             IconButton(
                 tooltip: 'Ler código de barras',
@@ -165,7 +171,7 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
             preferredSize: Size.fromHeight(buscando ? 72 : 120),
             child: Column(children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                padding: const EdgeInsets.fromLTRB(Espaco.x4, 0, Espaco.x4, Espaco.x2),
                 child: TextField(
                   controller: _busca,
                   onChanged: _buscar,
@@ -241,7 +247,7 @@ class _Lista extends StatelessWidget {
     final l = itens;
     if (l == null) return const SizedBox.shrink();
     if (l.isEmpty) {
-      return Padding(padding: const EdgeInsets.all(24), child: Text(vazio, textAlign: TextAlign.center));
+      return Padding(padding: const EdgeInsets.all(Espaco.x6), child: Text(vazio, textAlign: TextAlign.center));
     }
     return ListView.builder(
       itemCount: l.length,
@@ -363,7 +369,7 @@ class _FolhaQuantidadeState extends State<FolhaQuantidade> {
     final previa = q == null || q <= 0 ? null : por100.paraQuantidade(q * (_porcao?.gramas ?? 1));
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(Espaco.x4, 0, Espaco.x4, Espaco.x4 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -393,7 +399,7 @@ class _FolhaQuantidadeState extends State<FolhaQuantidade> {
           if (!alimentoCompleto(a))
             Text('Faltam valores neste alimento; eles contam como 0 no total.', style: t.bodySmall),
           if (snap.energiaEstimada) Text('kcal estimada pelos macros (4/4/9).', style: t.bodySmall),
-          const SizedBox(height: 16),
+          const SizedBox(height: Espaco.x4),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
               child: TextField(
@@ -405,7 +411,7 @@ class _FolhaQuantidadeState extends State<FolhaQuantidade> {
                 onSubmitted: (_) => _salvar(),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: Espaco.x3),
             Expanded(
               child: DropdownButtonFormField<String>(
                 initialValue: _unidade,
@@ -430,9 +436,9 @@ class _FolhaQuantidadeState extends State<FolhaQuantidade> {
               ),
             ),
           ]),
-          const SizedBox(height: 16),
+          const SizedBox(height: Espaco.x4),
           Text(previa == null ? 'kcal — · P — · C — · G —' : resumoMacros(previa), style: t.bodyLarge),
-          const SizedBox(height: 16),
+          const SizedBox(height: Espaco.x4),
           Row(children: [
             if (r != null)
               TextButton(
@@ -441,7 +447,7 @@ class _FolhaQuantidadeState extends State<FolhaQuantidade> {
               ),
             const Spacer(),
             TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
-            const SizedBox(width: 8),
+            const SizedBox(width: Espaco.x2),
             FilledButton(onPressed: _salvar, child: const Text('Salvar')),
           ]),
         ],
@@ -480,7 +486,7 @@ class _DialogoPorcaoState extends State<_DialogoPorcao> {
               controller: _nome,
               autofocus: true,
               decoration: const InputDecoration(labelText: 'Nome (ex.: concha, pote)')),
-          const SizedBox(height: 12),
+          const SizedBox(height: Espaco.x3),
           TextField(
             controller: _gramas,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -552,30 +558,30 @@ class _FolhaRapidoState extends State<_FolhaRapido> {
           ),
         );
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(Espaco.x4, 0, Espaco.x4, Espaco.x4 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text('Registro rápido', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 16),
+          const SizedBox(height: Espaco.x4),
           TextField(controller: _c['nome'], decoration: const InputDecoration(labelText: 'Descrição (opcional)')),
-          const SizedBox(height: 12),
+          const SizedBox(height: Espaco.x3),
           TextField(
             controller: _c['kcal'],
             autofocus: true,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(labelText: 'Calorias (kcal)', errorText: _erro),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: Espaco.x3),
           Row(children: [
             numero('p', 'Proteína g'),
-            const SizedBox(width: 8),
+            const SizedBox(width: Espaco.x2),
             numero('c', 'Carbo g'),
-            const SizedBox(width: 8),
+            const SizedBox(width: Espaco.x2),
             numero('g', 'Gordura g'),
           ]),
-          const SizedBox(height: 16),
+          const SizedBox(height: Espaco.x4),
           Align(alignment: Alignment.centerRight, child: FilledButton(onPressed: _salvar, child: const Text('Salvar'))),
         ],
       ),
@@ -683,7 +689,7 @@ class _NovoAlimentoTelaState extends State<NovoAlimentoTela> {
   Widget build(BuildContext context) {
     final u = _base == '100ml' ? 'ml' : 'g';
     Widget numero(String k, String rotulo) => Padding(
-          padding: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.only(top: Espaco.x3),
           child: TextField(
             controller: _c[k],
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -693,9 +699,9 @@ class _NovoAlimentoTelaState extends State<NovoAlimentoTela> {
     return Scaffold(
       appBar: AppBar(title: Text(widget.codigoBarras == null ? 'Novo alimento' : 'Cadastro pelo rótulo')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(Espaco.x4),
         children: [
-          if (widget.codigoBarras != null) ...[Text('Código ${widget.codigoBarras}'), const SizedBox(height: 8)],
+          if (widget.codigoBarras != null) ...[Text('Código ${widget.codigoBarras}'), const SizedBox(height: Espaco.x2)],
           Row(children: [
             Expanded(
               child: OutlinedButton.icon(
@@ -704,7 +710,7 @@ class _NovoAlimentoTelaState extends State<NovoAlimentoTela> {
                 label: const Text('Tirar foto'),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: Espaco.x2),
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: _lendo ? null : () => _lerFoto(ImageSource.gallery),
@@ -714,12 +720,12 @@ class _NovoAlimentoTelaState extends State<NovoAlimentoTela> {
             ),
           ]),
           if (_lendo) const LinearProgressIndicator(),
-          const SizedBox(height: 4),
+          const SizedBox(height: Espaco.x1),
           Text('Preencha pela foto da tabela nutricional: a leitura é feita no aparelho e a foto é apagada em seguida.',
               style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 8),
+          const SizedBox(height: Espaco.x2),
           TextField(controller: _c['nome'], decoration: const InputDecoration(labelText: 'Nome')),
-          const SizedBox(height: 12),
+          const SizedBox(height: Espaco.x3),
           SegmentedButton<String>(
             segments: const [
               ButtonSegment(value: '100g', label: Text('Sólido (g)')),
@@ -728,7 +734,7 @@ class _NovoAlimentoTelaState extends State<NovoAlimentoTela> {
             selected: {_base},
             onSelectionChanged: (s) => setState(() => _base = s.single),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: Espaco.x3),
           SegmentedButton<bool>(
             segments: [
               ButtonSegment(value: false, label: Text('Valores por 100 $u')),
@@ -742,15 +748,15 @@ class _NovoAlimentoTelaState extends State<NovoAlimentoTela> {
           numero('p', 'Proteína (g)'),
           numero('c', 'Carboidrato (g)'),
           numero('g', 'Gordura (g)'),
-          const SizedBox(height: 12),
+          const SizedBox(height: Espaco.x3),
           Text('Campo vazio conta como 0 no total e o alimento fica marcado como incompleto.',
               style: Theme.of(context).textTheme.bodySmall),
           if (_erro != null)
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: Espaco.x2),
               child: Text(_erro!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ),
-          const SizedBox(height: 16),
+          const SizedBox(height: Espaco.x4),
           FilledButton(onPressed: _salvar, child: const Text('Salvar')),
         ],
       ),

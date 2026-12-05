@@ -15,6 +15,7 @@ Definir navegação, fluxos principais, wireframes em texto, uso com uma mão e 
 | Componentes padrão do Material 3 no Flutter (`NavigationBar`, `showModalBottomSheet`, `TextField` com teclado numérico, `showDatePicker`) | Acessíveis com TalkBack por padrão, sem biblioteca extra. |
 | Tema claro e escuro pelo sistema, com troca manual em Ajustes (Sistema, Claro, Escuro; guardado em `app_meta.tema`) | Uso em academia e à noite. |
 | Um único sistema visual: um estilo de botão, um de card, uma escala de raio | Consistência; definido uma vez no `ThemeData`. Com o vidro: campos 12, cartões 20, folhas e diálogos 28, botões em cápsula ([14](14-diretrizes-de-codigo-e-design.md), seção 6). |
+| Paleta do manual da marca em vidro fosco, por tokens: fundo basalto, superfície grafite, superfície elevada pedra, destaque louro (bege dourado; bronze no tema claro) | O usuário testou amarelo e preto e pediu bege seguindo o manual (05/12/2026). Tokens de cor, espaço, tipo e raio em [`lib/tema.dart`](../lib/tema.dart), regras em [14](14-diretrizes-de-codigo-e-design.md), seções 6 e 7. |
 
 ## Requisitos
 

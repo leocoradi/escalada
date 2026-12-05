@@ -56,13 +56,13 @@ class _FalhaAoAbrir extends StatelessWidget {
         appBar: AppBar(title: const Text('Escalada')),
         body: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(Espaco.x4),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Não foi possível abrir os dados',
                     style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 12),
+                const SizedBox(height: Espaco.x3),
                 SelectableText(mensagem),
               ],
             ),

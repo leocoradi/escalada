@@ -116,26 +116,44 @@ class _PrincipalTelaState extends State<PrincipalTela> with WidgetsBindingObserv
         }),
         bottomNavigationBar: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+            padding: const EdgeInsets.fromLTRB(Espaco.x1, 0, Espaco.x1, Espaco.x2),
             child: Vidro(
               capsula: true,
               // Folga para os rótulos das pontas não encostarem na curva.
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: NavigationBar(
-                  backgroundColor: Colors.transparent,
-                  elevation: 0,
-                  height: 64,
-                  selectedIndex: _aba,
-                  onDestinationSelected: (i) => setState(() => _aba = i),
-                  destinations: const [
-                    NavigationDestination(icon: Icon(TablerIcons.home), selectedIcon: Icon(TablerIcons.home_filled), label: 'Início'),
-                    NavigationDestination(icon: Icon(TablerIcons.tools_kitchen_2), label: 'Dieta'),
-                    NavigationDestination(icon: Icon(TablerIcons.barbell), label: 'Treino'),
-                    NavigationDestination(icon: Icon(TablerIcons.list_check), label: 'Hábitos'),
-                    NavigationDestination(icon: Icon(TablerIcons.chart_line), label: 'Progresso'),
-                  ],
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: Espaco.x1),
+                child: LayoutBuilder(builder: (context, c) {
+                  // Rótulos sem quebra no meio da palavra: com a fonte do sistema se
+                  // couberem, senão em 100%, senão só os ícones (o nome segue no
+                  // toque longo e no TalkBack). Em 360 dp com fonte 100% cabem.
+                  final estilo = Theme.of(context).navigationBarTheme.labelTextStyle!.resolve({WidgetState.selected})!;
+                  double largura(TextScaler escala) {
+                    final p = TextPainter(textScaler: escala, textDirection: TextDirection.ltr);
+                    var maior = 0.0;
+                    for (final r in _rotulosAbas) {
+                      maior = max(maior, (p..text = TextSpan(text: r, style: estilo)..layout()).width);
+                    }
+                    p.dispose();
+                    return maior;
+                  }
+                  final porAba = c.maxWidth / _rotulosAbas.length;
+                  final escala = MediaQuery.textScalerOf(context);
+                  final barra = NavigationBar(
+                    backgroundColor: Colors.transparent,
+                    elevation: 0,
+                    height: 64,
+                    labelBehavior: largura(TextScaler.noScaling) <= porAba
+                        ? NavigationDestinationLabelBehavior.alwaysShow
+                        : NavigationDestinationLabelBehavior.alwaysHide,
+                    selectedIndex: _aba,
+                    onDestinationSelected: (i) => setState(() => _aba = i),
+                    destinations: [
+                      for (final (i, r) in _rotulosAbas.indexed)
+                        NavigationDestination(icon: Icon(_iconesAbas[i]), selectedIcon: Icon(_iconesAbasEscolhida[i]), label: r),
+                    ],
+                  );
+                  return largura(escala) <= porAba ? barra : MediaQuery.withNoTextScaling(child: barra);
+                }),
               ),
             ),
           ),
@@ -143,6 +161,14 @@ class _PrincipalTelaState extends State<PrincipalTela> with WidgetsBindingObserv
       );
   }
 }
+
+const _rotulosAbas = ['Início', 'Dieta', 'Treino', 'Hábitos', 'Progresso'];
+const _iconesAbas = [
+  TablerIcons.home, TablerIcons.tools_kitchen_2, TablerIcons.barbell, TablerIcons.list_check, TablerIcons.chart_line, //
+];
+const _iconesAbasEscolhida = [
+  TablerIcons.home_filled, TablerIcons.tools_kitchen_2, TablerIcons.barbell, TablerIcons.list_check, TablerIcons.chart_line, //
+];
 
 /// Início (doc 03): calorias e macros do dia contra a meta, refeições
 /// registradas, treino, hábitos do dia e último peso. Cada cartão abre a aba do setor.
@@ -189,7 +215,7 @@ class InicioTela extends StatelessWidget {
               final meta = metaDoDia(ms.data ?? const [], dataLocal(d));
               final registradas = refeicoes.where((r) => tiposRefeicao.contains(r.refeicao.tipo)).length;
               return ListView(
-                padding: EdgeInsets.fromLTRB(16, 8 + MediaQuery.paddingOf(context).top, 16, 96 + MediaQuery.paddingOf(context).bottom), // folga das barras de vidro e do botão
+                padding: EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2 + MediaQuery.paddingOf(context).top, Espaco.x4, Espaco.folgaBotao + MediaQuery.paddingOf(context).bottom), // folga das barras de vidro e do botão
                 children: [
                   if (ms.hasData && meta == null)
                     Card(
@@ -201,26 +227,26 @@ class InicioTela extends StatelessWidget {
                             builder: (_) => MetaTela(db: db))),
                       ),
                     ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: Espaco.x2),
                   Card(
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       onTap: () => abrirAba(_PrincipalTelaState._alimentacao),
                       child: Padding(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(Espaco.x4),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                           BarrasDoDia(total: total, meta: meta),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: Espaco.x2),
                           Text('Refeições: $registradas de ${tiposRefeicao.length}', style: t.bodyMedium),
                         ]),
                       ),
                     ),
                   ),
                   if (meta != null) _CartaoFecharDia(db: db, dia: d, meta: meta, consumido: total),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: Espaco.x3),
                   _CartaoTreino(db: db, dia: d, abrir: () => abrirAba(_PrincipalTelaState._treino)),
                   CartaoHabitos(db: db, dia: dataLocal(d), abrir: () => abrirAba(_PrincipalTelaState._habitos)),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: Espaco.x3),
                   StreamBuilder(
                     stream: RepositorioMedidas(db).observar(),
                     builder: (context, p) {
@@ -305,7 +331,7 @@ class _CartaoFecharDiaState extends State<_CartaoFecharDia> {
           final l = s.data ?? const <SugestaoAlimento>[];
           if (l.isEmpty) return const SizedBox.shrink();
           return Padding(
-            padding: const EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.only(top: Espaco.x3),
             child: Card(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 ListTile(title: Text('Para fechar o dia', style: Theme.of(context).textTheme.titleMedium)),
@@ -404,7 +430,7 @@ class _AjustesTela extends StatelessWidget {
               ListTile(
                 title: const Text('Tema'),
                 subtitle: Padding(
-                  padding: const EdgeInsets.only(top: 8),
+                  padding: const EdgeInsets.only(top: Espaco.x2),
                   child: ValueListenableBuilder(
                     valueListenable: modoTema,
                     builder: (context, modo, _) => SegmentedButton<ThemeMode>(

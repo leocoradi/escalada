@@ -11,6 +11,7 @@ import '../dominio/progresso.dart' show Periodo;
 import '../saude/health_connect.dart';
 import '../util/ids.dart';
 import 'comum.dart';
+import '../tema.dart';
 
 /// Ajustes > Exportar CSV (doc 04, "Exportação legível"): tipo e período,
 /// com aviso de que o arquivo sai sem cifra.
@@ -49,9 +50,9 @@ class _ExportarCsvTelaState extends State<ExportarCsvTela> {
     final t = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Exportar CSV')),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: ListView(padding: const EdgeInsets.all(Espaco.x4), children: [
         Text('Dados', style: t.titleSmall),
-        const SizedBox(height: 8),
+        const SizedBox(height: Espaco.x2),
         SegmentedButton<TipoCsv>(
           showSelectedIcon: false,
           segments: const [
@@ -62,28 +63,28 @@ class _ExportarCsvTelaState extends State<ExportarCsvTela> {
           selected: {_tipo},
           onSelectionChanged: (s) => setState(() => _tipo = s.first),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: Espaco.x1),
         Text(switch (_tipo) {
           TipoCsv.diario => 'Uma linha por alimento: data, refeição, quantidade, kcal e macros.',
           TipoCsv.series => 'Uma linha por série dos treinos finalizados: exercício, carga, repetições, RPE.',
           TipoCsv.medidas => 'Uma linha por registro de peso, % de gordura e circunferências.',
         }, style: t.bodySmall),
-        const SizedBox(height: 16),
+        const SizedBox(height: Espaco.x4),
         Text('Período', style: t.titleSmall),
-        const SizedBox(height: 8),
+        const SizedBox(height: Espaco.x2),
         SegmentedButton<Periodo>(
           showSelectedIcon: false,
           segments: [for (final p in Periodo.values) ButtonSegment(value: p, label: Text(p.rotulo))],
           selected: {_periodo},
           onSelectionChanged: (s) => setState(() => _periodo = s.first),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: Espaco.x4),
         Text(
           'O CSV sai sem cifra: quem tiver o arquivo lê os dados. Separador ponto e vírgula e vírgula '
           'decimal, para abrir direto no Excel ou no Planilhas em português.',
           style: t.bodyMedium,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: Espaco.x4),
         FilledButton(onPressed: _ocupado ? null : _exportar, child: const Text('Exportar')),
       ]),
     );
@@ -134,14 +135,14 @@ class _ApagarTudoTelaState extends State<ApagarTudoTela> {
     final cores = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Apagar tudo')),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: ListView(padding: const EdgeInsets.all(Espaco.x4), children: [
         Text(
           'Apaga deste aparelho o diário, as metas, os treinos, os hábitos, as medidas, as receitas e as '
           'preferências, e a chave que cifra o banco. Não dá para desfazer. Os backups que você salvou '
           'continuam onde estão e podem ser restaurados depois.',
           style: t.bodyLarge,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: Espaco.x2),
         CheckboxListTile(
           contentPadding: EdgeInsets.zero,
           value: _healthConnect,
@@ -150,7 +151,7 @@ class _ApagarTudoTelaState extends State<ApagarTudoTela> {
           subtitle: const Text('Peso, % de gordura, refeições, treinos e água enviados pelo app. '
               'O que veio de outros apps fica lá.'),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: Espaco.x2),
         TextField(
           controller: _confirmacao,
           enabled: !_ocupado,
@@ -158,7 +159,7 @@ class _ApagarTudoTelaState extends State<ApagarTudoTela> {
           decoration: const InputDecoration(labelText: 'Digite ${ApagarTudoTela.palavra} para confirmar'),
           onChanged: (_) => setState(() {}),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: Espaco.x4),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: cores.error, foregroundColor: cores.onError),
           onPressed: _ocupado || _confirmacao.text.trim() != ApagarTudoTela.palavra ? null : _apagar,

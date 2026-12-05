@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../dados/banco.dart';
 import '../dados/receitas.dart';
 import 'comum.dart';
+import '../tema.dart';
 
 String nomePreferencia(String tipo) => switch (tipo) {
       'gosto' => 'Gosto',
@@ -73,10 +74,10 @@ class PreferenciasTela extends StatelessWidget {
           return FutureBuilder(
             future: repo.alcances(prefs),
             builder: (context, a) => ListView(
-              padding: const EdgeInsets.only(bottom: 96),
+              padding: const EdgeInsets.only(bottom: Espaco.folgaBotao),
               children: [
                 const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  padding: EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, Espaco.x2),
                   child: Text('"Não quero ver" e "Alergia" tiram das sugestões tudo que tiver o termo no nome, '
                       'no grupo ou nos ingredientes. "Gosto" faz as receitas com o termo subirem na fila.'),
                 ),
@@ -101,7 +102,7 @@ class PreferenciasTela extends StatelessWidget {
                     ),
                   ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+                  padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x6, Espaco.x4, 0),
                   child: Text('Receitas em "Nunca mostrar"', style: t.titleMedium),
                 ),
                 StreamBuilder(
@@ -158,7 +159,7 @@ class _DialogoPreferenciaState extends State<_DialogoPreferencia> {
             decoration: const InputDecoration(labelText: 'Alimento, ingrediente ou termo', hintText: 'ex.: coentro'),
             onSubmitted: (_) => _ok(),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: Espaco.x4),
           SegmentedButton<String>(
             segments: [
               for (final t in const ['gosto', 'excluir', 'alergia'])

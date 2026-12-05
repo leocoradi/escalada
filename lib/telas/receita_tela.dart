@@ -8,6 +8,7 @@ import '../util/formato.dart';
 import '../util/ids.dart';
 import 'adicionar_alimento_tela.dart';
 import 'comum.dart';
+import '../tema.dart';
 
 /// Receitas cadastradas pelo usuário (doc 06, "Cadastrar receita").
 class MinhasReceitasTela extends StatelessWidget {
@@ -30,12 +31,12 @@ class MinhasReceitasTela extends StatelessWidget {
           final l = s.data ?? const <Receita>[];
           if (s.hasData && l.isEmpty) {
             return const Padding(
-              padding: EdgeInsets.all(24),
+              padding: EdgeInsets.all(Espaco.x6),
               child: Text('Cadastre as receitas que você faz em casa: elas entram nas cartas com a porção calculada '
                   'pela meta.'),
             );
           }
-          return ListView(padding: const EdgeInsets.only(bottom: 96), children: [
+          return ListView(padding: const EdgeInsets.only(bottom: Espaco.folgaBotao), children: [
             for (final r in l)
               ListTile(
                 title: Text(r.nome),
@@ -161,9 +162,9 @@ class _ReceitaTelaState extends State<ReceitaTela> {
         title: Text(widget.editar == null ? 'Nova receita' : 'Editar receita'),
         actions: [TextButton(onPressed: _salvar, child: const Text('Salvar'))],
       ),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
+      body: ListView(padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, Espaco.x8), children: [
         TextField(controller: _nome, decoration: const InputDecoration(labelText: 'Nome')),
-        const SizedBox(height: 12),
+        const SizedBox(height: Espaco.x3),
         Row(children: [
           Expanded(
             child: TextField(
@@ -173,7 +174,7 @@ class _ReceitaTelaState extends State<ReceitaTela> {
               onChanged: (_) => setState(() {}),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: Espaco.x3),
           Expanded(
             child: TextField(
               controller: _peso,
@@ -182,7 +183,7 @@ class _ReceitaTelaState extends State<ReceitaTela> {
             ),
           ),
         ]),
-        const SizedBox(height: 12),
+        const SizedBox(height: Espaco.x3),
         Text('Refeições', style: t.titleSmall),
         Wrap(spacing: 8, children: [
           for (final tipo in tiposRefeicao)
@@ -192,7 +193,7 @@ class _ReceitaTelaState extends State<ReceitaTela> {
               onSelected: (v) => setState(() => v ? _tipos.add(tipo) : _tipos.remove(tipo)),
             ),
         ]),
-        const SizedBox(height: 16),
+        const SizedBox(height: Espaco.x4),
         Row(children: [
           Expanded(child: Text('Ingredientes', style: t.titleMedium)),
           TextButton.icon(onPressed: _adicionar, icon: const Icon(TablerIcons.plus), label: const Text('Adicionar')),
@@ -210,7 +211,7 @@ class _ReceitaTelaState extends State<ReceitaTela> {
           ),
         if (_ingredientes.isNotEmpty && porcoes != null && porcoes > 0)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(top: Espaco.x2),
             child: Text(
               semKcal
                   ? 'Algum ingrediente está sem kcal: a receita fica fora das cartas até ele ter valores.'
@@ -218,7 +219,7 @@ class _ReceitaTelaState extends State<ReceitaTela> {
               style: t.bodyLarge,
             ),
           ),
-        const SizedBox(height: 16),
+        const SizedBox(height: Espaco.x4),
         TextField(
           controller: _preparo,
           minLines: 3,
@@ -227,7 +228,7 @@ class _ReceitaTelaState extends State<ReceitaTela> {
         ),
         if (_erro != null)
           Padding(
-            padding: const EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.only(top: Espaco.x3),
             child: Text(_erro!, style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error)),
           ),
       ]),
