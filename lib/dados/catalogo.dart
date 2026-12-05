@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../dominio/nutricao.dart' show normalizar;
+import '../dominio/treino.dart' show atividadesPadrao;
 import 'banco.dart';
 
 /// Importa a TACO e as medidas caseiras que vêm no APK (dados/README.md).
@@ -24,6 +25,12 @@ class Catalogo {
   // para não ler 1 MB a cada abertura; aumente junto com o arquivo.
   static const versaoExercicios = 'fed-5bb747e3fc65';
 
+  static const chaveAtividades = 'catalogo_atividades';
+
+  /// Muda sozinha quando a lista de atividades muda no código.
+  static String get versaoAtividades =>
+      [for (final MapEntry(:key, :value) in atividadesPadrao.entries) '$key=${value.nome}'].join(',');
+
   static const chaveReceitas = 'catalogo_receitas';
 
   // shortcut: versão escrita à mão; aumente ao mudar pratos_app.json ou
@@ -42,6 +49,10 @@ class Catalogo {
     }
     if (await db.lerMeta(chaveExercicios) != versaoExercicios) {
       await importarExercicios(await ler('dados/exercicios.json'));
+      mudou = true;
+    }
+    if (await db.lerMeta(chaveAtividades) != versaoAtividades) {
+      await importarAtividades();
       mudou = true;
     }
     if (await db.lerMeta(chaveReceitas) != versaoReceitas) {
@@ -92,6 +103,37 @@ class Catalogo {
         }
       });
       await db.gravarMeta(chaveExercicios, versaoExercicios);
+    });
+  }
+
+  /// Esportes e atividades por tempo (doc 09, regra 12), com id
+  /// `atividade:<chave>`. Como no free-exercise-db, reimportar mantém o nome
+  /// dado pelo usuário e o "oculto".
+  Future<void> importarAtividades() async {
+    final agora = DateTime.now().toUtc();
+    await db.transaction(() async {
+      await db.batch((b) {
+        for (final MapEntry(:key, :value) in atividadesPadrao.entries) {
+          final l = ExerciciosCompanion.insert(
+            id: 'atividade:$key',
+            criadoEm: agora,
+            atualizadoEm: agora,
+            origem: 'escalada',
+            origemId: Value(key),
+            nome: value.nome,
+            nomeOriginal: Value(value.nome),
+            tipo: 'atividade',
+            termosBusca: Value(normalizar(value.nome)),
+          );
+          b.insert(db.exercicios, l,
+              onConflict: DoUpdate((_) => l.copyWith(
+                    nome: const Value.absent(),
+                    criadoEm: const Value.absent(),
+                    termosBusca: const Value.absent(),
+                  )));
+        }
+      });
+      await db.gravarMeta(chaveAtividades, versaoAtividades);
     });
   }
 

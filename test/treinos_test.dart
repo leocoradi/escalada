@@ -1,11 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:escalada/backup/backup.dart';
 import 'package:escalada/dados/banco.dart';
 import 'package:escalada/dados/catalogo.dart';
 import 'package:escalada/dados/treinos.dart';
+import 'package:escalada/dominio/treino.dart' show atividadesPadrao;
 import 'package:flutter_test/flutter_test.dart';
 
 /// Trecho no formato de dados/exercicios.json.
@@ -140,6 +142,69 @@ void main() {
     final outra = await t.iniciar();
     await t.adicionarSerie(outra, esteira.id);
     expect((await t.observarSessao(outra).first).single.series.single.duracaoS, 1800);
+  });
+
+  test('atividades do app: busca por tipo, renomear e ocultar sobrevivem à reimportação', () async {
+    await Catalogo(db).importarAtividades();
+    final todas = await t.buscar('', tipo: 'atividade');
+    expect(todas.length, atividadesPadrao.length);
+    expect((await t.buscar('judo', tipo: 'atividade')).single.id, 'atividade:judo');
+    expect(await t.buscar('squat', tipo: 'atividade'), isEmpty);
+    // A busca geral do treino também acha a atividade.
+    expect((await t.buscar('natacao')).single.id, 'atividade:natacao');
+
+    await t.ajustarExercicio((await t.exercicio('atividade:judo'))!, nome: 'Judô Kodokan');
+    await t.ajustarExercicio((await t.exercicio('atividade:surfe'))!, oculto: true);
+    final propria = await t.criarExercicio(nome: 'Beach tennis', tipo: 'atividade');
+    await Catalogo(db).importarAtividades();
+    expect((await t.exercicio('atividade:judo'))!.nome, 'Judô Kodokan');
+    expect(await t.buscar('surfe', tipo: 'atividade'), isEmpty);
+    expect((await t.buscar('beach', tipo: 'atividade')).single.id, propria.id);
+  });
+
+  test('registrar atividade por tempo: sessão finalizada, Health Connect e limites', () async {
+    await Catalogo(db).importarAtividades();
+    final judo = (await t.exercicio('atividade:judo'))!;
+    final agora = DateTime.utc(2026, 12, 5, 12);
+    final id = await t.registrarAtividade(
+        atividade: judo, inicio: DateTime.utc(2026, 12, 5, 9), duracaoS: 3600, agora: agora);
+    final h = (await t.observarHistorico().first).single;
+    expect((h.sessao.id, h.sessao.nome, h.sessao.fim), (id, 'Judô', DateTime.utc(2026, 12, 5, 10)));
+    expect((h.temForca, h.cardio), (false, '1 h'));
+    expect(h.series.single.concluida, isTrue);
+    expect((await db.select(db.vinculosHc).getSingle()).estado, 'pendente');
+    // Não abre treino em andamento: dá para iniciar um agora.
+    expect(await t.observarAberta().first, isNull);
+
+    Future<String> registrar(DateTime inicio, int s, {double? m}) =>
+        t.registrarAtividade(atividade: judo, inicio: inicio, duracaoS: s, distanciaM: m, agora: agora);
+    expect(() => registrar(DateTime.utc(2026, 12, 5, 11, 30), 3600), throwsArgumentError); // termina no futuro
+    expect(() => registrar(DateTime.utc(2026, 12, 5, 9), 0), throwsArgumentError);
+    expect(() => registrar(DateTime.utc(2026, 12, 3), 25 * 3600), throwsArgumentError);
+    expect(() => registrar(DateTime.utc(2026, 12, 5, 9), 600, m: -1), throwsArgumentError);
+    // Distância 0 vira nula; termina exatamente agora é aceito.
+    await registrar(DateTime.utc(2026, 12, 5, 11), 3600, m: 0);
+    expect((await t.observarHistorico().first).first.series.single.distanciaM, isNull);
+  });
+
+  test('excluir e restaurar sessão do histórico avisa o Health Connect', () async {
+    await Catalogo(db).importarAtividades();
+    await t.registrarAtividade(
+        atividade: (await t.exercicio('atividade:tenis'))!,
+        inicio: DateTime.now().subtract(const Duration(hours: 2)),
+        duracaoS: 3600);
+    final s = (await t.observarHistorico().first).single.sessao;
+    await (db.update(db.vinculosHc)).write(const VinculosHcCompanion(estado: Value('enviado')));
+
+    await t.excluirSessao(s);
+    expect(await t.observarHistorico().first, isEmpty);
+    expect((await db.select(db.vinculosHc).getSingle()).estado, 'pendente');
+
+    await (db.update(db.vinculosHc)).write(const VinculosHcCompanion(estado: Value('enviado')));
+    await t.excluirSessao(s, restaurar: true);
+    final volta = (await t.observarHistorico().first).single.sessao;
+    expect(volta.versao, s.versao + 2);
+    expect((await db.select(db.vinculosHc).getSingle()).estado, 'pendente');
   });
 
   test('exercício próprio e modelo inválido', () async {

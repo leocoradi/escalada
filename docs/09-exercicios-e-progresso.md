@@ -39,6 +39,12 @@ Definir o catálogo de exercícios, o registro de séries, cargas e repetições
    - Atalho: a contagem só roda com a tela da sessão aberta; não há notificação com o app em segundo plano. Evoluir para notificação agendada se o uso mostrar que o aviso se perde.
 10. Na primeira sessão de um exercício não há recorde: só há recorde contra histórico anterior com carga.
 11. Cardio simples (fase 2): exercício do tipo `cardio` registra duração (digitada em minutos, aceita decimal) e distância (em km) no lugar de carga e repetições; 0 apaga o campo. Limites: até 24 h e 1.000 km por série. A série nova copia duração e distância da anterior, como na força. Cardio não entra em volume, 1RM, recordes nem séries por músculo; o resumo do fim do treino e o histórico mostram o total ("30 min · 4,2 km"), e a sessão conta na frequência. Pace, frequência cardíaca e GPS continuam fora ([fora de escopo](#fora-de-escopo)).
+12. Esportes e atividades por tempo (pedido do usuário, 05/12/2026): exercício do tipo `atividade` (judô, natação, tênis, "1 h de academia") usa a mesma série de duração e distância do cardio. Há dois caminhos:
+    - Treino > "Registrar esporte ou atividade": escolhe a atividade e informa duração ("1h", "1h30", "45 min"; número sozinho é hora, como nos hábitos), distância opcional e início (padrão: uma hora antes de agora). Grava uma sessão já finalizada com uma série concluída; não abre treino em andamento. Recusa duração zero, acima de 24 h e atividade que termina no futuro (folga de 1 minuto).
+    - Dentro de um treino em andamento, a atividade entra como qualquer exercício e mostra a linha de duração e distância.
+    - Lista: 20 atividades do app no catálogo (`atividade:<chave>`, em `atividadesPadrao` de `lib/dominio/treino.dart`), em ordem alfabética. O usuário cria atividades próprias pelo botão do topo da lista e renomeia ou oculta qualquer uma; reimportar a lista mantém nome e oculto, como no free-exercise-db.
+    - Histórico: sessão só por tempo mostra a duração (e a distância) sem a contagem de séries. Toda sessão do histórico pode ser excluída, com "Desfazer"; a exclusão vale também no Health Connect.
+    - Fica fora: calorias por MET. A meta de kcal já conta a atividade física pelo nível de atividade do perfil ([07](07-nutricao-e-macros.md)), e somar o gasto do exercício contaria duas vezes; mandar calorias ao Health Connect exigiria outra permissão (`WRITE_TOTAL_CALORIES_BURNED`).
 
 ### Métricas de treino
 

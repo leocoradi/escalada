@@ -103,5 +103,22 @@ void main() {
       });
       await fechar(tester);
     });
+
+    testWidgets('registrar atividade, ${largura.toInt()} dp, fonte ${escala * 100}%', (tester) async {
+      await abrir(tester, () => TreinoTela(db: db), preparar: () async {
+        final t = Treinos(db);
+        await t.registrarAtividade(
+            atividade: (await t.exercicio('atividade:natacao'))!,
+            inicio: DateTime.now().subtract(const Duration(hours: 3)),
+            duracaoS: 2700,
+            distanciaM: 1500);
+      });
+      await tester.tap(find.text('Registrar esporte ou atividade'));
+      await assentar(tester);
+      await tester.tap(find.text('Judô'));
+      await assentar(tester);
+      expect(find.text('Registrar Judô'), findsOneWidget);
+      await fechar(tester);
+    });
   }
 }

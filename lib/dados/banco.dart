@@ -108,16 +108,16 @@ class RegistrosAlimento extends Table with RegistroDoUsuario {
   BoolColumn get energiaEstimada => boolean().withDefault(const Constant(false))();
 }
 
-/// Exercício do catálogo free-exercise-db (id `fed:<id original>`) ou do
-/// usuário (doc 09). Músculos separados por vírgula; instruções por linha.
+/// Exercício do catálogo free-exercise-db (id `fed:<id original>`), atividade
+/// do app (id `atividade:<chave>`) ou do usuário (doc 09). Músculos separados por vírgula; instruções por linha.
 @DataClassName('Exercicio')
 @TableIndex(name: 'exercicio_nome', columns: {#nome})
 class Exercicios extends Table with RegistroDoUsuario {
-  TextColumn get origem => text()(); // 'free-exercise-db' | 'usuario'
+  TextColumn get origem => text()(); // 'free-exercise-db' | 'escalada' (atividades) | 'usuario'
   TextColumn get origemId => text().nullable()();
   TextColumn get nome => text()(); // o usuário pode renomear
   TextColumn get nomeOriginal => text().nullable()();
-  TextColumn get tipo => text()(); // 'forca' | 'cardio' | 'mobilidade'
+  TextColumn get tipo => text()(); // 'forca' | 'cardio' | 'mobilidade' | 'atividade'
   TextColumn get equipamento => text().nullable()();
   TextColumn get musculosPrimarios => text().withDefault(const Constant(''))();
   TextColumn get musculosSecundarios => text().withDefault(const Constant(''))();

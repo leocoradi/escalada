@@ -68,11 +68,13 @@ registro_alimento
   energia_estimada (bool)  -- regra em 07
 
 exercicio
-  id, origem ('free-exercise-db'|'wger'|'usuario'), origem_id?, nome,
-  nome_original?, tipo ('forca'|'cardio'|'mobilidade'), equipamento?,
+  id, origem ('free-exercise-db'|'escalada'|'wger'|'usuario'), origem_id?, nome,
+  nome_original?, tipo ('forca'|'cardio'|'mobilidade'|'atividade'), equipamento?,
   musculos_primarios, musculos_secundarios  -- texto separado por vírgula
   instrucoes?, oculto (bool), descanso_s?, termos_busca, versao_catalogo?
   -- reimportar o catálogo mantém nome, oculto e descanso_s; imagens ainda não entram (09)
+  -- origem 'escalada': atividades do app (id 'atividade:<chave>', tipo 'atividade', 09 regra 12),
+  --   semeadas pelo código quando a lista muda (app_meta 'catalogo_atividades'); sem mudança de esquema
 
 modelo_treino
   id, nome

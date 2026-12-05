@@ -83,6 +83,7 @@ Regras em [13](13-habitos.md).
 | Ver última execução do exercício | MVP | Exercício | Séries da última sessão |
 | Cronômetro de descanso | MVP | Duração padrão por exercício | Contagem e aviso sonoro/vibração quando disponível |
 | Cardio simples | Fase 2 | Duração, distância | Série de cardio, total no resumo e no histórico ([09](09-exercicios-e-progresso.md), regra 11) |
+| Esportes e atividades por tempo | Fase 2 | Atividade (lista editável), duração, distância opcional, início | Sessão finalizada no histórico e no Health Connect com o tipo do esporte ([09](09-exercicios-e-progresso.md), regra 12) |
 | Calculadora de anilhas | Depois | Carga, barra, anilhas disponíveis | Anilhas por lado |
 | Progressão automática de carga | Depois | Regra por exercício | Carga sugerida para a próxima sessão |
 

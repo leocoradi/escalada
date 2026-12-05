@@ -57,6 +57,13 @@ class TreinoTela extends StatelessWidget {
       body: Builder(builder: (context) => ListView(
         padding: EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2 + MediaQuery.paddingOf(context).top, Espaco.x4, Espaco.folgaBotao + MediaQuery.paddingOf(context).bottom), // folga das barras de vidro e do botão
         children: [
+          OutlinedButton.icon(
+            onPressed: () => registrarAtividade(context, db),
+            icon: const Icon(TablerIcons.run),
+            label: const Text('Registrar esporte ou atividade'),
+            style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
+          ),
+          const SizedBox(height: Espaco.x4),
           Row(children: [
             Expanded(child: Text('Modelos', style: t.titleLarge)),
             TextButton.icon(
@@ -114,10 +121,22 @@ class TreinoTela extends StatelessWidget {
                     title: Text(h.sessao.nome),
                     subtitle: Text([
                       dataHora(h.sessao.inicio),
-                      '${h.seriesFeitas} séries',
+                      // Sessão só por tempo (ex.: 1 h de judô) não tem séries a contar.
+                      if (h.temForca || h.cardio.isEmpty) '${h.seriesFeitas} séries',
                       if (h.volume > 0 || h.cardio.isEmpty) '${formatarInteiro(h.volume)} kg',
                       if (h.cardio.isNotEmpty) h.cardio,
                     ].join(' · ')),
+                    trailing: IconButton(
+                      tooltip: 'Excluir ${h.sessao.nome}',
+                      icon: const Icon(TablerIcons.trash),
+                      onPressed: () async {
+                        await treinos.excluirSessao(h.sessao);
+                        if (context.mounted) {
+                          avisar(context, 'Excluído do histórico.',
+                              desfazer: () => treinos.excluirSessao(h.sessao, restaurar: true));
+                        }
+                      },
+                    ),
                   ),
               ]);
             },
@@ -126,6 +145,126 @@ class TreinoTela extends StatelessWidget {
       )),
     );
   }
+}
+
+/// Esporte ou atividade já feita: escolhe a atividade e abre a folha com
+/// duração, distância e início (doc 09, regra 12).
+Future<void> registrarAtividade(BuildContext context, Banco db) async {
+  final a = await Navigator.of(context)
+      .push<Exercicio>(MaterialPageRoute(builder: (_) => EscolherExercicioTela(db: db, soAtividades: true)));
+  if (a == null || !context.mounted) return;
+  final salvou = await showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => FolhaAtividade(treinos: Treinos(db), atividade: a),
+  );
+  if (salvou == true && context.mounted) avisar(context, '${a.nome} registrado.');
+}
+
+/// Duração (aceita "1h", "1h30", "45 min"), distância opcional e início.
+class FolhaAtividade extends StatefulWidget {
+  const FolhaAtividade({super.key, required this.treinos, required this.atividade});
+  final Treinos treinos;
+  final Exercicio atividade;
+
+  @override
+  State<FolhaAtividade> createState() => _FolhaAtividadeState();
+}
+
+class _FolhaAtividadeState extends State<FolhaAtividade> {
+  final _duracao = TextEditingController(text: '1h');
+  final _distancia = TextEditingController();
+  // Início padrão: uma hora antes de agora, no minuto cheio de 5.
+  DateTime _inicio = () {
+    final h = DateTime.now().subtract(const Duration(hours: 1));
+    return DateTime(h.year, h.month, h.day, h.hour, h.minute - h.minute % 5);
+  }();
+  String? _erroDuracao, _erroDistancia, _erro;
+
+  @override
+  void dispose() {
+    _duracao.dispose();
+    _distancia.dispose();
+    super.dispose();
+  }
+
+  Future<void> _escolherInicio() async {
+    final d = await showDatePicker(
+      context: context,
+      initialDate: _inicio,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (d == null || !mounted) return;
+    final h = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(_inicio));
+    setState(() => _inicio = DateTime(d.year, d.month, d.day, h?.hour ?? _inicio.hour, h?.minute ?? _inicio.minute));
+  }
+
+  Future<void> _salvar() async {
+    final min = lerDuracao(_duracao.text);
+    final km = _distancia.text.trim().isEmpty ? 0.0 : lerDecimal(_distancia.text);
+    setState(() {
+      // Número sozinho é hora, como nos hábitos: "60" passa de 24 h e cai aqui.
+      _erroDuracao = min == null || min <= 0 || min > 24 * 60 ? 'Ex.: 1h, 1h30 ou 45 min, até 24 h.' : null;
+      _erroDistancia = km == null || km < 0 ? 'Distância em km, ex.: 1,5.' : null;
+      _erro = null;
+    });
+    if (_erroDuracao != null || _erroDistancia != null) return;
+    try {
+      await widget.treinos.registrarAtividade(
+          atividade: widget.atividade,
+          inicio: _inicio,
+          duracaoS: (min! * 60).round(),
+          distanciaM: (km! * 1000).roundToDouble());
+      if (mounted) Navigator.pop(context, true);
+    } on ArgumentError catch (e) {
+      setState(() => _erro = '${e.message}');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        // Sobe junto com o teclado.
+        padding: EdgeInsets.fromLTRB(Espaco.x4, 0, Espaco.x4, Espaco.x4 + MediaQuery.viewInsetsOf(context).bottom),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Registrar ${widget.atividade.nome}', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: Espaco.x4),
+            TextField(
+              controller: _duracao,
+              autofocus: true,
+              decoration: InputDecoration(
+                  labelText: 'Duração', helperText: 'Ex.: 1h, 1h30 ou 45 min', errorText: _erroDuracao),
+            ),
+            const SizedBox(height: Espaco.x2),
+            TextField(
+              controller: _distancia,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(labelText: 'Distância (opcional)', suffixText: 'km', errorText: _erroDistancia),
+              onSubmitted: (_) => _salvar(),
+            ),
+            const SizedBox(height: Espaco.x2),
+            OutlinedButton.icon(
+              onPressed: _escolherInicio,
+              icon: const Icon(TablerIcons.calendar),
+              label: Text('Início: ${dataHora(_inicio)}'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
+            ),
+            if (_erro != null)
+              Padding(
+                padding: const EdgeInsets.only(top: Espaco.x2),
+                child: Text(_erro!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              ),
+            const SizedBox(height: Espaco.x4),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton(onPressed: _salvar, child: const Text('Salvar')),
+            ),
+          ],
+        ),
+      );
 }
 
 Future<void> abrirSessao(BuildContext context, Banco db, String sessaoId) =>
@@ -360,7 +499,7 @@ class _SessaoTelaState extends State<SessaoTela> {
                 if ((_ultima[ex.exercicio.id] ?? '').isNotEmpty)
                   Text(_ultima[ex.exercicio.id]!, style: t.bodySmall),
                 for (final (i, s) in ex.series.indexed)
-                  if (ex.exercicio.tipo == 'cardio')
+                  if (porTempo(ex.exercicio.tipo))
                     _LinhaCardio(
                       numero: i + 1,
                       serie: s,
@@ -497,7 +636,7 @@ class _LinhaSerie extends StatelessWidget {
   }
 }
 
-/// Série de cardio: duração e distância digitadas, sem carga nem repetições.
+/// Série de cardio ou atividade: duração e distância digitadas, sem carga nem repetições.
 class _LinhaCardio extends StatelessWidget {
   const _LinhaCardio({
     required this.numero,
@@ -567,9 +706,11 @@ Future<double?> _pedirNumero(BuildContext context, String rotulo, double? atual)
 }
 
 /// Escolher exercício: busca, filtro por músculo e equipamento, exercício novo.
+/// Com [soAtividades], só esportes e atividades por tempo, sem os filtros.
 class EscolherExercicioTela extends StatefulWidget {
-  const EscolherExercicioTela({super.key, required this.db});
+  const EscolherExercicioTela({super.key, required this.db, this.soAtividades = false});
   final Banco db;
+  final bool soAtividades;
 
   @override
   State<EscolherExercicioTela> createState() => _EscolherExercicioTelaState();
@@ -588,7 +729,8 @@ class _EscolherExercicioTelaState extends State<EscolherExercicioTela> {
   late final treinos = Treinos(widget.db);
   final _busca = TextEditingController();
   String? _musculo, _equipamento;
-  late Future<List<Exercicio>> _resultado = treinos.buscar('');
+  late final String? _tipo = widget.soAtividades ? 'atividade' : null;
+  late Future<List<Exercicio>> _resultado = treinos.buscar('', tipo: _tipo);
 
   @override
   void dispose() {
@@ -597,36 +739,41 @@ class _EscolherExercicioTelaState extends State<EscolherExercicioTela> {
   }
 
   void _buscar() {
-    final r = treinos.buscar(_busca.text, musculo: _musculo, equipamento: _equipamento);
+    final r = treinos.buscar(_busca.text, musculo: _musculo, equipamento: _equipamento, tipo: _tipo);
     setState(() {
       _resultado = r;
     });
   }
 
   Future<void> _novo() async {
-    final e = await showDialog<Exercicio>(context: context, builder: (_) => _DialogoExercicio(treinos: treinos));
+    final e = await showDialog<Exercicio>(
+        context: context, builder: (_) => _DialogoExercicio(treinos: treinos, tipoFixo: _tipo));
     if (e != null && mounted) Navigator.of(context).pop(e);
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
-          title: const Text('Escolher exercício'),
+          title: Text(widget.soAtividades ? 'Escolher atividade' : 'Escolher exercício'),
           actions: [
-            IconButton(tooltip: 'Cadastrar exercício', icon: const Icon(TablerIcons.square_plus), onPressed: _novo),
+            IconButton(
+                tooltip: widget.soAtividades ? 'Cadastrar atividade' : 'Cadastrar exercício',
+                icon: const Icon(TablerIcons.square_plus),
+                onPressed: _novo),
           ],
         ),
         body: Column(children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, 0),
+            padding: EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, widget.soAtividades ? Espaco.x2 : 0),
             child: TextField(
               controller: _busca,
               onChanged: (_) => _buscar(),
-              decoration: const InputDecoration(
-                  labelText: 'Buscar (nome, músculo, equipamento)', prefixIcon: Icon(TablerIcons.search)),
+              decoration: InputDecoration(
+                  labelText: widget.soAtividades ? 'Buscar atividade' : 'Buscar (nome, músculo, equipamento)',
+                  prefixIcon: const Icon(TablerIcons.search)),
             ),
           ),
-          Padding(
+          if (!widget.soAtividades) Padding(
             padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, Espaco.x2),
             child: Row(children: [
               Expanded(
@@ -670,20 +817,21 @@ class _EscolherExercicioTelaState extends State<EscolherExercicioTela> {
                 if (s.hasData && l.isEmpty) {
                   return const Padding(
                     padding: EdgeInsets.all(Espaco.x6),
-                    child: Text('Nada encontrado. Cadastre o exercício pelo botão no topo.', textAlign: TextAlign.center),
+                    child: Text('Nada encontrado. Cadastre pelo botão no topo.', textAlign: TextAlign.center),
                   );
                 }
                 return ListView.builder(
                   itemCount: l.length,
                   itemBuilder: (_, i) {
                     final e = l[i];
+                    final detalhe = [
+                      if (e.nomeOriginal != null && e.nomeOriginal != e.nome) e.nomeOriginal!,
+                      if (e.musculosPrimarios.isNotEmpty) e.musculosPrimarios.replaceAll(',', ', '),
+                      ?e.equipamento,
+                    ].join(' · ');
                     return ListTile(
                       title: Text(e.nome),
-                      subtitle: Text([
-                        if (e.nomeOriginal != null && e.nomeOriginal != e.nome) e.nomeOriginal!,
-                        if (e.musculosPrimarios.isNotEmpty) e.musculosPrimarios.replaceAll(',', ', '),
-                        ?e.equipamento,
-                      ].join(' · ')),
+                      subtitle: detalhe.isEmpty ? null : Text(detalhe),
                       onTap: () => Navigator.of(context).pop(e),
                       trailing: PopupMenuButton<String>(
                         tooltip: 'Opções de ${e.nome}',
@@ -719,10 +867,10 @@ class _EscolherExercicioTelaState extends State<EscolherExercicioTela> {
                           }
                           _buscar();
                         },
-                        itemBuilder: (_) => const [
-                          PopupMenuItem(value: 'renomear', child: Text('Renomear')),
-                          PopupMenuItem(value: 'descanso', child: Text('Tempo de descanso')),
-                          PopupMenuItem(value: 'ocultar', child: Text('Ocultar da lista')),
+                        itemBuilder: (_) => [
+                          const PopupMenuItem(value: 'renomear', child: Text('Renomear')),
+                          if (!porTempo(e.tipo)) const PopupMenuItem(value: 'descanso', child: Text('Tempo de descanso')),
+                          const PopupMenuItem(value: 'ocultar', child: Text('Ocultar da lista')),
                         ],
                       ),
                     );
@@ -765,16 +913,18 @@ class _DialogoTextoState extends State<_DialogoTexto> {
 }
 
 /// Cadastro de exercício próprio (doc 06): nome, tipo, músculo e equipamento.
+/// Com [tipoFixo] ('atividade'), só o nome.
 class _DialogoExercicio extends StatefulWidget {
-  const _DialogoExercicio({required this.treinos});
+  const _DialogoExercicio({required this.treinos, this.tipoFixo});
   final Treinos treinos;
+  final String? tipoFixo;
   @override
   State<_DialogoExercicio> createState() => _DialogoExercicioState();
 }
 
 class _DialogoExercicioState extends State<_DialogoExercicio> {
   final _nome = TextEditingController();
-  String _tipo = 'forca';
+  late String _tipo = widget.tipoFixo ?? 'forca';
   String? _musculo, _equipamento, _erro;
 
   @override
@@ -785,45 +935,47 @@ class _DialogoExercicioState extends State<_DialogoExercicio> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Novo exercício'),
+        title: Text(widget.tipoFixo == null ? 'Novo exercício' : 'Nova atividade'),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(
                 controller: _nome,
                 autofocus: true,
                 decoration: InputDecoration(labelText: 'Nome', errorText: _erro)),
-            const SizedBox(height: Espaco.x3),
-            SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'forca', label: Text('Força')),
-                ButtonSegment(value: 'cardio', label: Text('Cardio')),
-                ButtonSegment(value: 'mobilidade', label: Text('Mobilidade')),
-              ],
-              selected: {_tipo},
-              onSelectionChanged: (s) => setState(() => _tipo = s.single),
-            ),
-            const SizedBox(height: Espaco.x3),
-            DropdownButtonFormField<String?>(
-              initialValue: _musculo,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Músculo principal'),
-              items: [
-                const DropdownMenuItem(value: null, child: Text('Nenhum')),
-                for (final m in _EscolherExercicioTelaState.musculos) DropdownMenuItem(value: m, child: Text(m)),
-              ],
-              onChanged: (v) => _musculo = v,
-            ),
-            const SizedBox(height: Espaco.x3),
-            DropdownButtonFormField<String?>(
-              initialValue: _equipamento,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Equipamento'),
-              items: [
-                const DropdownMenuItem(value: null, child: Text('Nenhum')),
-                for (final e in _EscolherExercicioTelaState.equipamentos) DropdownMenuItem(value: e, child: Text(e)),
-              ],
-              onChanged: (v) => _equipamento = v,
-            ),
+            if (widget.tipoFixo == null) ...[
+              const SizedBox(height: Espaco.x3),
+              SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(value: 'forca', label: Text('Força')),
+                  ButtonSegment(value: 'cardio', label: Text('Cardio')),
+                  ButtonSegment(value: 'mobilidade', label: Text('Mobilidade')),
+                ],
+                selected: {_tipo},
+                onSelectionChanged: (s) => setState(() => _tipo = s.single),
+              ),
+              const SizedBox(height: Espaco.x3),
+              DropdownButtonFormField<String?>(
+                initialValue: _musculo,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Músculo principal'),
+                items: [
+                  const DropdownMenuItem(value: null, child: Text('Nenhum')),
+                  for (final m in _EscolherExercicioTelaState.musculos) DropdownMenuItem(value: m, child: Text(m)),
+                ],
+                onChanged: (v) => _musculo = v,
+              ),
+              const SizedBox(height: Espaco.x3),
+              DropdownButtonFormField<String?>(
+                initialValue: _equipamento,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Equipamento'),
+                items: [
+                  const DropdownMenuItem(value: null, child: Text('Nenhum')),
+                  for (final e in _EscolherExercicioTelaState.equipamentos) DropdownMenuItem(value: e, child: Text(e)),
+                ],
+                onChanged: (v) => _equipamento = v,
+              ),
+            ],
           ]),
         ),
         actions: [

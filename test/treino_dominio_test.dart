@@ -66,4 +66,20 @@ void main() {
     expect(erroCardio(24 * 3600 + 1, null), isNotNull);
     expect(erroCardio(null, -1), isNotNull);
   });
+
+  test('tipo do treino no Health Connect: força, atividade do app ou outro', () {
+    const forca = SerieDados(cargaKg: 60, repeticoes: 8);
+    const hora = SerieDados(duracaoS: 3600);
+    expect(tipoTreinoHc([('fed:Squat', forca), ('atividade:judo', hora)]), 'STRENGTH_TRAINING');
+    expect(tipoTreinoHc([('atividade:judo', hora)]), 'MARTIAL_ARTS');
+    expect(tipoTreinoHc([('atividade:natacao', hora), ('atividade:natacao', hora)]), 'SWIMMING_POOL');
+    expect(tipoTreinoHc([('atividade:academia', hora)]), 'STRENGTH_TRAINING');
+    // Duas atividades, atividade própria, chave que saiu da lista e série não feita.
+    expect(tipoTreinoHc([('atividade:judo', hora), ('atividade:tenis', hora)]), 'OTHER');
+    expect(tipoTreinoHc([('3f2a-uuid', hora)]), 'OTHER');
+    expect(tipoTreinoHc([('atividade:sumiu', hora)]), 'OTHER');
+    expect(tipoTreinoHc([('atividade:judo', const SerieDados(duracaoS: 3600, concluida: false))]), 'OTHER');
+    expect([porTempo('cardio'), porTempo('atividade'), porTempo('forca'), porTempo('mobilidade')],
+        [true, true, false, false]);
+  });
 }

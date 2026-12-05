@@ -4,6 +4,7 @@ import 'package:escalada/dados/banco.dart';
 import 'package:escalada/dados/diario.dart';
 import 'package:escalada/dados/habitos.dart';
 import 'package:escalada/dados/treinos.dart';
+import 'package:escalada/dominio/treino.dart' show atividadesPadrao;
 import 'package:escalada/saude/health_connect.dart';
 import 'package:escalada/util/ids.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -129,5 +130,11 @@ void main() {
     expect(tipoDeRefeicaoHc('cafe'), MealType.BREAKFAST);
     expect(tipoDeRefeicaoHc('ceia'), MealType.SNACK);
     expect(tipoDeRefeicaoHc('outra'), MealType.UNKNOWN);
+  });
+
+  test('toda atividade do app tem tipo de treino válido no plugin', () {
+    for (final a in atividadesPadrao.values) {
+      expect(HealthWorkoutActivityType.values.byName(a.tipoHc).name, a.tipoHc);
+    }
   });
 }

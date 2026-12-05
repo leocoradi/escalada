@@ -19,6 +19,8 @@ class SessaoResumo {
   final List<Serie> series;
   double get volume => volumeKg(series.map(dadosDaSerie));
   int get seriesFeitas => series.map(dadosDaSerie).where((s) => s.conta || s.contaCardio).length;
+  /// Sessão com alguma série de força feita (as outras são só por tempo).
+  bool get temForca => series.map(dadosDaSerie).any((s) => s.conta);
   String get cardio => resumoCardio(series.map(dadosDaSerie));
 }
 
@@ -40,9 +42,11 @@ class Treinos {
   // ---------- Exercícios ----------
 
   /// Busca por nome (o dado pelo usuário e o original), músculo e equipamento;
-  /// filtros opcionais por músculo primário e equipamento. Ocultos ficam fora.
-  Future<List<Exercicio>> buscar(String texto, {String? musculo, String? equipamento, int limite = 60}) {
+  /// filtros opcionais por músculo primário, equipamento e tipo. Ocultos ficam fora.
+  Future<List<Exercicio>> buscar(String texto,
+      {String? musculo, String? equipamento, String? tipo, int limite = 60}) {
     final q = db.select(db.exercicios)..where((e) => e.excluidoEm.isNull() & e.oculto.not());
+    if (tipo != null) q.where((e) => e.tipo.equals(tipo));
     for (final p in normalizar(texto).split(RegExp(r'\s+')).where((p) => p.isNotEmpty)) {
       final esc = p.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');
       q.where((e) => e.termosBusca.like('%$esc%', escapeChar: r'\'));
@@ -53,9 +57,10 @@ class Treinos {
     if (equipamento != null) q.where((e) => e.equipamento.equals(equipamento));
     q
       ..orderBy([
-        // Próprios primeiro, depois nomes curtos (o básico antes das variações).
+        // Próprios primeiro, depois nomes curtos (o básico antes das variações);
+        // a lista curta de atividades vai em ordem alfabética.
         (e) => OrderingTerm.desc(e.origem.equals('usuario')),
-        (e) => OrderingTerm.asc(e.nome.length),
+        if (tipo != 'atividade') (e) => OrderingTerm.asc(e.nome.length),
         (e) => OrderingTerm.asc(e.nome),
       ])
       ..limit(limite);
@@ -73,7 +78,7 @@ class Treinos {
   }) async {
     nome = nome.trim();
     if (nome.isEmpty) throw ArgumentError('Informe o nome.');
-    if (!const ['forca', 'cardio', 'mobilidade'].contains(tipo)) throw ArgumentError('Tipo inválido.');
+    if (!const ['forca', 'cardio', 'mobilidade', 'atividade'].contains(tipo)) throw ArgumentError('Tipo inválido.');
     final agora = DateTime.now().toUtc();
     final id = novoId();
     await db.into(db.exercicios).insert(ExerciciosCompanion.insert(
@@ -351,6 +356,63 @@ class Treinos {
       recordes: rec,
     );
   }
+
+  /// Esporte ou atividade já feita (ex.: 1 h de judô): sessão finalizada com
+  /// uma série concluída de [duracaoS] e, se houver, [distanciaM] (doc 09, regra 12).
+  Future<String> registrarAtividade({
+    required Exercicio atividade,
+    required DateTime inicio,
+    required int duracaoS,
+    double? distanciaM,
+    DateTime? agora,
+  }) {
+    if (duracaoS <= 0) throw ArgumentError('Informe a duração.');
+    final erro = erroCardio(duracaoS, distanciaM);
+    if (erro != null) throw ArgumentError(erro);
+    final ini = inicio.toUtc(), fim = ini.add(Duration(seconds: duracaoS));
+    // Um minuto de folga para o relógio do campo de hora, que não tem segundos.
+    if (fim.isAfter((agora ?? DateTime.now()).toUtc().add(const Duration(minutes: 1)))) {
+      throw ArgumentError('A atividade termina no futuro. Confira o dia, o início e a duração.');
+    }
+    return db.transaction(() async {
+      final t = (agora ?? DateTime.now()).toUtc();
+      final id = novoId();
+      await db.into(db.sessoesTreino).insert(SessoesTreinoCompanion.insert(
+            id: id,
+            criadoEm: t,
+            atualizadoEm: t,
+            nome: atividade.nome,
+            inicio: ini,
+            fim: Value(fim),
+            dataLocal: dataLocal(ini),
+            fuso: fusoAtual(),
+          ));
+      await db.into(db.series).insert(SeriesCompanion.insert(
+            id: novoId(),
+            criadoEm: t,
+            atualizadoEm: t,
+            sessaoId: id,
+            exercicioId: atividade.id,
+            ordem: 0,
+            concluida: const Value(true),
+            duracaoS: Value(duracaoS),
+            distanciaM: Value(distanciaM == null || distanciaM == 0 ? null : distanciaM),
+          ));
+      await db.marcarPendenteHc('sessao_treino', id);
+      return id;
+    });
+  }
+
+  /// Exclui ou restaura uma sessão do histórico; o Health Connect acompanha.
+  Future<void> excluirSessao(SessaoTreino s, {bool restaurar = false}) => db.transaction(() async {
+        final agora = DateTime.now().toUtc();
+        await (db.update(db.sessoesTreino)..where((t) => t.id.equals(s.id))).write(SessoesTreinoCompanion(
+          excluidoEm: Value(restaurar ? null : agora),
+          atualizadoEm: Value(agora),
+          versao: Value(s.versao + (restaurar ? 2 : 1)),
+        ));
+        await db.marcarPendenteHc('sessao_treino', s.id);
+      });
 
   /// Descarta a sessão em andamento (exclusão lógica).
   Future<void> descartar(String sessaoId) =>
