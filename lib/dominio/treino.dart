@@ -19,6 +19,45 @@ class SerieDados {
   bool get contaCardio => tipo == 'trabalho' && concluida && ((duracaoS ?? 0) > 0 || (distanciaM ?? 0) > 0);
 }
 
+/// Esportes e atividades registrados por tempo (fase 2), semeados no catálogo
+/// com id `atividade:<chave>`. `tipoHc` é o nome em HealthWorkoutActivityType
+/// do plugin health; atividade criada pelo usuário vai como OTHER.
+const atividadesPadrao = <String, ({String nome, String tipoHc})>{
+  'academia': (nome: 'Academia', tipoHc: 'STRENGTH_TRAINING'),
+  'judo': (nome: 'Judô', tipoHc: 'MARTIAL_ARTS'),
+  'jiu_jitsu': (nome: 'Jiu-jítsu', tipoHc: 'MARTIAL_ARTS'),
+  'muay_thai': (nome: 'Muay thai', tipoHc: 'MARTIAL_ARTS'),
+  'boxe': (nome: 'Boxe', tipoHc: 'BOXING'),
+  'natacao': (nome: 'Natação', tipoHc: 'SWIMMING_POOL'),
+  'tenis': (nome: 'Tênis', tipoHc: 'TENNIS'),
+  'futebol': (nome: 'Futebol', tipoHc: 'SOCCER'),
+  'volei': (nome: 'Vôlei', tipoHc: 'VOLLEYBALL'),
+  'basquete': (nome: 'Basquete', tipoHc: 'BASKETBALL'),
+  'corrida': (nome: 'Corrida', tipoHc: 'RUNNING'),
+  'caminhada': (nome: 'Caminhada', tipoHc: 'WALKING'),
+  'ciclismo': (nome: 'Ciclismo', tipoHc: 'BIKING'),
+  'trilha': (nome: 'Trilha', tipoHc: 'HIKING'),
+  'escalada': (nome: 'Escalada', tipoHc: 'ROCK_CLIMBING'),
+  'funcional': (nome: 'Funcional', tipoHc: 'HIGH_INTENSITY_INTERVAL_TRAINING'),
+  'yoga': (nome: 'Yoga', tipoHc: 'YOGA'),
+  'pilates': (nome: 'Pilates', tipoHc: 'PILATES'),
+  'danca': (nome: 'Dança', tipoHc: 'DANCING'),
+  'surfe': (nome: 'Surfe', tipoHc: 'SURFING'),
+};
+
+/// Exercício registrado por duração e distância, sem carga nem repetições.
+bool porTempo(String tipoExercicio) => tipoExercicio == 'cardio' || tipoExercicio == 'atividade';
+
+/// Tipo de treino no Health Connect: com série de força, treino de força;
+/// só por tempo e de uma atividade do app, o tipo dela; senão, OTHER.
+/// [series]: id do exercício e dados de cada série da sessão.
+String tipoTreinoHc(Iterable<(String exercicioId, SerieDados serie)> series) {
+  if (series.any((x) => x.$2.conta)) return 'STRENGTH_TRAINING';
+  final ids = {for (final (id, s) in series) if (s.contaCardio) id};
+  if (ids.length != 1 || !ids.single.startsWith('atividade:')) return 'OTHER';
+  return atividadesPadrao[ids.single.substring('atividade:'.length)]?.tipoHc ?? 'OTHER';
+}
+
 /// Cardio: até 24 h por série e até 1.000 km (acima disso é erro de digitação).
 const limitesCardio = (duracaoMaxS: 24 * 3600, distanciaMaxM: 1000000.0);
 
