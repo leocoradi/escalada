@@ -186,8 +186,9 @@ void avisar(BuildContext context, String texto, {VoidCallback? desfazer}) {
 }
 
 /// Vidro (doc 14, seção 6): só nas barras que flutuam sobre o conteúdo, a
-/// cápsula das abas e o topo das cinco abas. Desfoque, superfície a 85% e um
-/// fio na borda; com alto contraste ligado no Android, fica sólido.
+/// cápsula das abas e o topo das cinco abas. Desfoque, superfície a 85%,
+/// fio em degradê e reflexo na cápsula, fio do acento embaixo do topo; com
+/// alto contraste ligado no Android, fica sólido.
 class Vidro extends StatelessWidget {
   const Vidro({super.key, this.capsula = false, this.child});
 
@@ -200,11 +201,15 @@ class Vidro extends StatelessWidget {
   Widget build(BuildContext context) {
     final cores = Theme.of(context).colorScheme;
     final solido = MediaQuery.highContrastOf(context);
-    final fio = BorderSide(color: cores.outlineVariant.withValues(alpha: solido ? 1 : .6));
     // Raio 28 numa barra de 64: quase cápsula, sem a curva cortar o rótulo das pontas.
-    final forma = capsula
-        ? RoundedRectangleBorder(borderRadius: const BorderRadius.all(Radius.circular(28)), side: fio)
-        : Border(bottom: fio);
+    const raio = BorderRadius.all(Radius.circular(28));
+    final ShapeBorder forma = solido
+        ? (capsula
+            ? RoundedRectangleBorder(borderRadius: raio, side: BorderSide(color: cores.outlineVariant))
+            : Border(bottom: BorderSide(color: cores.outlineVariant)))
+        : (capsula
+            ? BordaDeVidro(borderRadius: raio, aresta: arestaVidro(cores), reflexo: reflexoPainel)
+            : Border(bottom: BorderSide(color: cores.primary.withValues(alpha: .35))));
     final fundo = DecoratedBox(
       decoration: ShapeDecoration(
           color: solido ? cores.surfaceContainer : cores.surfaceContainer.withValues(alpha: alfaVidro), shape: forma),

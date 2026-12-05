@@ -133,7 +133,7 @@ Cada assunto tem um documento dono; os outros só apontam para ele. Índice com 
 | [14 · Diretrizes de código e design](docs/14-diretrizes-de-codigo-e-design.md) | Método ponytail e regras de interface em Material 3 |
 | [15 · Build, assinatura e instalação](docs/15-build-e-assinatura.md) | Chave, segredos, instalação, atualização e roteiro de teste |
 | [dados/README.md](dados/README.md) | Origem e regras da base de alimentos, pratos e receitas |
-| [brand/final/LEIA-ME.md](brand/final/LEIA-ME.md) e [manual da marca](brand/manual/manual-da-marca.html) | Ícone, logotipo, cores e fontes |
+| [brand/final/LEIA-ME.md](brand/final/LEIA-ME.md) e [manual da marca](brand/manual/manual-da-marca.html) | Ícone, logotipo e fontes; as cores do app mudaram para amarelo e preto em 05/12/2026 ([03](docs/03-ux-ui.md), [`lib/tema.dart`](lib/tema.dart)) |
 
 ## Privacidade
 
