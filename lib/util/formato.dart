@@ -23,9 +23,14 @@ String decimal(double v, {int casas = 1}) =>
 String sinalDecimal(double v) => '${v < 0 ? '−' : '+'}${decimal(v.abs())}';
 
 /// Lê número digitado com vírgula ou ponto decimal ("82,4", "82.4", " 82 ").
+/// Ponto seguido de grupos de 3 dígitos é separador de milhar, como o app
+/// mostra: "2.800" → 2800 e "1.250,5" → 1250,5; "2.5" continua 2,5.
 /// Devolve null se não for um número.
-double? lerDecimal(String texto) =>
-    double.tryParse(texto.trim().replaceAll(',', '.'));
+double? lerDecimal(String texto) {
+  var t = texto.trim();
+  if (RegExp(r'^-?\d{1,3}(\.\d{3})+(,\d+)?$').hasMatch(t)) t = t.replaceAll('.', '');
+  return double.tryParse(t.replaceAll(',', '.'));
+}
 
 /// Duração digitada, em minutos: "7:30", "7h30", "7h", "7,5" (horas) ou
 /// "45 min". Devolve null se não entender ou se for negativa.
