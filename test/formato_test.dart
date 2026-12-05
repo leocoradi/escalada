@@ -10,6 +10,13 @@ void main() {
     expect(lerDecimal(''), isNull);
     expect(lerDecimal('8,2,4'), isNull);
     expect(lerDecimal('abc'), isNull);
+    // Milhar como o app mostra (meta de 2.800 kcal).
+    expect(lerDecimal('2.800'), 2800);
+    expect(lerDecimal('1.250,5'), 1250.5);
+    expect(lerDecimal('12.345.678'), 12345678);
+    expect(lerDecimal('2.5'), 2.5);
+    expect(lerDecimal('2.50'), 2.5);
+    expect(lerDecimal('1.2345'), 1.2345);
   });
 
   test('decimal usa vírgula e arredonda', () {

@@ -184,8 +184,10 @@ void avisar(BuildContext context, String texto, {VoidCallback? desfazer}) {
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
       content: Text(texto),
-      // "Desfazer" por 5 s (doc 06).
+      // "Desfazer" por 5 s (doc 06). No Flutter 3.50 um aviso com ação
+      // fica na tela até o toque, a menos que `persist` seja falso.
       duration: const Duration(seconds: 5),
+      persist: false,
       action: desfazer == null ? null : SnackBarAction(label: 'Desfazer', onPressed: desfazer),
     ));
 }
