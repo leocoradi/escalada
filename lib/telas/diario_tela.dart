@@ -55,16 +55,32 @@ class DiarioTela extends StatelessWidget {
               return ListView(
                 padding: EdgeInsets.fromLTRB(Espaco.x4, MediaQuery.paddingOf(context).top, Espaco.x4, Espaco.folgaBotao + MediaQuery.paddingOf(context).bottom), // folga das barras de vidro e do botão
                 children: [
-                  Center(child: SeletorDeDia(dia: dia)),
-                  BarrasDoDia(total: total, meta: metaDoDia(metas.data ?? const [], dataLocal(d))),
-                  if (s.hasData && refeicoes.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: Espaco.x4),
-                      child: Text('Nada registrado neste dia. Use o + de uma refeição ou o '
-                          'botão Adicionar; a refeição sugerida segue a hora.'),
+                  // Cartões de vidro: o fundo marmorizado não leva texto pequeno.
+                  CartaoVidro(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(Espaco.x4, 0, Espaco.x4, Espaco.x4),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        Center(child: SeletorDeDia(dia: dia)),
+                        BarrasDoDia(total: total, meta: metaDoDia(metas.data ?? const [], dataLocal(d))),
+                        if (s.hasData && refeicoes.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.only(top: Espaco.x4),
+                            child: Text('Nada registrado neste dia. Use o + de uma refeição ou o '
+                                'botão Adicionar; a refeição sugerida segue a hora.'),
+                          ),
+                      ]),
                     ),
+                  ),
                   for (final tipo in tiposRefeicao)
-                    _Refeicao(db: db, dia: d, tipo: tipo, r: porTipo[tipo]),
+                    Padding(
+                      padding: const EdgeInsets.only(top: Espaco.x3),
+                      child: CartaoVidro(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: Espaco.x4),
+                          child: _Refeicao(db: db, dia: d, tipo: tipo, r: porTipo[tipo]),
+                        ),
+                      ),
+                    ),
                 ],
               );
             },

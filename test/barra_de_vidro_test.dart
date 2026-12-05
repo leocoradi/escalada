@@ -29,7 +29,7 @@ Color atraves(ReceitaVidro vidro, Color atras) {
 /// escuro (no claro): é onde o texto fica com menos contraste.
 Future<Color> pontoMaisDificil(ColorScheme c, Size tela) async {
   final gravador = PictureRecorder();
-  PintorFundo(c).paint(Canvas(gravador), tela);
+  PintorFundo(c, await marmoreDoFundo()).paint(Canvas(gravador), tela);
   final imagem = await gravador.endRecording().toImage(tela.width.toInt(), tela.height.toInt());
   final bytes = (await imagem.toByteData(format: ImageByteFormat.rawRgba))!;
   imagem.dispose();
@@ -61,13 +61,15 @@ void main() {
     }
   });
 
-  test('texto passa de 4,5:1 no fundo, nos cartões, nas folhas e no botão principal, nos dois temas', () {
+  // Texto pequeno nunca fica direto no fundo (test/texto_sobre_vidro_test.dart):
+  // lá só ficam títulos grandes, que pedem 3:1. No vidro, 4,5:1.
+  test('título passa de 3:1 no fundo; texto passa de 4,5:1 nos cartões, campos, folhas e botão, nos dois temas', () {
     for (final tema in temas) {
       final c = tema.colorScheme;
       final textos = {'onSurface': c.onSurface, 'onSurfaceVariant': c.onSurfaceVariant, 'primary': c.primary};
-      // Texto direto no fundo, num cartão de vidro e num campo.
       for (final f in fundos[c.brightness]!) {
-        for (final sob in [f, atraves(vidroCartao(c), f), Color.alphaBlend(corPainel(c), f)]) {
+        expect(contraste(c.onSurface, f), greaterThanOrEqualTo(3), reason: '${c.brightness} título sobre $f');
+        for (final sob in [atraves(vidroCartao(c), f), Color.alphaBlend(corPainel(c), f)]) {
           textos.forEach((n, t) => expect(contraste(t, sob), greaterThanOrEqualTo(4.5), reason: '${c.brightness} $n sobre $sob'));
         }
       }

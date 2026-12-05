@@ -7,6 +7,7 @@ import '../dominio/nutricao.dart' show formatarInteiro;
 import '../util/formato.dart';
 import 'progresso_graficos.dart';
 import '../tema.dart';
+import 'comum.dart';
 
 String valorMedida(Medida m) => '${decimal(m.valor)} ${m.unidade}';
 
@@ -169,7 +170,7 @@ class MedidaTela extends StatelessWidget {
         icon: const Icon(TablerIcons.plus),
         label: const Text('Registrar'),
       ),
-      body: StreamBuilder<List<Medida>>(
+      body: LaminaDeVidro(child: StreamBuilder<List<Medida>>(
         stream: RepositorioMedidas(db).observar(tipo),
         builder: (context, snap) {
           final lista = snap.data ?? const <Medida>[];
@@ -207,7 +208,7 @@ class MedidaTela extends StatelessWidget {
             ],
           );
         },
-      ),
+      )),
     );
   }
 }

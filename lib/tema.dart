@@ -1,4 +1,7 @@
+import 'dart:ui' as ui show Image, instantiateImageCodec;
 import 'dart:ui' show ImageFilter;
+
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 
 /// Paleta (tokens primitivos): as cores do manual da marca v1.1
@@ -207,8 +210,8 @@ ReceitaVidro vidroBarra(ColorScheme c) => c.brightness == Brightness.dark
 /// Cartões: atrás deles só passa o fundo, já limitado pelo teste de
 /// contraste, então o brilho fica inteiro e só a saturação sobe.
 ReceitaVidro vidroCartao(ColorScheme c) => c.brightness == Brightness.dark
-    ? ReceitaVidro(desfoque: 12, saturacao: 1.6, tinta: c.surfaceContainerLow.withValues(alpha: .5), reflexo: .05)
-    : ReceitaVidro(desfoque: 12, saturacao: 1.4, tinta: c.surfaceContainerLowest.withValues(alpha: .5), reflexo: .35);
+    ? ReceitaVidro(desfoque: 12, saturacao: 1.6, escala: .36, piso: 8, tinta: c.surfaceContainerLow.withValues(alpha: .4), reflexo: .05)
+    : ReceitaVidro(desfoque: 12, saturacao: 1.4, escala: .6, piso: 100, tinta: c.surfaceContainerLowest.withValues(alpha: .4), reflexo: .35);
 
 /// Sombra que o vidro projeta no fundo, pintada só do lado de fora da forma
 /// (por dentro ela escureceria o que se vê através do vidro).
@@ -340,36 +343,48 @@ class SombraDeFora extends CustomPainter {
 
 /// Manchas de luz do fundo: cor (no pico), centro em fração da tela e raio
 /// em fração da largura. Louro no alto à esquerda e embaixo, um azul frio
-/// (a cor da gordura no manual) à direita. A força é o máximo que mantém
-/// 4,5:1 no texto cinza e no acento sobre o ponto mais claro (no escuro) ou
-/// mais escuro (no claro) do fundo pintado (test/barra_de_vidro_test.dart).
+/// (a cor da gordura no manual) à direita. O texto pequeno nunca fica direto
+/// sobre o fundo (fica em vidro), então as manchas podem ser fortes; os
+/// títulos grandes que ficam sobre ele passam de 3:1 no ponto mais difícil
+/// (test/barra_de_vidro_test.dart).
 List<(Color, Offset, double)> manchasDoFundo(ColorScheme c) {
   final escuro = c.brightness == Brightness.dark;
   const azul = Color(0xFF7FA3B8);
   return [
-    (Cores.louro.withValues(alpha: escuro ? .22 : .2), const Offset(.05, .1), 1.0),
-    (azul.withValues(alpha: escuro ? .18 : .14), const Offset(1, .5), .9),
-    (Cores.louro.withValues(alpha: escuro ? .16 : .16), const Offset(.1, .95), .8),
+    (Cores.louro.withValues(alpha: escuro ? .45 : .4), const Offset(.05, .1), 1.0),
+    (azul.withValues(alpha: escuro ? .35 : .3), const Offset(1, .5), .9),
+    (Cores.louro.withValues(alpha: escuro ? .35 : .35), const Offset(.1, .95), .8),
   ];
 }
 
-/// Veios de mármore: linhas finas que cruzam o fundo. Fora do vidro ficam
-/// nítidas; atrás dele, desfocadas: é o que mostra que o vidro é vidro.
-Color corDosVeios(ColorScheme c) =>
-    c.brightness == Brightness.dark ? Cores.marmore.withValues(alpha: .08) : Cores.veio.withValues(alpha: .16);
+/// Cor do mármore: a textura (assets/fundo/marmore.png, gerada por
+/// tool/marmore/gerar_marmore.py) só tem alfa, e o tema dá a cor. No escuro,
+/// veios de mármore claro sobre o basalto; no claro, veios grafite.
+Color corDoMarmore(ColorScheme c) =>
+    c.brightness == Brightness.dark ? Cores.marmore.withValues(alpha: .26) : Cores.grafite.withValues(alpha: .22);
 
-/// Pinta o fundo: a cor de base, as manchas e os veios. Público para o teste
-/// de contraste pintar o fundo de verdade e achar o ponto mais difícil.
+/// Textura do mármore, carregada uma vez e dividida por todas as rotas.
+Future<ui.Image> marmoreDoFundo() => _marmore ??= rootBundle
+    .load('assets/fundo/marmore.png')
+    .then((dados) => ui.instantiateImageCodec(dados.buffer.asUint8List()))
+    .then((codec) => codec.getNextFrame())
+    .then((quadro) => quadro.image);
+Future<ui.Image>? _marmore;
+
+/// Pinta o fundo: a cor de base, as manchas e o mármore por cima. Público
+/// para o teste de contraste pintar o fundo de verdade e achar o ponto mais
+/// difícil.
 class PintorFundo extends CustomPainter {
-  const PintorFundo(this.cores);
+  const PintorFundo(this.cores, this.marmore);
   final ColorScheme cores;
+  final ui.Image? marmore;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final (w, h) = (size.width, size.height);
-    canvas.drawRect(Offset.zero & size, Paint()..color = cores.surface);
+    final tela = Offset.zero & size;
+    canvas.drawRect(tela, Paint()..color = cores.surface);
     for (final (cor, centro, raio) in manchasDoFundo(cores)) {
-      final area = Rect.fromCircle(center: Offset(centro.dx * w, centro.dy * h), radius: raio * w);
+      final area = Rect.fromCircle(center: Offset(centro.dx * size.width, centro.dy * size.height), radius: raio * size.width);
       canvas.drawRect(
           area,
           Paint()
@@ -377,31 +392,24 @@ class PintorFundo extends CustomPainter {
                 stops: const [0, .45, 1],
                 colors: [cor, cor.withValues(alpha: cor.a * .5), cor.withValues(alpha: 0)]).createShader(area));
     }
-    final veio = Paint()
-      ..style = PaintingStyle.stroke
-      ..color = corDosVeios(cores);
-    Offset p(double x, double y) => Offset(x * w, y * h);
-    for (final (espessura, pontos) in [
-      (1.6, [p(-.1, .3), p(.3, .2), p(.5, .45), p(1.1, .34)]),
-      (1.0, [p(.42, .36), p(.55, .5), p(.6, .58), p(.8, .62)]),
-      (1.4, [p(-.1, .72), p(.35, .62), p(.62, .84), p(1.1, .7)]),
-      (.8, [p(.6, -.05), p(.7, .12), p(.95, .14), p(1.1, .26)]),
-    ]) {
-      canvas.drawPath(
-          Path()
-            ..moveTo(pontos[0].dx, pontos[0].dy)
-            ..cubicTo(pontos[1].dx, pontos[1].dy, pontos[2].dx, pontos[2].dy, pontos[3].dx, pontos[3].dy),
-          veio..strokeWidth = espessura);
+    if (marmore != null) {
+      paintImage(
+          canvas: canvas,
+          rect: tela,
+          image: marmore!,
+          fit: BoxFit.cover,
+          filterQuality: FilterQuality.medium,
+          colorFilter: ColorFilter.mode(corDoMarmore(cores), BlendMode.srcIn));
     }
   }
 
   @override
-  bool shouldRepaint(PintorFundo old) => old.cores != cores;
+  bool shouldRepaint(PintorFundo old) => old.cores != cores || old.marmore != marmore;
 }
 
-/// Fundo com profundidade atrás de toda tela (entra pela transição de página
-/// do tema). Sem ele o vidro fica igual a uma superfície lisa. Pintado uma vez
-/// numa camada própria: a rolagem não o repinta. O `BackdropGroup` deixa os
+/// Fundo marmorizado atrás de toda tela (entra pela transição de página do
+/// tema). Sem ele o vidro fica igual a uma superfície lisa. Pintado numa
+/// camada própria: a rolagem não o repinta. O `BackdropGroup` deixa os
 /// cartões da página dividirem uma só captura do fundo para o desfoque. Com
 /// alto contraste ligado no Android, fica só a cor de base.
 class FundoEscalada extends StatefulWidget {
@@ -414,13 +422,22 @@ class FundoEscalada extends StatefulWidget {
 
 class _FundoEscaladaState extends State<FundoEscalada> {
   final _grupo = BackdropKey();
+  ui.Image? _imagem;
+
+  @override
+  void initState() {
+    super.initState();
+    marmoreDoFundo().then((i) {
+      if (mounted) setState(() => _imagem = i);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     if (MediaQuery.highContrastOf(context)) return ColoredBox(color: c.surface, child: widget.child);
     return CustomPaint(
-        painter: PintorFundo(c),
+        painter: PintorFundo(c, _imagem),
         isComplex: true,
         child: RepaintBoundary(child: BackdropGroup(backdropKey: _grupo, child: widget.child)));
   }
@@ -476,6 +493,11 @@ ThemeData _tema(ColorScheme cores, CoresMacros macros) {
         OutlinedButtonThemeData(style: OutlinedButton.styleFrom(minimumSize: botao, backgroundColor: painel)),
     // Botão principal em vidro tingido do acento, com reflexo forte (brilho
     // de verniz) e o fio na aresta; raio 28 vira cápsula na altura de 56.
+    // Segmentos com fundo de vidro: o texto não fica solto no mármore.
+    segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+            backgroundColor: WidgetStateProperty.resolveWith(
+                (s) => s.contains(WidgetState.selected) ? cores.secondaryContainer : painel))),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: cores.primary.withValues(alpha: .94),
         foregroundColor: cores.onPrimary,

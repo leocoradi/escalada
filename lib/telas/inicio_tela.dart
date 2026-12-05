@@ -395,7 +395,7 @@ class _AjustesTela extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Ajustes')),
-        body: StreamBuilder(
+        body: LaminaDeVidro(child: StreamBuilder(
           stream: RepositorioMetas(db).observar(),
           builder: (context, s) {
             final atual = metaDoDia(s.data ?? const [], dataLocal(DateTime.now()));
@@ -468,6 +468,6 @@ class _AjustesTela extends StatelessWidget {
               ),
             ]);
           },
-        ),
+        )),
       );
 }

@@ -98,7 +98,7 @@ class _CodigoBarrasTelaState extends State<CodigoBarrasTela> {
                 preferredSize: Size.fromHeight(4),
                 child: LinearProgressIndicator(semanticsLabel: 'Consultando')),
       ),
-      body: ListView(
+      body: LaminaDeVidro(child: ListView(
         padding: const EdgeInsets.all(Espaco.x4),
         children: [
           ClipRRect(
@@ -168,7 +168,7 @@ class _CodigoBarrasTelaState extends State<CodigoBarrasTela> {
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 }

@@ -99,7 +99,7 @@ class _MetaTelaState extends State<MetaTela> {
         );
     return Scaffold(
       appBar: AppBar(title: const Text('Meta diária')),
-      body: ListView(
+      body: LaminaDeVidro(child: ListView(
         padding: const EdgeInsets.all(Espaco.x4),
         children: [
           FilledButton.tonalIcon(
@@ -148,7 +148,7 @@ class _MetaTelaState extends State<MetaTela> {
           const SizedBox(height: Espaco.x4),
           FilledButton(onPressed: _salvar, child: const Text('Salvar meta')),
         ],
-      ),
+      )),
     );
   }
 }

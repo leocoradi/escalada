@@ -248,6 +248,11 @@ class CartaoVidro extends StatelessWidget {
   Widget build(BuildContext context) {
     final cores = Theme.of(context).colorScheme;
     const raio = BorderRadius.all(Radius.circular(Raio.cartao));
+    // Dentro de outro vidro (uma lâmina): cartão translúcido sem desfoque,
+    // porque vidro desfocado sobre vidro desfocado pesa e embaralha.
+    if (context.dependOnInheritedWidgetOfExactType<_DentroDoVidro>() != null) {
+      return Card(margin: margin, clipBehavior: clipBehavior, color: corPainel(cores), child: child);
+    }
     if (MediaQuery.highContrastOf(context)) {
       return Card(
           margin: margin,
@@ -267,11 +272,36 @@ class CartaoVidro extends StatelessWidget {
             filter: receita.filtro,
             child: DecoratedBox(
               decoration: BoxDecoration(gradient: receita.tintaComReflexo),
-              child: Card(clipBehavior: clipBehavior, child: child),
+              child: Card(clipBehavior: clipBehavior, child: _DentroDoVidro(child: child)),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+class _DentroDoVidro extends InheritedWidget {
+  const _DentroDoVidro({required super.child});
+  @override
+  bool updateShouldNotify(_DentroDoVidro old) => false;
+}
+
+/// Lâmina de vidro (doc 14, seção 6): o corpo inteiro de uma tela de
+/// formulário, lista ou texto sobre um só cartão de vidro, a 8 dp do fundo
+/// marmorizado. O texto pequeno nunca fica direto no fundo, que é vivo demais
+/// para ele (test/texto_sobre_vidro_test.dart). Cartões dentro dela ficam sem
+/// desfoque.
+class LaminaDeVidro extends StatelessWidget {
+  const LaminaDeVidro({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Espaco.x2, 0, Espaco.x2, Espaco.x2),
+          child: CartaoVidro(clipBehavior: Clip.antiAlias, child: child),
+        ),
+      );
 }

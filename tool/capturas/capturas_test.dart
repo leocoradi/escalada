@@ -29,7 +29,10 @@ void main() {
   late Banco db;
   final hoje = DateUtils.dateOnly(DateTime.now());
 
-  setUpAll(carregarFontes);
+  setUpAll(() async {
+    await carregarFontes();
+    await marmoreDoFundo(); // o fundo já sai com o mármore na primeira imagem
+  });
 
   Future<void> abrir(WidgetTester tester, Widget Function() tela,
       {bool escuro = true, Future<void> Function()? preparar}) async {

@@ -25,7 +25,7 @@ class MinhasReceitasTela extends StatelessWidget {
         icon: const Icon(TablerIcons.plus),
         label: const Text('Nova receita'),
       ),
-      body: StreamBuilder(
+      body: LaminaDeVidro(child: StreamBuilder(
         stream: repo.observarMinhas(),
         builder: (context, s) {
           final l = s.data ?? const <Receita>[];
@@ -61,7 +61,7 @@ class MinhasReceitasTela extends StatelessWidget {
               ),
           ]);
         },
-      ),
+      )),
     );
   }
 }
@@ -162,7 +162,7 @@ class _ReceitaTelaState extends State<ReceitaTela> {
         title: Text(widget.editar == null ? 'Nova receita' : 'Editar receita'),
         actions: [TextButton(onPressed: _salvar, child: const Text('Salvar'))],
       ),
-      body: ListView(padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, Espaco.x8), children: [
+      body: LaminaDeVidro(child: ListView(padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, Espaco.x8), children: [
         TextField(controller: _nome, decoration: const InputDecoration(labelText: 'Nome')),
         const SizedBox(height: Espaco.x3),
         Row(children: [
@@ -231,7 +231,7 @@ class _ReceitaTelaState extends State<ReceitaTela> {
             padding: const EdgeInsets.only(top: Espaco.x3),
             child: Text(_erro!, style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error)),
           ),
-      ]),
+      ])),
     );
   }
 }

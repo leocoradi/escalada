@@ -41,6 +41,7 @@ flutter:
     - dados/exercicios.json
     - dados/pratos_app.json
     - dados/receitas_afrodite_calculadas.json
+    - assets/fundo/marmore.png
   fonts:
     - family: Inter
       fonts:

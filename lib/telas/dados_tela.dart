@@ -50,7 +50,7 @@ class _ExportarCsvTelaState extends State<ExportarCsvTela> {
     final t = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Exportar CSV')),
-      body: ListView(padding: const EdgeInsets.all(Espaco.x4), children: [
+      body: LaminaDeVidro(child: ListView(padding: const EdgeInsets.all(Espaco.x4), children: [
         Text('Dados', style: t.titleSmall),
         const SizedBox(height: Espaco.x2),
         SegmentedButton<TipoCsv>(
@@ -86,7 +86,7 @@ class _ExportarCsvTelaState extends State<ExportarCsvTela> {
         ),
         const SizedBox(height: Espaco.x4),
         FilledButton(onPressed: _ocupado ? null : _exportar, child: const Text('Exportar')),
-      ]),
+      ])),
     );
   }
 }
@@ -135,7 +135,7 @@ class _ApagarTudoTelaState extends State<ApagarTudoTela> {
     final cores = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Apagar tudo')),
-      body: ListView(padding: const EdgeInsets.all(Espaco.x4), children: [
+      body: LaminaDeVidro(child: ListView(padding: const EdgeInsets.all(Espaco.x4), children: [
         Text(
           'Apaga deste aparelho o diário, as metas, os treinos, os hábitos, as medidas, as receitas e as '
           'preferências, e a chave que cifra o banco. Não dá para desfazer. Os backups que você salvou '
@@ -165,7 +165,7 @@ class _ApagarTudoTelaState extends State<ApagarTudoTela> {
           onPressed: _ocupado || _confirmacao.text.trim() != ApagarTudoTela.palavra ? null : _apagar,
           child: const Text('Apagar tudo e fechar o app'),
         ),
-      ]),
+      ])),
     );
   }
 }
