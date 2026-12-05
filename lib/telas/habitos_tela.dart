@@ -284,7 +284,7 @@ class CartaoHabitos extends StatelessWidget {
           if (l.isEmpty) return const SizedBox.shrink();
           return Padding(
             padding: const EdgeInsets.only(top: Espaco.x3),
-            child: Card(
+            child: CartaoVidro(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 ListTile(
                   title: Text('Hábitos', style: Theme.of(context).textTheme.titleMedium),
@@ -375,7 +375,7 @@ class HabitosTela extends StatelessWidget {
                       'dentro da meta de calorias e treino. Você define a meta.'),
                 ),
               for (final s in ativos)
-                Card(
+                CartaoVidro(
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
@@ -500,7 +500,7 @@ class _HabitoDetalheTelaState extends State<HabitoDetalheTela> {
                 ),
               ],
             ),
-            body: ListView(
+            body: LaminaDeVidro(child: ListView(
               padding: EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, Espaco.x8 + MediaQuery.paddingOf(context).bottom),
               children: [
                 Text(textoSequencia(s), style: t.titleMedium),
@@ -572,7 +572,7 @@ class _HabitoDetalheTelaState extends State<HabitoDetalheTela> {
                     ]),
                   ),
               ],
-            ),
+            )),
           );
         },
       );
@@ -736,7 +736,7 @@ class _HabitoTelaState extends State<HabitoTela> {
         title: Text(widget.editar == null ? 'Novo hábito' : 'Editar hábito'),
         actions: [TextButton(onPressed: _salvar, child: const Text('Salvar'))],
       ),
-      body: ListView(padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, Espaco.x8), children: [
+      body: LaminaDeVidro(child: ListView(padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, Espaco.x8), children: [
         TextField(controller: _nome, decoration: const InputDecoration(labelText: 'Nome')),
         const SizedBox(height: Espaco.x4),
         Text('Ícone', style: t.titleSmall),
@@ -831,7 +831,7 @@ class _HabitoTelaState extends State<HabitoTela> {
             padding: const EdgeInsets.only(top: Espaco.x3),
             child: Text(_erro!, style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error)),
           ),
-      ]),
+      ])),
     );
   }
 }

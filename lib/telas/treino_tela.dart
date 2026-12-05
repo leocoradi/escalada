@@ -69,7 +69,8 @@ class TreinoTela extends StatelessWidget {
           const SizedBox(height: Espaco.x4),
           Row(children: [
             Expanded(child: Text('Modelos', style: t.titleLarge)),
-            TextButton.icon(
+            // Contornado (com fundo de vidro): texto pequeno não fica solto no mármore.
+            OutlinedButton.icon(
               onPressed: () => Navigator.of(context)
                   .push(MaterialPageRoute<void>(builder: (_) => ModeloTela(db: db))),
               icon: const Icon(TablerIcons.plus),
@@ -82,13 +83,13 @@ class TreinoTela extends StatelessWidget {
               if (estadoDeCarga([s]) case final w?) return w;
               final l = s.data ?? const <ModeloTreino>[];
               if (s.hasData && l.isEmpty) {
-                return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: Espaco.x2),
+                return const CartaoVidro(child: Padding(
+                  padding: EdgeInsets.all(Espaco.x4),
                   child: Text('Crie um modelo com os exercícios que você repete (ex.: Treino A) '
                       'para começar com as séries prontas.'),
-                );
+                ));
               }
-              return Column(children: [
+              return CartaoVidro(child: Padding(padding: const EdgeInsets.symmetric(horizontal: Espaco.x4), child: Column(children: [
                 for (final m in l)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -103,23 +104,24 @@ class TreinoTela extends StatelessWidget {
                           MaterialPageRoute<void>(builder: (_) => ModeloTela(db: db, modelo: m))),
                     ),
                   ),
-              ]);
+              ])));
             },
           ),
           const SizedBox(height: Espaco.x6),
           Text('Histórico', style: t.titleLarge),
+          const SizedBox(height: Espaco.x2),
           StreamBuilder(
             stream: treinos.observarHistorico(),
             builder: (context, s) {
               if (estadoDeCarga([s]) case final w?) return w;
               final l = s.data ?? const <SessaoResumo>[];
               if (s.hasData && l.isEmpty) {
-                return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: Espaco.x2),
+                return const CartaoVidro(child: Padding(
+                  padding: EdgeInsets.all(Espaco.x4),
                   child: Text('Nenhum treino finalizado ainda.'),
-                );
+                ));
               }
-              return Column(children: [
+              return CartaoVidro(child: Padding(padding: const EdgeInsets.symmetric(horizontal: Espaco.x4), child: Column(children: [
                 for (final h in l)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -143,7 +145,7 @@ class TreinoTela extends StatelessWidget {
                       },
                     ),
                   ),
-              ]);
+              ])));
             },
           ),
         ],
@@ -496,22 +498,31 @@ class _SessaoTelaState extends State<SessaoTela> {
           final l = snap.data ?? const <ExercicioNaSessao>[];
           if (snap.hasData && l.isEmpty) {
             return const Padding(
-              padding: EdgeInsets.all(Espaco.x6),
-              child: Text('Toque em "Exercício" para escolher o primeiro.', textAlign: TextAlign.center),
+              padding: EdgeInsets.all(Espaco.x4),
+              child: CartaoVidro(
+                child: Padding(
+                  padding: EdgeInsets.all(Espaco.x6),
+                  child: Text('Toque em "Exercício" para escolher o primeiro.', textAlign: TextAlign.center),
+                ),
+              ),
             );
           }
           // Busca uma vez por exercício a referência da última vez.
           for (final ex in l) {
             _referencia(ex.exercicio);
           }
+          // Um cartão de vidro por exercício: o fundo marmorizado não leva texto pequeno.
           return ListView(
-            padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, Espaco.x4),
+            padding: const EdgeInsets.fromLTRB(Espaco.x2, Espaco.x1, Espaco.x2, Espaco.x4),
             children: [
-              for (final ex in l) ...[
+              for (final ex in l)
                 Padding(
-                  padding: const EdgeInsets.only(top: Espaco.x4),
-                  child: Text(ex.exercicio.nome, style: t.titleMedium),
-                ),
+                  padding: const EdgeInsets.only(top: Espaco.x3),
+                  child: CartaoVidro(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(Espaco.x2, Espaco.x3, Espaco.x2, 0),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text(ex.exercicio.nome, style: t.titleMedium),
                 if ((_ultima[ex.exercicio.id] ?? '').isNotEmpty)
                   Text(_ultima[ex.exercicio.id]!, style: t.bodySmall),
                 for (final (i, s) in ex.series.indexed)
@@ -545,7 +556,10 @@ class _SessaoTelaState extends State<SessaoTela> {
                     label: const Text('Série'),
                   ),
                 ),
-              ],
+                      ]),
+                    ),
+                  ),
+                ),
             ],
           );
         },
@@ -786,7 +800,7 @@ class _EscolherExercicioTelaState extends State<EscolherExercicioTela> {
                 onPressed: _novo),
           ],
         ),
-        body: Column(children: [
+        body: LaminaDeVidro(child: Column(children: [
           Padding(
             padding: EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, widget.soAtividades ? Espaco.x2 : 0),
             child: TextField(
@@ -904,7 +918,7 @@ class _EscolherExercicioTelaState extends State<EscolherExercicioTela> {
               },
             ),
           ),
-        ]),
+        ])),
       );
 }
 
@@ -1097,13 +1111,13 @@ class _ModeloTelaState extends State<ModeloTela> {
             ),
         ],
       ),
-      body: ListView(
+      body: LaminaDeVidro(child: ListView(
         padding: const EdgeInsets.all(Espaco.x4),
         children: [
           TextField(controller: _nome, decoration: const InputDecoration(labelText: 'Nome (ex.: Treino A)')),
           const SizedBox(height: Espaco.x4),
           for (final (n, i) in _itens.indexed)
-            Card(
+            CartaoVidro(
               margin: const EdgeInsets.only(bottom: Espaco.x2),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x2, Espaco.x2),
@@ -1152,7 +1166,7 @@ class _ModeloTelaState extends State<ModeloTela> {
           const SizedBox(height: Espaco.x4),
           FilledButton(onPressed: _salvar, child: const Text('Salvar modelo')),
         ],
-      ),
+      )),
     );
   }
 }

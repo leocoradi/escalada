@@ -170,7 +170,7 @@ class MedidaTela extends StatelessWidget {
         icon: const Icon(TablerIcons.plus),
         label: const Text('Registrar'),
       ),
-      body: StreamBuilder<List<Medida>>(
+      body: LaminaDeVidro(child: StreamBuilder<List<Medida>>(
         stream: RepositorioMedidas(db).observar(tipo),
         builder: (context, snap) {
           if (estadoDeCarga([snap]) case final w?) return w;
@@ -209,7 +209,7 @@ class MedidaTela extends StatelessWidget {
             ],
           );
         },
-      ),
+      )),
     );
   }
 }

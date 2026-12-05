@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../tema.dart';
+import 'comum.dart';
 
 /// Política de privacidade local, exigida pelo Health Connect (doc 05).
 /// O Health Connect abre o app por ela pelo atalho "ViewPermissionUsageActivity".
@@ -9,7 +10,7 @@ class PrivacidadeTela extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Privacidade')),
-        body: const SafeArea(
+        body: LaminaDeVidro(child: const SafeArea(
           child: SingleChildScrollView(
             padding: EdgeInsets.all(Espaco.x4),
             child: Text(
@@ -32,6 +33,6 @@ class PrivacidadeTela extends StatelessWidget {
               'está desligado.',
             ),
           ),
-        ),
+        )),
       );
 }

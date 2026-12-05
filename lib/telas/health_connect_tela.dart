@@ -87,7 +87,7 @@ class _HealthConnectTelaState extends State<HealthConnectTela> {
                 preferredSize: Size.fromHeight(4), child: LinearProgressIndicator(semanticsLabel: 'Processando'))
             : null,
       ),
-      body: ListView(padding: const EdgeInsets.symmetric(vertical: Espaco.x2), children: [
+      body: LaminaDeVidro(child: ListView(padding: const EdgeInsets.symmetric(vertical: Espaco.x2), children: [
         Padding(padding: const EdgeInsets.fromLTRB(Espaco.x4, 0, Espaco.x4, Espaco.x2), child: Text(texto, style: t.bodyLarge)),
         if (_estado == EstadoHc.conectado || _estado == EstadoHc.semPermissao) ...[
           for (final tipo in tiposHc)
@@ -150,7 +150,7 @@ class _HealthConnectTelaState extends State<HealthConnectTela> {
               ),
           ]),
         ),
-      ]),
+      ])),
     );
   }
 }

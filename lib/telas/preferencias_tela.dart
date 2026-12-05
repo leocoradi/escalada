@@ -67,7 +67,7 @@ class PreferenciasTela extends StatelessWidget {
         icon: const Icon(TablerIcons.plus),
         label: const Text('Adicionar'),
       ),
-      body: StreamBuilder(
+      body: LaminaDeVidro(child: StreamBuilder(
         stream: repo.observarPreferencias(),
         builder: (context, s) {
           if (estadoDeCarga([s]) case final w?) return w;
@@ -124,7 +124,7 @@ class PreferenciasTela extends StatelessWidget {
             ),
           );
         },
-      ),
+      )),
     );
   }
 }
