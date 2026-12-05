@@ -47,9 +47,12 @@ class Treinos {
       {String? musculo, String? equipamento, String? tipo, int limite = 60}) {
     final q = db.select(db.exercicios)..where((e) => e.excluidoEm.isNull() & e.oculto.not());
     if (tipo != null) q.where((e) => e.tipo.equals(tipo));
-    for (final p in normalizar(texto).split(RegExp(r'\s+')).where((p) => p.isNotEmpty)) {
-      final esc = p.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');
-      q.where((e) => e.termosBusca.like('%$esc%', escapeChar: r'\'));
+    final palavras = [
+      for (final p in normalizar(texto).split(RegExp(r'\s+')).where((p) => p.isNotEmpty))
+        p.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_'),
+    ];
+    for (final p in palavras) {
+      q.where((e) => e.termosBusca.like('%$p%', escapeChar: r'\'));
     }
     if (musculo != null) {
       q.where((e) => e.musculosPrimarios.like('%$musculo%'));
@@ -60,6 +63,8 @@ class Treinos {
         // Próprios primeiro, depois nomes curtos (o básico antes das variações);
         // a lista curta de atividades vai em ordem alfabética.
         (e) => OrderingTerm.desc(e.origem.equals('usuario')),
+        // termosBusca começa pelo nome: "puxada" põe "Puxada…" antes de "Face pull".
+        if (palavras.isNotEmpty) (e) => OrderingTerm.desc(e.termosBusca.like('${palavras.first}%', escapeChar: r'\')),
         if (tipo != 'atividade') (e) => OrderingTerm.asc(e.nome.length),
         (e) => OrderingTerm.asc(e.nome),
       ])

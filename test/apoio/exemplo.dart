@@ -76,16 +76,6 @@ Future<void> semear(Banco db, DateTime hoje) async {
   await alimentos.definirFavorito((await alimentos.porId('taco:410'))!, true);
 
   final treinos = Treinos(db);
-  for (final (id, nome) in [
-    ('fed:Barbell_Squat', 'Agachamento livre'),
-    ('fed:Barbell_Bench_Press_-_Medium_Grip', 'Supino reto'),
-    ('fed:Bent_Over_Barbell_Row', 'Remada curvada'),
-    ('fed:Standing_Military_Press', 'Desenvolvimento em pé'),
-    ('fed:Barbell_Deadlift', 'Levantamento terra'),
-    ('fed:Pullups', 'Barra fixa'),
-  ]) {
-    await treinos.ajustarExercicio((await treinos.exercicio(id))!, nome: nome);
-  }
   final a = await treinos.salvarModelo(nome: 'Treino A', itens: [
     (exercicioId: 'fed:Barbell_Squat', series: 3, reps: 8, carga: null),
     (exercicioId: 'fed:Barbell_Bench_Press_-_Medium_Grip', series: 3, reps: 8, carga: null),
