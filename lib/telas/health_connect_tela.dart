@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../dados/banco.dart';
 import '../saude/health_connect.dart';
 import 'comum.dart';
+import '../tema.dart';
 
 /// Ajustes > Health Connect (doc 06, "Conectar e ver estado"): estado de
 /// cada tipo, pedir permissões, desligar a escrita de refeições e trocar agora.
@@ -86,8 +87,8 @@ class _HealthConnectTelaState extends State<HealthConnectTela> {
                 preferredSize: Size.fromHeight(4), child: LinearProgressIndicator(semanticsLabel: 'Processando'))
             : null,
       ),
-      body: ListView(padding: const EdgeInsets.symmetric(vertical: 8), children: [
-        Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: Text(texto, style: t.bodyLarge)),
+      body: ListView(padding: const EdgeInsets.symmetric(vertical: Espaco.x2), children: [
+        Padding(padding: const EdgeInsets.fromLTRB(Espaco.x4, 0, Espaco.x4, Espaco.x2), child: Text(texto, style: t.bodyLarge)),
         if (_estado == EstadoHc.conectado || _estado == EstadoHc.semPermissao) ...[
           for (final tipo in tiposHc)
             ListTile(
@@ -99,7 +100,7 @@ class _HealthConnectTelaState extends State<HealthConnectTela> {
               subtitle: Text('${_direcao(tipo.acesso)} · ${_permissoes[tipo.tipo] == true ? 'permitido' : 'sem permissão'}'),
             ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, 0),
             child: Text(
               'Passos e sono só aparecem se outro app gravar no Health Connect. Água, passos e sono entram nos '
               'hábitos com o modelo correspondente. A leitura alcança os últimos 30 dias.',
@@ -120,7 +121,7 @@ class _HealthConnectTelaState extends State<HealthConnectTela> {
             ),
         ],
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(Espaco.x4),
           child: Wrap(spacing: 8, runSpacing: 8, children: [
             if (_estado == EstadoHc.precisaInstalar)
               FilledButton(onPressed: _ocupado ? null : () => _ocupar(hc.instalar), child: const Text('Instalar')),

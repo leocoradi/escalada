@@ -26,9 +26,19 @@ void main() {
       final c = tema.colorScheme;
       final textos = {'onSurface': c.onSurface, 'onSurfaceVariant': c.onSurfaceVariant, 'primary': c.primary};
       for (final f in fundos(c)) {
-        for (final sob in [f, Color.alphaBlend(corPainel(c), f)]) {
+        final cartao = Color.alphaBlend(corPainel(c), f);
+        // O reflexo do alto do cartão passa por cima do texto.
+        for (final sob in [f, cartao, Color.alphaBlend(Colors.white.withValues(alpha: reflexoPainel), cartao)]) {
           textos.forEach((n, t) => expect(contraste(t, sob), greaterThanOrEqualTo(4.5), reason: '${c.brightness} $n sobre $sob'));
         }
+      }
+      // Seleções tonais e o fundo do "Quero" (texto na cor padrão da tela).
+      for (final (t, f) in [
+        (c.onSecondaryContainer, c.secondaryContainer),
+        (c.onPrimaryContainer, c.primaryContainer),
+        (c.onSurface, c.primaryContainer),
+      ]) {
+        expect(contraste(t, f), greaterThanOrEqualTo(4.5), reason: '${c.brightness} $t sobre $f');
       }
       // Folha e botão flutuante podem cair sobre qualquer coisa: preto e branco
       // puros. Folha e diálogo vêm sempre com a película escura (black54) por baixo.
@@ -37,8 +47,10 @@ void main() {
         for (final t in [c.onSurface, c.onSurfaceVariant]) {
           expect(contraste(t, folha), greaterThanOrEqualTo(4.5), reason: '${c.brightness} folha sobre $f');
         }
-        final botao = Color.alphaBlend(tema.floatingActionButtonTheme.backgroundColor!, f);
-        expect(contraste(c.onPrimary, botao), greaterThanOrEqualTo(4.5), reason: '${c.brightness} botão sobre $f');
+        final tinta = Color.alphaBlend(tema.floatingActionButtonTheme.backgroundColor!, f);
+        for (final botao in [tinta, Color.alphaBlend(Colors.white.withValues(alpha: reflexoBotao(c)), tinta)]) {
+          expect(contraste(c.onPrimary, botao), greaterThanOrEqualTo(4.5), reason: '${c.brightness} botão sobre $f');
+        }
       }
     }
   });

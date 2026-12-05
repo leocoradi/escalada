@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../tema.dart';
 
 /// Política de privacidade local, exigida pelo Health Connect (doc 05).
 /// O Health Connect abre o app por ela pelo atalho "ViewPermissionUsageActivity".
@@ -10,7 +11,7 @@ class PrivacidadeTela extends StatelessWidget {
         appBar: AppBar(title: const Text('Privacidade')),
         body: const SafeArea(
           child: SingleChildScrollView(
-            padding: EdgeInsets.all(16),
+            padding: EdgeInsets.all(Espaco.x4),
             child: Text(
               'O Escalada guarda seus dados só neste aparelho, num banco cifrado '
               'com uma chave do Android Keystore. Não há conta, servidor, '

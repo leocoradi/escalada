@@ -7,6 +7,7 @@ import '../dados/medidas.dart';
 import '../dominio/calculo_meta.dart';
 import '../util/formato.dart';
 import '../util/ids.dart';
+import '../tema.dart';
 
 /// Dados do corpo para calcular a meta (doc 07, "Cálculo da meta"). Escolhas
 /// por toque onde a resposta é uma lista curta; número digitado onde precisa
@@ -100,7 +101,7 @@ class _PerfilTelaState extends State<PerfilTela> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     Widget numero(TextEditingController c, String rotulo) => Padding(
-          padding: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.only(top: Espaco.x3),
           child: TextField(
             controller: c,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -108,14 +109,14 @@ class _PerfilTelaState extends State<PerfilTela> {
           ),
         );
     Widget titulo(String s) => Padding(
-          padding: const EdgeInsets.only(top: 24, bottom: 8),
+          padding: const EdgeInsets.only(top: Espaco.x6, bottom: Espaco.x2),
           child: Text(s, style: t.titleMedium),
         );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Seus dados')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, Espaco.x8),
         children: [
           Text('Usados só para calcular a meta. Ficam no aparelho e no backup cifrado.', style: t.bodySmall),
           titulo('Sexo biológico'),
@@ -179,16 +180,16 @@ class _PerfilTelaState extends State<PerfilTela> {
           ],
           if (_objetivo == Objetivo.ganhar)
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: Espaco.x2),
               child: Text('Superávit de 10% sobre o gasto do dia; o alvo é ganhar 0,25 a 0,5% do peso por semana.',
                   style: t.bodySmall),
             ),
           if (_erro != null)
             Padding(
-              padding: const EdgeInsets.only(top: 16),
+              padding: const EdgeInsets.only(top: Espaco.x4),
               child: Text(_erro!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ),
-          const SizedBox(height: 24),
+          const SizedBox(height: Espaco.x6),
           FilledButton(onPressed: _calcular, child: const Text('Calcular meta')),
         ],
       ),

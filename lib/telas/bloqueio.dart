@@ -134,16 +134,16 @@ class _TravaDoAppState extends State<TravaDoApp> with WidgetsBindingObserver {
         type: MaterialType.transparency,
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(Espaco.x6),
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(TablerIcons.lock, size: 48, color: t.colorScheme.primary),
-              const SizedBox(height: 16),
+              const SizedBox(height: Espaco.x4),
               Text('Escalada bloqueado', style: t.textTheme.titleLarge),
               if (_erro != null) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: Espaco.x2),
                 Text(_erro!, textAlign: TextAlign.center, style: TextStyle(color: t.colorScheme.error)),
               ],
-              const SizedBox(height: 24),
+              const SizedBox(height: Espaco.x6),
               FilledButton(onPressed: _autenticando ? null : _desbloquear, child: const Text('Desbloquear')),
             ]),
           ),
@@ -195,7 +195,7 @@ class AjusteBloqueio extends StatelessWidget {
             ListTile(
               title: const Text('Pedir de novo depois de ficar fora por'),
               subtitle: Padding(
-                padding: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.only(top: Espaco.x2),
                 child: SegmentedButton<int>(
                   showSelectedIcon: false,
                   segments: [for (final m in opcoesBloqueio) ButtonSegment(value: m, label: Text('$m min'))],

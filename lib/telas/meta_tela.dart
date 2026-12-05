@@ -8,6 +8,7 @@ import '../dominio/nutricao.dart';
 import '../util/formato.dart';
 import '../util/ids.dart';
 import 'perfil_tela.dart';
+import '../tema.dart';
 
 /// Definir meta diária (doc 07, Metas): calculada pelos dados do corpo ou
 /// digitada, sempre editável antes de salvar. Avisa quando a kcal diverge da
@@ -87,7 +88,7 @@ class _MetaTelaState extends State<MetaTela> {
     final t = Theme.of(context).textTheme;
     final m = _lida();
     Widget numero(String k, String rotulo) => Padding(
-          padding: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.only(top: Espaco.x3),
           child: TextField(
             controller: _c[k],
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -98,7 +99,7 @@ class _MetaTelaState extends State<MetaTela> {
     return Scaffold(
       appBar: AppBar(title: const Text('Meta diária')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(Espaco.x4),
         children: [
           FilledButton.tonalIcon(
             onPressed: _calcular,
@@ -111,7 +112,7 @@ class _MetaTelaState extends State<MetaTela> {
           numero('c', 'Carboidrato (g)'),
           numero('g', 'Gordura (g)'),
           numero('tol', 'Tolerância para "dentro da meta" (%)'),
-          const SizedBox(height: 12),
+          const SizedBox(height: Espaco.x3),
           if (m != null && m.kcal > 0)
             Text(
               m.inconsistente
@@ -121,7 +122,7 @@ class _MetaTelaState extends State<MetaTela> {
                   : 'Pelos macros: ${formatarKcal(m.kcalPelosMacros)} kcal.',
               style: t.bodyMedium,
             ),
-          const SizedBox(height: 12),
+          const SizedBox(height: Espaco.x3),
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Vale a partir de'),
@@ -140,10 +141,10 @@ class _MetaTelaState extends State<MetaTela> {
           Text('Metas anteriores continuam valendo para os dias antes desta data.', style: t.bodySmall),
           if (_erro != null)
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: Espaco.x2),
               child: Text(_erro!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ),
-          const SizedBox(height: 16),
+          const SizedBox(height: Espaco.x4),
           FilledButton(onPressed: _salvar, child: const Text('Salvar meta')),
         ],
       ),
@@ -163,20 +164,20 @@ class _Explicacao extends StatelessWidget {
         ? 'sem ajuste'
         : '${c.ajuste > 0 ? '+' : '−'}${formatarKcal(c.ajuste.abs())} kcal pelo objetivo';
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.only(top: Espaco.x3),
       child: Card(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(Espaco.x4),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Gasto basal: ${formatarKcal(c.basal)} kcal (${c.formulaBasal})', style: t.bodyMedium),
             Text('Gasto do dia: ${formatarKcal(c.gastoTotal)} kcal (basal × atividade)', style: t.bodyMedium),
             Text('Meta: ${formatarKcal(c.meta.kcal)} kcal, $ajuste', style: t.bodyMedium),
-            const SizedBox(height: 8),
+            const SizedBox(height: Espaco.x2),
             Text('Estimativa. Confira o peso por 2 a 3 semanas e ajuste a meta se ele não '
                 'andar no ritmo esperado. Os campos abaixo podem ser editados.', style: t.bodySmall),
             for (final a in c.avisos)
               Padding(
-                padding: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.only(top: Espaco.x2),
                 child: Text(a, style: t.bodySmall!.copyWith(color: Theme.of(context).colorScheme.error)),
               ),
           ]),

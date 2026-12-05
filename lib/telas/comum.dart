@@ -105,21 +105,26 @@ class _Barra extends StatelessWidget {
       label: '$rotulo: $texto${acima ? ', acima da meta' : ''}',
       child: ExcludeSemantics(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
+          padding: const EdgeInsets.symmetric(vertical: Espaco.x2),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(children: [
-                Expanded(child: Text(rotulo, style: t.bodyMedium)),
-                if (acima)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: Text('acima da meta', style: t.labelMedium!.copyWith(color: esquema.error)),
-                  ),
-                Text(texto, style: t.bodyLarge),
-              ]),
+              // Wrap: com fonte grande ou tela estreita o valor desce para a linha
+              // de baixo em vez de quebrar o nome do macro no meio ("Caloria s").
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.end,
+                spacing: Espaco.x2,
+                children: [
+                  Text(rotulo, style: t.bodyMedium),
+                  Wrap(spacing: Espaco.x2, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    if (acima) Text('acima da meta', style: t.labelMedium!.copyWith(color: esquema.error)),
+                    Text(texto, style: t.bodyLarge),
+                  ]),
+                ],
+              ),
               if (a != null && a > 0) ...[
-                const SizedBox(height: 4),
+                const SizedBox(height: Espaco.x1),
                 SizedBox(
                   height: 8,
                   child: CustomPaint(
@@ -186,8 +191,9 @@ void avisar(BuildContext context, String texto, {VoidCallback? desfazer}) {
 }
 
 /// Vidro (doc 14, seção 6): só nas barras que flutuam sobre o conteúdo, a
-/// cápsula das abas e o topo das cinco abas. Desfoque, superfície a 85% e um
-/// fio na borda; com alto contraste ligado no Android, fica sólido.
+/// cápsula das abas e o topo das cinco abas. Desfoque, superfície a 85%,
+/// fio em degradê na cápsula, fio do acento embaixo do topo; com
+/// alto contraste ligado no Android, fica sólido.
 class Vidro extends StatelessWidget {
   const Vidro({super.key, this.capsula = false, this.child});
 
@@ -200,11 +206,15 @@ class Vidro extends StatelessWidget {
   Widget build(BuildContext context) {
     final cores = Theme.of(context).colorScheme;
     final solido = MediaQuery.highContrastOf(context);
-    final fio = BorderSide(color: cores.outlineVariant.withValues(alpha: solido ? 1 : .6));
     // Raio 28 numa barra de 64: quase cápsula, sem a curva cortar o rótulo das pontas.
-    final forma = capsula
-        ? RoundedRectangleBorder(borderRadius: const BorderRadius.all(Radius.circular(28)), side: fio)
-        : Border(bottom: fio);
+    const raio = BorderRadius.all(Radius.circular(Raio.folha));
+    final ShapeBorder forma = solido
+        ? (capsula
+            ? RoundedRectangleBorder(borderRadius: raio, side: BorderSide(color: cores.outlineVariant))
+            : Border(bottom: BorderSide(color: cores.outlineVariant)))
+        : (capsula
+            ? BordaDeVidro(borderRadius: raio, aresta: arestaVidro(cores))
+            : Border(bottom: BorderSide(color: cores.primary.withValues(alpha: .35))));
     final fundo = DecoratedBox(
       decoration: ShapeDecoration(
           color: solido ? cores.surfaceContainer : cores.surfaceContainer.withValues(alpha: alfaVidro), shape: forma),
