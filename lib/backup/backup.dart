@@ -11,7 +11,9 @@ import 'formato_backup.dart';
 class ResumoBackup {
   ResumoBackup(this.conteudo)
       : geradoEm = DateTime.parse(conteudo['gerado_em'] as String),
-        pesos = (conteudo['medidas'] as List).length,
+        pesos = (conteudo['medidas'] as List)
+            .where((m) => (m as Map)['tipo'] == 'peso' && m['excluidoEm'] == null)
+            .length,
         alimentos = ((conteudo['alimentos'] as List?) ?? const []).length,
         registros = ((conteudo['registros_alimento'] as List?) ?? const []).length,
         treinos = ((conteudo['sessoes_treino'] as List?) ?? const []).length;
@@ -26,6 +28,8 @@ class Backup {
   Backup(this.db);
   final Banco db;
 
+  /// Gravada pela tela só depois que o arquivo foi salvo fora do app: a
+  /// cópia interna da restauração e o salvamento cancelado não contam.
   static const chaveUltimoBackup = 'ultimo_backup_em';
 
   /// Catálogos vêm no APK e não entram no backup (doc 04); dos alimentos de
@@ -102,10 +106,7 @@ class Backup {
       'registros_habito': [for (final r in await db.select(db.registrosHabito).get()) r.toJson()],
     };
     // PBKDF2 leva segundos: fora da thread da interface.
-    final arquivo =
-        await Isolate.run(() => FormatoBackup.cifrar(conteudo, senha));
-    await db.gravarMeta(chaveUltimoBackup, conteudo['gerado_em'] as String);
-    return arquivo;
+    return Isolate.run(() => FormatoBackup.cifrar(conteudo, senha));
   }
 
   /// Decifra e valida sem tocar no banco.

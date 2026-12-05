@@ -29,7 +29,7 @@ Pedido do usuário (02/12/2026): uma aba de sugestão de receitas por tipo de re
    - na primeira alergia cadastrada, o app mostra o aviso: "O filtro usa o nome, o grupo e os ingredientes cadastrados. Confira sempre o rótulo." A TACO não lista alérgenos; produtos do Open Food Facts (fase 2) podem ter alérgenos preenchidos pela comunidade.
 4. Comparação de termos sem acento e sem diferença de maiúsculas, contra nome do alimento, grupo e nome de cada ingrediente da receita.
    Pratos do app têm ingredientes da TACO e alérgenos marcados por palavra-chave (ver [`dados/README.md`](../dados/README.md)); pratos da tabela do IBGE/POF não têm lista de ingredientes: o filtro usa o nome e o grupo do prato e, quando houver receita de inspiração ligada, também o texto dos ingredientes dela (filtro conservador: na dúvida, o prato sai). Para alergias, o aviso do item 3 vale em dobro, porque o prato da tabela é uma média e não a receita de quem cozinhou.
-5. Tela de preferências em Ajustes e atalho a partir de qualquer alimento ou ingrediente ("Excluir este ingrediente", "Tenho alergia").
+5. Tela de preferências em Ajustes e atalho a partir de qualquer alimento ou ingrediente ("Excluir este ingrediente", "Tenho alergia"). "Tenho alergia" num alimento cadastrado grava um termo com o nome até a primeira vírgula ("Amendoim, grão, cru" vira "Amendoim"), para pegar também as outras formas do alimento, os ingredientes sem vínculo e os alérgenos marcados. "Gosto" e "excluir" continuam valendo só para aquele alimento.
 6. Preferências implícitas: ingredientes de receitas aceitas ganham pontuação; receitas recusadas ficam fora por um tempo (regras abaixo). Implícito nunca vira exclusão nem alergia; só o usuário cria essas.
 
 ### Fontes das cartas

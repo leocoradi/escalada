@@ -87,6 +87,24 @@ void main() {
     expect((await rec.bloqueioDe(arroz))?.tipo, 'excluir');
   });
 
+  test('alergia marcada num alimento bloqueia o mesmo alimento com outro id', () async {
+    Future<Iterable<String>> nomes() async {
+      final (r, porId) = await rec.cartas(tipo: 'lanche', hoje: hoje, alvo: alvo);
+      return r.cartas.map((c) => porId[c.receita.id]!.receita.nome);
+    }
+
+    expect(await nomes(), contains('Cookie de Amendoim'));
+    final cru = (await db.select(db.alimentos).get()).firstWhere((a) => a.nome.startsWith('Amendoim, grão'));
+    await rec.adicionarPreferencia(alvoTipo: 'alimento', alvo: cru.id, rotulo: cru.nome, tipo: 'alergia');
+    final p = (await rec.observarPreferencias().first).single;
+    expect((p.alvoTipo, p.alvo, p.rotulo), ('termo', 'Amendoim', 'Amendoim'));
+    // Cookie de Amendoim usa taco:558 (torrado, salgado), não o grão cru.
+    expect(await nomes(), isNot(contains('Cookie de Amendoim')));
+    // "Gosto" num alimento continua valendo só para ele.
+    await rec.adicionarPreferencia(alvoTipo: 'alimento', alvo: cru.id, rotulo: cru.nome, tipo: 'gosto');
+    expect((await rec.observarPreferencias().first).map((p) => p.alvoTipo), contains('alimento'));
+  });
+
   test('receita do usuário: totais pela fórmula do doc 07; ingrediente sem kcal deixa sem kcal', () async {
     final al = RepositorioAlimentos(db);
     final arroz = (await al.porId('taco:3'))!, frango = (await al.porId('taco:410'))!;

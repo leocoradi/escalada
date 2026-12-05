@@ -7,7 +7,7 @@ import 'package:escalada/dados/treinos.dart';
 import 'package:escalada/saude/health_connect.dart';
 import 'package:escalada/util/ids.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:health/health.dart' show MealType;
+import 'package:health/health.dart';
 
 /// Parte do Health Connect que roda sem o aparelho: o que fica pendente de
 /// envio e como o lido vira registro. A troca real está no roteiro de teste
@@ -83,6 +83,40 @@ void main() {
     expect(registroDoHc('sono', sono), (dataLocal: '2026-12-02', valor: 450.0, instante: DateTime(2026, 12, 2, 7)));
     final agua = LidoHc(hcId: 'a', origem: 'x', nomeOrigem: 'x', valor: 0.3, inicio: DateTime(2026, 12, 2, 9));
     expect(registroDoHc('agua', agua).valor, closeTo(300, 1e-9));
+  });
+
+  test('lido do plugin: a origem é o pacote em sourceName (sourceId vem vazio)', () {
+    LidoHc lido(String pacote) => lidoDe(HealthDataPoint(
+        uuid: 'u', value: NumericHealthValue(numericValue: 80), type: HealthDataType.WEIGHT,
+        unit: HealthDataUnit.KILOGRAM, dateFrom: DateTime(2026), dateTo: DateTime(2026),
+        sourcePlatform: HealthPlatformType.googleHealthConnect, sourceDeviceId: 'd',
+        sourceId: '', sourceName: pacote));
+    expect(paraImportar([lido(pacoteDoApp), lido('com.balanca')], {}, min: 20, max: 400).map((l) => l.origem),
+        ['com.balanca']);
+  });
+
+  test('apaga as cópias do próprio app importadas antes da correção', () async {
+    final t = DateTime.utc(2026, 12, 2, 9);
+    Future<void> medida(String id, String? app) => db.into(db.medidas).insert(MedidasCompanion.insert(
+        id: id, criadoEm: t, atualizadoEm: t, tipo: 'peso', valor: 80, unidade: 'kg', instante: t,
+        dataLocal: '2026-12-02', fuso: '-03', origem: 'health_connect', origemApp: Value(app)));
+    await medida('copia', pacoteDoApp);
+    await medida('balanca', 'com.balanca');
+    final habitos = RepositorioHabitos(db);
+    final h = await habitos.salvar(nome: 'Água', tipo: 'quantidade', unidade: 'ml', meta: 2000, modelo: 'agua');
+    Future<void> agua(String id, String origem, double ml, DateTime quando) =>
+        db.into(db.registrosHabito).insert(RegistrosHabitoCompanion.insert(
+            id: id, criadoEm: t, atualizadoEm: t, habitoId: h, dataLocal: '2026-12-02', valor: ml,
+            origem: Value(origem), instante: quando, fuso: '-03'));
+    await agua('meu', 'usuario', 250, t.add(const Duration(microseconds: 123456)));
+    await agua('volta', 'health_connect', 250, t); // o HC guarda milissegundos
+    await agua('outro_app', 'health_connect', 300, t.add(const Duration(hours: 1)));
+
+    await ServicoHealthConnect(db).apagarReimportados();
+    final medidas = await (db.select(db.medidas)..where((m) => m.excluidoEm.isNull())).get();
+    expect(medidas.map((m) => m.id), ['balanca']);
+    final regs = await (db.select(db.registrosHabito)..where((r) => r.excluidoEm.isNull())).get();
+    expect(regs.map((r) => r.id).toSet(), {'meu', 'outro_app'});
   });
 
   test('passos: relê do último dia lido, sem passar de 30 dias nem da criação', () {
