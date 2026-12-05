@@ -1,15 +1,12 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path_provider/path_provider.dart';
 
 import '../atualizacao/atualizador.dart';
-import '../backup/backup.dart';
-import '../backup/formato_backup.dart';
 import '../dados/banco.dart';
 import '../dados/medidas.dart';
 import '../saude/health_connect.dart';
 import '../util/formato.dart';
+import 'backup_tela.dart';
 import 'codigo_barras_tela.dart';
 import 'comum.dart';
 import 'health_connect_tela.dart';
@@ -18,8 +15,8 @@ import 'privacidade_tela.dart';
 import 'progresso_graficos.dart';
 import '../tema.dart';
 
-/// Aba Progresso: gráficos (doc 09), peso, Health Connect, backup e
-/// atualização do app.
+/// Aba Progresso: gráficos (doc 09), peso, Health Connect e atualização do
+/// app. O backup fica em Ajustes (revisão de UX, M8).
 class PesoTela extends StatefulWidget {
   const PesoTela({super.key, required this.db});
   final Banco db;
@@ -31,10 +28,8 @@ class PesoTela extends StatefulWidget {
 class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
   late final pesos = RepositorioMedidas(widget.db);
   late final hc = ServicoHealthConnect(widget.db);
-  late final backup = Backup(widget.db);
   final atualizador = Atualizador();
   EstadoHc? _estadoHc;
-  String? _ultimoBackup;
   bool _ocupado = false;
 
   @override
@@ -59,13 +54,7 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
 
   Future<void> _sincronizar() async {
     final estado = await hc.estado().catchError((_) => EstadoHc.indisponivel);
-    final ultimo = await widget.db.lerMeta(Backup.chaveUltimoBackup);
-    if (mounted) {
-      setState(() {
-        _estadoHc = estado;
-        _ultimoBackup = ultimo;
-      });
-    }
+    if (mounted) setState(() => _estadoHc = estado);
   }
 
   void _avisar(String texto) {
@@ -79,8 +68,6 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
     setState(() => _ocupado = true);
     try {
       await tarefa();
-    } on BackupInvalido catch (e) {
-      _avisar(e.mensagem);
     } on FalhaAtualizacao catch (e) {
       _avisar(e.mensagem);
     } catch (e) {
@@ -104,8 +91,6 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
           PopupMenuButton<String>(
             tooltip: 'Mais opções',
             onSelected: (v) => switch (v) {
-              'exportar' => _exportar(),
-              'restaurar' => _restaurar(),
               'atualizar' => _procurarAtualizacao(silencioso: false),
               'codigo' => Navigator.of(context).push(MaterialPageRoute<void>(
                   builder: (_) => CodigoBarrasTela(db: widget.db))),
@@ -114,8 +99,6 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
             },
             itemBuilder: (_) => const [
               PopupMenuItem(value: 'codigo', child: Text('Ler código de barras')),
-              PopupMenuItem(value: 'exportar', child: Text('Exportar backup')),
-              PopupMenuItem(value: 'restaurar', child: Text('Restaurar backup')),
               PopupMenuItem(value: 'atualizar', child: Text('Atualizar app')),
               PopupMenuItem(value: 'privacidade', child: Text('Privacidade')),
             ],
@@ -158,14 +141,6 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
                   await _sincronizar();
                 }),
               ),
-              const SizedBox(height: Espaco.x2),
-              Text(
-                _ultimoBackup == null
-                    ? 'Nenhum backup feito neste aparelho.'
-                    : 'Último backup: ${dataHora(DateTime.parse(_ultimoBackup!))}',
-                style: t.bodyMedium!.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant),
-              ),
               const SizedBox(height: Espaco.x6),
               Text('Histórico de peso', style: t.titleLarge),
               const SizedBox(height: Espaco.x2),
@@ -194,57 +169,6 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
 
   Future<void> _editar(Medida? m) async {
     if (await abrirFolhaMedida(context, widget.db, medida: m, tipo: 'peso')) _sincronizar();
-  }
-
-  Future<void> _exportar() async {
-    final senha = await _pedirSenha('Senha do backup', confirmar: true);
-    if (senha == null) return;
-    await _ocupar(() async {
-      final bytes = await backup.exportar(senha);
-      final agora = DateTime.now();
-      final nome = 'escalada-${agora.year}${agora.month.toString().padLeft(2, '0')}'
-          '${agora.day.toString().padLeft(2, '0')}.escalada';
-      // O seletor do sistema deixa escolher pasta do aparelho ou nuvem pessoal.
-      final caminho = await FilePicker.saveFile(fileName: nome, bytes: bytes);
-      _avisar(caminho == null ? 'Backup cancelado.' : 'Backup salvo.');
-      if (caminho == null) return;
-      final ultimo = DateTime.now().toUtc().toIso8601String();
-      await widget.db.gravarMeta(Backup.chaveUltimoBackup, ultimo);
-      if (mounted) setState(() => _ultimoBackup = ultimo);
-    });
-  }
-
-  Future<void> _restaurar() async {
-    final escolha = await FilePicker.pickFiles();
-    if (escolha.isEmpty) return;
-    final bytes = await escolha.single.readAsBytes();
-    final senha = await _pedirSenha('Senha do backup');
-    if (senha == null) return;
-    await _ocupar(() async {
-      final resumo = await backup.abrir(bytes, senha);
-      if (!mounted) return;
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (c) => AlertDialog(
-          title: const Text('Restaurar backup?'),
-          content: Text('Backup de ${dataHora(resumo.geradoEm)} com '
-              '${resumo.pesos} peso(s). Os dados atuais serão substituídos; '
-              'uma cópia deles fica guardada no app.'),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(c, false),
-                child: const Text('Cancelar')),
-            FilledButton(
-                onPressed: () => Navigator.pop(c, true),
-                child: const Text('Restaurar')),
-          ],
-        ),
-      );
-      if (ok != true) return;
-      await backup.restaurar(resumo, senha, await getApplicationDocumentsDirectory());
-      _avisar('Backup restaurado.');
-      await _sincronizar();
-    });
   }
 
   /// Ao abrir, procura em silêncio e avisa por snackbar. Pelo menu, diz o
@@ -295,16 +219,14 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
         ],
       ),
     );
-    if (escolha == 'backup') return _exportar();
+    if (escolha == 'backup' && mounted) {
+      await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BackupTela(db: widget.db)));
+      return;
+    }
     if (escolha != 'instalar') return;
     await _ocupar(() => atualizador.instalar(v));
   }
 
-  Future<String?> _pedirSenha(String titulo, {bool confirmar = false}) =>
-      showDialog<String>(
-        context: context,
-        builder: (_) => _DialogoSenha(titulo: titulo, confirmar: confirmar),
-      );
 }
 
 class _CartaoHealthConnect extends StatelessWidget {
@@ -357,75 +279,3 @@ class _CartaoHealthConnect extends StatelessWidget {
     );
   }
 }
-
-class _DialogoSenha extends StatefulWidget {
-  const _DialogoSenha({required this.titulo, required this.confirmar});
-  final String titulo;
-  final bool confirmar;
-
-  @override
-  State<_DialogoSenha> createState() => _DialogoSenhaState();
-}
-
-class _DialogoSenhaState extends State<_DialogoSenha> {
-  final _senha = TextEditingController();
-  final _repetir = TextEditingController();
-  String? _erro;
-
-  @override
-  void dispose() {
-    _senha.dispose();
-    _repetir.dispose();
-    super.dispose();
-  }
-
-  void _ok() {
-    final s = _senha.text;
-    if (widget.confirmar && s.length < FormatoBackup.senhaMinima) {
-      setState(() => _erro = 'Use pelo menos ${FormatoBackup.senhaMinima} caracteres.');
-    } else if (widget.confirmar && s != _repetir.text) {
-      setState(() => _erro = 'As senhas não são iguais.');
-    } else {
-      Navigator.pop(context, s);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-        title: Text(widget.titulo),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (widget.confirmar)
-              const Padding(
-                padding: EdgeInsets.only(bottom: Espaco.x3),
-                child: Text('Sem esta senha o backup não abre, e ela não pode '
-                    'ser recuperada. Guarde num gerenciador de senhas.'),
-              ),
-            TextField(
-              controller: _senha,
-              obscureText: true,
-              autofocus: true,
-              decoration: InputDecoration(
-                  labelText: 'Senha', errorText: widget.confirmar ? null : _erro),
-            ),
-            if (widget.confirmar) ...[
-              const SizedBox(height: Espaco.x2),
-              TextField(
-                controller: _repetir,
-                obscureText: true,
-                decoration:
-                    InputDecoration(labelText: 'Repita a senha', errorText: _erro),
-                onSubmitted: (_) => _ok(),
-              ),
-            ],
-          ],
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
-          FilledButton(onPressed: _ok, child: const Text('Continuar')),
-        ],
-      );
-}
-

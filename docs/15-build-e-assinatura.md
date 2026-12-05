@@ -45,7 +45,7 @@ Em *Settings > Secrets and variables > Actions > New repository secret*:
 
 1. Em *Actions > APK*, abra a execução mais recente que terminou com sucesso e baixe o artefato `escalada-apk` (um zip com `app-release.apk`).
 2. Copie o APK para o celular e abra pelo gerenciador de arquivos. Dê a permissão "instalar apps desconhecidos" só a esse app.
-3. Antes de instalar uma versão nova por cima, faça um backup pelo app (Menu > Exportar backup).
+3. Antes de instalar uma versão nova por cima, faça um backup pelo app (Ajustes > Backup > Exportar backup).
 
 ### 4. Atualizar pelo próprio app
 

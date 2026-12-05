@@ -186,6 +186,7 @@ class AjusteBloqueio extends StatelessWidget {
         valueListenable: minutosBloqueio,
         builder: (context, minutos, _) => Column(children: [
           SwitchListTile(
+            secondary: const Icon(TablerIcons.lock),
             title: const Text('Bloquear o app'),
             subtitle: const Text('Pede a digital, o rosto ou a senha do aparelho ao abrir'),
             value: minutos != null,

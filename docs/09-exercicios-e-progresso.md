@@ -83,7 +83,7 @@ Peso corporal: volume usa só as repetições (série × reps) e é exibido sepa
 
 ## Como está no app (fase 1, passo 6, parte 1)
 
-A aba Progresso abre com os gráficos e, abaixo deles, Health Connect, backup e histórico de peso. Código: regras em `lib/dominio/progresso.dart` (testes em `test/progresso_dominio_test.dart`), leituras em `lib/dados/progresso.dart`, tela em `lib/telas/progresso_graficos.dart`.
+A aba Progresso abre com os gráficos e, abaixo deles, Health Connect e histórico de peso. O backup saiu daqui para Ajustes na revisão de UX de 05/12/2026 (M8). Código: regras em `lib/dominio/progresso.dart` (testes em `test/progresso_dominio_test.dart`), leituras em `lib/dados/progresso.dart`, tela em `lib/telas/progresso_graficos.dart`.
 
 - **Período**: um seletor no topo vale para todos os cartões. "Tudo" começa no primeiro dado de cada cartão.
 - **Peso**: pontos diários (círculo = app, quadrado = Health Connect) e a linha da tendência. Tendência e variação são calculadas com o histórico inteiro; o período só recorta o que aparece. A variação de N dias compara a tendência atual com a do último ponto até N dias atrás.

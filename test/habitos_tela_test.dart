@@ -22,11 +22,11 @@ void main() {
     }
 
     await espera();
-    expect(find.textContaining('Crie um hábito'), findsOneWidget);
+    expect(find.textContaining('Comece por um modelo'), findsOneWidget);
 
     await tester.tap(find.text('Novo hábito'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Água'));
+    await tester.tap(find.text('Água').last); // a da folha; a outra é do cartão de modelos
     await tester.pumpAndSettle();
     await tester.tap(find.text('Salvar'));
     await espera();

@@ -33,9 +33,11 @@ Definir navegação, fluxos principais, wireframes em texto, uso com uma mão e 
 - **Treino**: sessão em andamento ou botão para iniciar; modelos; histórico.
 - **Hábitos**: hábitos com sequência e semana; criar a partir de modelo ou do zero ([13](13-habitos.md)).
 - **Progresso**: peso, medidas, aderência à dieta, treino e hábitos.
-- **Ajustes**: metas, preferências (gosto, excluir, alergia), alimentos, receitas e exercícios próprios, Health Connect, backup, tema.
+- **Ajustes**: em grupos com título (revisão de UX, M8). Metas e dieta: meta diária, preferências (gosto, excluir, alergia), minhas receitas. Dados e privacidade: backup, exportar CSV, Health Connect, bloqueio, privacidade, apagar tudo. Aparência: tema.
 
-O seletor de data fica no topo do Início e do Diário (setas ‹ › e toque na data abre o seletor de data do sistema). Primeiro uso: definir meta diária e, opcionalmente, exclusões e alergias, antes de abrir o Início.
+As cinco abas têm o mesmo topo: título em Cinzel com o nome da aba. O seletor de data fica logo abaixo do título no Início e no topo do Diário (setas ‹ › e toque na data abre o seletor de data do sistema). Primeiro uso, só com o banco sem meta: boas-vindas com o logotipo, meta diária (a mesma tela de Ajustes) e restrições e alergias, com "Pular por agora" no primeiro passo; depois abre o Início e não volta. Sem meta, Receitas esconde os controles do topo e mostra só o convite para definir a meta; Hábitos sem hábito lista os modelos já tocáveis.
+
+Atalho: o título não recolhe ao rolar, como sugeria a revisão de UX (M1). Evoluir para barra grande que recolhe se o topo pesar no uso.
 
 ### Fluxos principais
 
@@ -52,7 +54,7 @@ Atalho: em uma refeição já registrada, "Copiar para hoje" duplica todos os it
 
 #### 2. Ver macros do dia
 
-Início e Diário, sem toque adicional. Mostra kcal e os três macros como valor consumido / meta e barra de progresso. Ao passar da meta, a barra muda de padrão (listrada) além da cor, para não depender só de cor.
+Início e Diário, sem toque adicional. No Início, o número grande é o que falta ("1.703 kcal restantes", ou "312 kcal acima da meta" em vermelho), com "1.097 de 2.800 kcal" embaixo e a barra de calorias mais alta; os macros vêm em três colunas com "faltam 80 g", barra e "81 / 161 g" (um por linha quando a fonte não deixa o nome caber). No Diário, uma linha só: "Faltam 1.703 kcal · P 80 · C 224 · G 55 g" e a barra de calorias, para o primeiro alimento subir. Sem meta, os totais. Ao passar da meta, a barra muda de padrão (listrada) além da cor, para não depender só de cor.
 
 #### 3. Registrar treino
 
@@ -208,7 +210,7 @@ Toda tela que lê do banco tem três estados além do conteúdo: espera (indicad
 - Widgets da tela inicial do sistema, atalhos de voz, relógio.
 - Personalização de layout ou de abas.
 - Ilustrações e mascote; o app usa ícones e fotos só quando o catálogo tiver imagem de origem conhecida ([12](12-bibliotecas-e-bases-de-dados.md)).
-- Onboarding em vários passos: o primeiro uso pede apenas metas e restrições.
+- Onboarding com tour das abas: o primeiro uso pede apenas metas e restrições.
 
 ## Em aberto
 

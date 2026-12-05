@@ -65,7 +65,7 @@ class DiarioTela extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(Espaco.x4, 0, Espaco.x4, Espaco.x4),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         Center(child: SeletorDeDia(dia: dia)),
-                        BarrasDoDia(total: total, meta: metaDoDia(metas.data ?? const [], dataLocal(d))),
+                        LinhaDoDia(total: total, meta: metaDoDia(metas.data ?? const [], dataLocal(d))),
                         if (s.hasData && refeicoes.isEmpty)
                           const Padding(
                             padding: EdgeInsets.only(top: Espaco.x4),

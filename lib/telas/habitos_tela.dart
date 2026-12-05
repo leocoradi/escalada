@@ -314,6 +314,9 @@ class HabitosTela extends StatelessWidget {
   const HabitosTela({super.key, required this.db});
   final Banco db;
 
+  Future<void> _criar(BuildContext context, String? modelo) => Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => HabitoTela(db: db, modelo: modelo)));
+
   Future<void> _novo(BuildContext context) async {
     final escolha = await showModalBottomSheet<String>(
       context: context,
@@ -336,8 +339,7 @@ class HabitosTela extends StatelessWidget {
       ),
     );
     if (escolha == null || !context.mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => HabitoTela(db: db, modelo: escolha.isEmpty ? null : escolha)));
+    await _criar(context, escolha.isEmpty ? null : escolha);
   }
 
   @override
@@ -368,11 +370,23 @@ class HabitosTela extends StatelessWidget {
           return ListView(
             padding: EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2 + MediaQuery.paddingOf(context).top, Espaco.x4, Espaco.folgaBotao + MediaQuery.paddingOf(context).bottom),
             children: [
+              // Sem hábito, os modelos já tocáveis (revisão de UX, A5).
               if (snap.hasData && ativos.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.all(Espaco.x2),
-                  child: Text('Crie um hábito do zero ou por um modelo: água, sono, passos, dieta registrada, '
-                      'dentro da meta de calorias e treino. Você define a meta.'),
+                CartaoVidro(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(Espaco.x4, Espaco.x4, Espaco.x4, Espaco.x2),
+                      child: Text('Comece por um modelo ou crie do zero pelo botão abaixo. Você define a meta.'),
+                    ),
+                    for (final m in modelosHabito)
+                      ListTile(
+                        leading: Icon(iconesHabito[_iconeDoModelo[m.modelo]]),
+                        title: Text(m.nome),
+                        subtitle: Text(m.fonte == 'automatico' ? 'Automático, pelos dados do app' : 'Você marca'),
+                        trailing: const Icon(TablerIcons.plus),
+                        onTap: () => _criar(context, m.modelo),
+                      ),
+                  ]),
                 ),
               for (final s in ativos)
                 CartaoVidro(
