@@ -109,15 +109,20 @@ class _Barra extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(children: [
-                Expanded(child: Text(rotulo, style: t.bodyMedium)),
-                if (acima)
-                  Padding(
-                    padding: const EdgeInsets.only(right: Espaco.x2),
-                    child: Text('acima da meta', style: t.labelMedium!.copyWith(color: esquema.error)),
-                  ),
-                Text(texto, style: t.bodyLarge),
-              ]),
+              // Wrap: com fonte grande ou tela estreita o valor desce para a linha
+              // de baixo em vez de quebrar o nome do macro no meio ("Caloria s").
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.end,
+                spacing: Espaco.x2,
+                children: [
+                  Text(rotulo, style: t.bodyMedium),
+                  Wrap(spacing: Espaco.x2, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    if (acima) Text('acima da meta', style: t.labelMedium!.copyWith(color: esquema.error)),
+                    Text(texto, style: t.bodyLarge),
+                  ]),
+                ],
+              ),
               if (a != null && a > 0) ...[
                 const SizedBox(height: Espaco.x1),
                 SizedBox(
@@ -187,7 +192,7 @@ void avisar(BuildContext context, String texto, {VoidCallback? desfazer}) {
 
 /// Vidro (doc 14, seção 6): só nas barras que flutuam sobre o conteúdo, a
 /// cápsula das abas e o topo das cinco abas. Desfoque, superfície a 85%,
-/// fio em degradê e reflexo na cápsula, fio do acento embaixo do topo; com
+/// fio em degradê na cápsula, fio do acento embaixo do topo; com
 /// alto contraste ligado no Android, fica sólido.
 class Vidro extends StatelessWidget {
   const Vidro({super.key, this.capsula = false, this.child});
@@ -208,7 +213,7 @@ class Vidro extends StatelessWidget {
             ? RoundedRectangleBorder(borderRadius: raio, side: BorderSide(color: cores.outlineVariant))
             : Border(bottom: BorderSide(color: cores.outlineVariant)))
         : (capsula
-            ? BordaDeVidro(borderRadius: raio, aresta: arestaVidro(cores), reflexo: reflexoPainel)
+            ? BordaDeVidro(borderRadius: raio, aresta: arestaVidro(cores))
             : Border(bottom: BorderSide(color: cores.primary.withValues(alpha: .35))));
     final fundo = DecoratedBox(
       decoration: ShapeDecoration(

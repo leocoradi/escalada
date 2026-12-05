@@ -1,34 +1,30 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Paleta (tokens primitivos). As telas não usam estas cores: usam os papéis
+/// Paleta (tokens primitivos): as cores do manual da marca v1.1
+/// (brand/manual, seção VII). As telas não usam estas cores: usam os papéis
 /// do `ColorScheme` (tokens semânticos, doc 14 seção 7), definidos abaixo em
 /// [temaEscuro] e [temaClaro].
 ///
-/// Amarelo e preto por pedido do usuário (05/12/2026); o amarelo é o âmbar
-/// #FFC53D, mais quente que o limão anterior e próximo do dourado do ícone.
-/// O tema escuro é o principal. No claro o papel se inverte: destaque preto
-/// sobre fundo quase branco, e o amarelo fica nos brilhos e nas seleções.
+/// O destaque é o louro (bege dourado), por pedido do usuário em 05/12/2026
+/// depois de testar o amarelo. O tema escuro é o principal; o claro troca o
+/// louro pelo bronze para manter o contraste (manual, seção VII).
 abstract final class Cores {
   // Escuro, do fundo para cima: fundo, superfície, superfície elevada.
-  static const noite = Color(0xFF0E0E10);
-  static const carvao = Color(0xFF18181B);
-  static const grafite = Color(0xFF232327);
-  static const linha = Color(0xFF34343A);
-  static const neve = Color(0xFFF5F5F2);
-  static const cinza = Color(0xFFC9C6BD);
-  static const amarelo = Color(0xFFFFC53D);
-  static const ambar = Color(0xFFFF9F0A);
-  /// Amarelo a 20% sobre a superfície: seleção tonal no escuro.
-  static const mel = Color(0xFF45391F);
+  static const basalto = Color(0xFF13161B);
+  static const grafite = Color(0xFF1E2227);
+  static const pedra = Color(0xFF2A2F35);
+  static const linha = Color(0xFF343A41);
+  static const marmore = Color(0xFFD8D7D2);
+  static const veio = Color(0xFF9AA0A8);
+  static const louro = Color(0xFFB4A482);
+  /// Louro a 20% sobre o grafite: seleção tonal no escuro.
+  static const louroTonal = Color(0xFF3B362B);
   // Claro.
-  static const papel = Color(0xFFFAF8F2);
-  static const areia = Color(0xFFF1EEE4);
-  static const duna = Color(0xFFE8E4D6);
-  /// Amarelo claro das seleções no tema claro.
-  static const gema = Color(0xFFFFE6A3);
-  static const tinta = Color(0xFF141414);
-  static const erroEscuro = Color(0xFFFF7B6B);
-  static const erroClaro = Color(0xFFB3261E);
+  static const calcario = Color(0xFFF2F1ED);
+  static const bronze = Color(0xFF6E5E3C);
+  static const bronzeTonal = Color(0xFFE2DAC6);
+  static const erroEscuro = Color(0xFFD9826F);
+  static const erroClaro = Color(0xFF9A3B2A); // suposição: sem par claro no manual
 }
 
 /// Escala de espaço (o `theme.space` do Styled System): múltiplos de 4 dp.
@@ -79,15 +75,15 @@ class CoresMacros extends ThemeExtension<CoresMacros> {
   final Color proteina, carboidrato, gordura, calorias;
 
   static const escuro = CoresMacros(
-      proteina: Color(0xFFFF8F66),
-      carboidrato: Color(0xFF8FD694),
-      gordura: Color(0xFF6FB7FF),
-      calorias: Cores.amarelo);
+      proteina: Color(0xFFC98B6B),
+      carboidrato: Color(0xFF9DAF7C),
+      gordura: Color(0xFF7FA3B8),
+      calorias: Cores.louro);
   static const claro = CoresMacros(
-      proteina: Color(0xFFB3461F),
-      carboidrato: Color(0xFF2E7D3A),
-      gordura: Color(0xFF1F5F9E),
-      calorias: Cores.tinta);
+      proteina: Color(0xFF9A5A3C),
+      carboidrato: Color(0xFF5F7340),
+      gordura: Color(0xFF3F6A82),
+      calorias: Cores.bronze);
 
   @override
   CoresMacros copyWith() => this;
@@ -104,26 +100,26 @@ class CoresMacros extends ThemeExtension<CoresMacros> {
 ThemeData temaEscuro() => _tema(
       const ColorScheme(
         brightness: Brightness.dark,
-        primary: Cores.amarelo,
-        onPrimary: Cores.tinta,
+        primary: Cores.louro,
+        onPrimary: Cores.grafite,
         // Fundo do "Quero" nas cartas de receita.
-        primaryContainer: Cores.mel,
-        onPrimaryContainer: Cores.neve,
-        secondary: Cores.cinza,
-        onSecondary: Cores.noite,
-        secondaryContainer: Cores.mel,
-        onSecondaryContainer: Cores.neve,
+        primaryContainer: Cores.louroTonal,
+        onPrimaryContainer: Cores.marmore,
+        secondary: Cores.veio,
+        onSecondary: Cores.basalto,
+        secondaryContainer: Cores.louroTonal,
+        onSecondaryContainer: Cores.marmore,
         error: Cores.erroEscuro,
-        onError: Cores.noite,
-        surface: Cores.noite,
-        onSurface: Cores.neve,
-        onSurfaceVariant: Cores.cinza,
-        surfaceContainerLowest: Cores.noite,
-        surfaceContainerLow: Cores.carvao,
-        surfaceContainer: Cores.carvao,
-        surfaceContainerHigh: Cores.grafite,
-        surfaceContainerHighest: Cores.grafite,
-        outline: Color(0xFF8E8B82),
+        onError: Cores.basalto,
+        surface: Cores.basalto,
+        onSurface: Cores.marmore,
+        onSurfaceVariant: Cores.veio,
+        surfaceContainerLowest: Cores.basalto,
+        surfaceContainerLow: Cores.grafite,
+        surfaceContainer: Cores.grafite,
+        surfaceContainerHigh: Cores.pedra,
+        surfaceContainerHighest: Cores.pedra,
+        outline: Cores.veio,
         outlineVariant: Cores.linha,
       ),
       CoresMacros.escuro,
@@ -132,26 +128,26 @@ ThemeData temaEscuro() => _tema(
 ThemeData temaClaro() => _tema(
       const ColorScheme(
         brightness: Brightness.light,
-        primary: Cores.tinta,
-        onPrimary: Cores.amarelo,
-        primaryContainer: Cores.gema,
-        onPrimaryContainer: Cores.tinta,
-        secondary: Color(0xFF3A3830),
-        onSecondary: Cores.papel,
-        secondaryContainer: Cores.gema,
-        onSecondaryContainer: Cores.tinta,
+        primary: Cores.bronze,
+        onPrimary: Cores.calcario,
+        primaryContainer: Cores.bronzeTonal,
+        onPrimaryContainer: Cores.grafite,
+        secondary: Cores.pedra,
+        onSecondary: Cores.calcario,
+        secondaryContainer: Cores.bronzeTonal,
+        onSecondaryContainer: Cores.grafite,
         error: Cores.erroClaro,
-        onError: Cores.papel,
-        surface: Cores.papel,
-        onSurface: Cores.tinta,
-        onSurfaceVariant: Color(0xFF4A473D),
+        onError: Cores.calcario,
+        surface: Cores.calcario,
+        onSurface: Cores.grafite,
+        onSurfaceVariant: Color(0xFF4A5058),
         surfaceContainerLowest: Color(0xFFFFFFFF),
         surfaceContainerLow: Color(0xFFFFFFFF),
-        surfaceContainer: Cores.areia,
-        surfaceContainerHigh: Cores.areia,
-        surfaceContainerHighest: Cores.duna,
-        outline: Color(0xFF6E6A5C),
-        outlineVariant: Color(0xFFDAD5C5),
+        surfaceContainer: Color(0xFFE7E5DF),
+        surfaceContainerHigh: Color(0xFFE7E5DF),
+        surfaceContainerHighest: Color(0xFFD9D7D0),
+        outline: Color(0xFF6B7178),
+        outlineVariant: Color(0xFFCFCCC4),
       ),
       CoresMacros.claro,
     );
@@ -178,17 +174,19 @@ Color corPainel(ColorScheme c) => c.surfaceContainerLow.withValues(alpha: .86);
 Color corFolha(ColorScheme c) => c.surfaceContainerHigh.withValues(alpha: .94);
 
 /// Reflexo branco que desce do alto do vidro, até a metade da altura:
-/// cartões e cápsula das abas (painel) e botão flutuante (botão). Contados no
+/// cartões (painel) e botão flutuante (botão). A cápsula das abas fica sem
+/// ele: com o louro passando por baixo, o rótulo cinza cairia abaixo de 4,5:1. Contados no
 /// contraste de test/barra_de_vidro_test.dart.
 const reflexoPainel = 0.06;
-const reflexoBotao = 0.18;
+/// No claro o botão é bronze e o reflexo clarearia o fundo do rótulo claro.
+double reflexoBotao(ColorScheme c) => c.brightness == Brightness.dark ? .18 : 0;
 
 /// Fio da aresta: a cor do canto iluminado (alto à esquerda) e a do canto
-/// oposto. No escuro, branco que passa a amarelo; no claro, branco que passa
-/// a uma sombra preta leve.
+/// oposto. No escuro, branco que passa a louro; no claro, branco que passa
+/// a uma sombra grafite leve.
 (Color, Color) arestaVidro(ColorScheme c) => c.brightness == Brightness.dark
-    ? (Colors.white.withValues(alpha: .42), Cores.amarelo.withValues(alpha: .38))
-    : (Colors.white, Cores.tinta.withValues(alpha: .16));
+    ? (Colors.white.withValues(alpha: .36), Cores.louro.withValues(alpha: .38))
+    : (Colors.white, Cores.grafite.withValues(alpha: .16));
 
 /// Borda de vidro com raio fixo: fio em degradê na aresta e, com [reflexo]
 /// acima de zero, o brilho que desce do alto. Pinta por cima do conteúdo
@@ -241,12 +239,12 @@ class BordaDeVidro extends RoundedRectangleBorder {
 BordaDeVidro bordaVidro(ColorScheme c, double raio, {double reflexo = 0}) =>
     BordaDeVidro(borderRadius: BorderRadius.all(Radius.circular(raio)), aresta: arestaVidro(c), reflexo: reflexo);
 
-/// Brilhos do fundo: amarelo no alto à esquerda e âmbar embaixo à direita,
-/// fracos o bastante para o fundo continuar preto; no claro, amarelo sobre o
-/// papel e uma sombra preta.
+/// Brilhos do fundo: louro no alto à esquerda e um tom frio (veio) embaixo à
+/// direita sobre o basalto; no claro, louro sobre o calcário e uma sombra
+/// grafite.
 (Color, Color) brilhosDoFundo(ColorScheme c) => c.brightness == Brightness.dark
-    ? (Cores.amarelo.withValues(alpha: .16), Cores.ambar.withValues(alpha: .08))
-    : (Cores.amarelo.withValues(alpha: .30), Cores.tinta.withValues(alpha: .05));
+    ? (Cores.louro.withValues(alpha: .13), Cores.veio.withValues(alpha: .08))
+    : (Cores.louro.withValues(alpha: .12), Cores.grafite.withValues(alpha: .05));
 
 /// Fundo com profundidade atrás de toda tela (entra pela transição de página
 /// do tema). Sem ele o vidro fica igual a uma superfície lisa. Com alto
@@ -328,7 +326,7 @@ ThemeData _tema(ColorScheme cores, CoresMacros macros) {
     floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: cores.primary.withValues(alpha: .94),
         foregroundColor: cores.onPrimary,
-        shape: bordaVidro(cores, Raio.folha, reflexo: reflexoBotao)),
+        shape: bordaVidro(cores, Raio.folha, reflexo: reflexoBotao(cores))),
     // Lente da aba escolhida cheia do acento, ícone na cor sobre o acento. Rótulo sem espaçamento extra: os
     // cinco cabem na cápsula de vidro em tela de 360 dp (test/barra_de_vidro_test.dart).
     navigationBarTheme: NavigationBarThemeData(

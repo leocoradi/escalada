@@ -48,7 +48,7 @@ void main() {
           expect(contraste(t, folha), greaterThanOrEqualTo(4.5), reason: '${c.brightness} folha sobre $f');
         }
         final tinta = Color.alphaBlend(tema.floatingActionButtonTheme.backgroundColor!, f);
-        for (final botao in [tinta, Color.alphaBlend(Colors.white.withValues(alpha: reflexoBotao), tinta)]) {
+        for (final botao in [tinta, Color.alphaBlend(Colors.white.withValues(alpha: reflexoBotao(c)), tinta)]) {
           expect(contraste(c.onPrimary, botao), greaterThanOrEqualTo(4.5), reason: '${c.brightness} botão sobre $f');
         }
       }
@@ -63,14 +63,8 @@ void main() {
       for (final f in fundos(c)) {
         for (final sob in [f, Color.alphaBlend(corPainel(c), f), c.primary]) {
           final vidro = Color.alphaBlend(c.surfaceContainer.withValues(alpha: alfaVidro), sob);
-          // Na cápsula, o reflexo do alto soma ao vidro.
-          for (final (texto, fundo) in [
-            for (final t in [c.onSurface, c.onSurfaceVariant]) ...[
-              (t, vidro),
-              (t, Color.alphaBlend(Colors.white.withValues(alpha: reflexoPainel), vidro)),
-            ]
-          ]) {
-            expect(contraste(texto, fundo), greaterThanOrEqualTo(4.5), reason: '${c.brightness} $sob $texto');
+          for (final texto in [c.onSurface, c.onSurfaceVariant]) {
+            expect(contraste(texto, vidro), greaterThanOrEqualTo(4.5), reason: '${c.brightness} $sob $texto');
           }
         }
       }

@@ -43,7 +43,7 @@ Partes do app e onde são testadas:
 | Catálogo de exercícios (free-exercise-db) em JSON versionado | [`dados/exercicios.json`](dados/exercicios.json) | [`dados/scripts/test_importar_exercicios.py`](dados/scripts/test_importar_exercicios.py) |
 | Receitas e preferências: 683 receitas do catálogo, cartas, porção, pontuação, registro no diário, sugestões para fechar o dia e backup | [`lib/dados/receitas.dart`](lib/dados/receitas.dart), [`lib/dominio/receitas.dart`](lib/dominio/receitas.dart), [`lib/telas/receitas_tela.dart`](lib/telas/receitas_tela.dart) | [`test/receitas_test.dart`](test/receitas_test.dart), [`test/receitas_dominio_test.dart`](test/receitas_dominio_test.dart) |
 | Vidro (contraste no fundo, cartões, folhas, botão e barras; posição do botão; rótulos em 360 dp) | [`lib/tema.dart`](lib/tema.dart), [`lib/telas/comum.dart`](lib/telas/comum.dart), [`lib/telas/inicio_tela.dart`](lib/telas/inicio_tela.dart) | [`test/barra_de_vidro_test.dart`](test/barra_de_vidro_test.dart) |
-| Nada transborda em tela de 360 dp com fonte em 100% e 130% (abas, receitas, busca de alimento, sessão de treino) | [`lib/tema.dart`](lib/tema.dart) (tokens), telas em [`lib/telas/`](lib/telas) | [`test/transbordo_test.dart`](test/transbordo_test.dart) |
+| Nada transborda nem quebra no meio da palavra em 360 dp (fonte 100%, 130% e 150%) e 320 dp (abas, barras de macros, receitas, busca de alimento, sessão de treino) | [`lib/tema.dart`](lib/tema.dart) (tokens), telas em [`lib/telas/`](lib/telas) | [`test/transbordo_test.dart`](test/transbordo_test.dart) |
 | Treino: catálogo no banco, modelos, sessões, séries (força e cardio), métricas do doc 09 e backup | [`lib/dados/treinos.dart`](lib/dados/treinos.dart), [`lib/dominio/treino.dart`](lib/dominio/treino.dart), [`lib/telas/treino_tela.dart`](lib/telas/treino_tela.dart) | [`test/treinos_test.dart`](test/treinos_test.dart), [`test/treino_dominio_test.dart`](test/treino_dominio_test.dart) |
 | Hábitos: tipos, frequência, sequência, automáticos pelo diário, meta e treino, calendário e backup | [`lib/dados/habitos.dart`](lib/dados/habitos.dart), [`lib/dominio/habitos.dart`](lib/dominio/habitos.dart), [`lib/telas/habitos_tela.dart`](lib/telas/habitos_tela.dart) | [`test/habitos_dominio_test.dart`](test/habitos_dominio_test.dart), [`test/habitos_test.dart`](test/habitos_test.dart), [`test/habitos_tela_test.dart`](test/habitos_tela_test.dart) |
 
@@ -134,7 +134,7 @@ Cada assunto tem um documento dono; os outros só apontam para ele. Índice com 
 | [14 · Diretrizes de código e design](docs/14-diretrizes-de-codigo-e-design.md) | Método ponytail e regras de interface em Material 3 |
 | [15 · Build, assinatura e instalação](docs/15-build-e-assinatura.md) | Chave, segredos, instalação, atualização e roteiro de teste |
 | [dados/README.md](dados/README.md) | Origem e regras da base de alimentos, pratos e receitas |
-| [brand/final/LEIA-ME.md](brand/final/LEIA-ME.md) e [manual da marca](brand/manual/manual-da-marca.html) | Ícone, logotipo e fontes; as cores do app mudaram para amarelo e preto em 05/12/2026 ([03](docs/03-ux-ui.md), [`lib/tema.dart`](lib/tema.dart)) |
+| [brand/final/LEIA-ME.md](brand/final/LEIA-ME.md) e [manual da marca](brand/manual/manual-da-marca.html) | Ícone, logotipo, cores e fontes |
 
 ## Privacidade
 

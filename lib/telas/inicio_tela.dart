@@ -116,30 +116,44 @@ class _PrincipalTelaState extends State<PrincipalTela> with WidgetsBindingObserv
         }),
         bottomNavigationBar: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(Espaco.x2, 0, Espaco.x2, Espaco.x2),
+            padding: const EdgeInsets.fromLTRB(Espaco.x1, 0, Espaco.x1, Espaco.x2),
             child: Vidro(
               capsula: true,
               // Folga para os rótulos das pontas não encostarem na curva.
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Espaco.x1),
-                // shortcut: rótulos das abas presos a 100% da fonte, porque com
-                // fonte maior "Progresso" quebra em 360 dp; o nome continua no
-                // toque longo (dica) e no TalkBack. Evoluir para só ícones se a
-                // fonte grande for o padrão.
-                child: MediaQuery.withNoTextScaling(child: NavigationBar(
-                  backgroundColor: Colors.transparent,
-                  elevation: 0,
-                  height: 64,
-                  selectedIndex: _aba,
-                  onDestinationSelected: (i) => setState(() => _aba = i),
-                  destinations: const [
-                    NavigationDestination(icon: Icon(TablerIcons.home), selectedIcon: Icon(TablerIcons.home_filled), label: 'Início'),
-                    NavigationDestination(icon: Icon(TablerIcons.tools_kitchen_2), label: 'Dieta'),
-                    NavigationDestination(icon: Icon(TablerIcons.barbell), label: 'Treino'),
-                    NavigationDestination(icon: Icon(TablerIcons.list_check), label: 'Hábitos'),
-                    NavigationDestination(icon: Icon(TablerIcons.chart_line), label: 'Progresso'),
-                  ],
-                )),
+                child: LayoutBuilder(builder: (context, c) {
+                  // Rótulos sem quebra no meio da palavra: com a fonte do sistema se
+                  // couberem, senão em 100%, senão só os ícones (o nome segue no
+                  // toque longo e no TalkBack). Em 360 dp com fonte 100% cabem.
+                  final estilo = Theme.of(context).navigationBarTheme.labelTextStyle!.resolve({WidgetState.selected})!;
+                  double largura(TextScaler escala) {
+                    final p = TextPainter(textScaler: escala, textDirection: TextDirection.ltr);
+                    var maior = 0.0;
+                    for (final r in _rotulosAbas) {
+                      maior = max(maior, (p..text = TextSpan(text: r, style: estilo)..layout()).width);
+                    }
+                    p.dispose();
+                    return maior;
+                  }
+                  final porAba = c.maxWidth / _rotulosAbas.length;
+                  final escala = MediaQuery.textScalerOf(context);
+                  final barra = NavigationBar(
+                    backgroundColor: Colors.transparent,
+                    elevation: 0,
+                    height: 64,
+                    labelBehavior: largura(TextScaler.noScaling) <= porAba
+                        ? NavigationDestinationLabelBehavior.alwaysShow
+                        : NavigationDestinationLabelBehavior.alwaysHide,
+                    selectedIndex: _aba,
+                    onDestinationSelected: (i) => setState(() => _aba = i),
+                    destinations: [
+                      for (final (i, r) in _rotulosAbas.indexed)
+                        NavigationDestination(icon: Icon(_iconesAbas[i]), selectedIcon: Icon(_iconesAbasEscolhida[i]), label: r),
+                    ],
+                  );
+                  return largura(escala) <= porAba ? barra : MediaQuery.withNoTextScaling(child: barra);
+                }),
               ),
             ),
           ),
@@ -147,6 +161,14 @@ class _PrincipalTelaState extends State<PrincipalTela> with WidgetsBindingObserv
       );
   }
 }
+
+const _rotulosAbas = ['Início', 'Dieta', 'Treino', 'Hábitos', 'Progresso'];
+const _iconesAbas = [
+  TablerIcons.home, TablerIcons.tools_kitchen_2, TablerIcons.barbell, TablerIcons.list_check, TablerIcons.chart_line, //
+];
+const _iconesAbasEscolhida = [
+  TablerIcons.home_filled, TablerIcons.tools_kitchen_2, TablerIcons.barbell, TablerIcons.list_check, TablerIcons.chart_line, //
+];
 
 /// Início (doc 03): calorias e macros do dia contra a meta, refeições
 /// registradas, treino, hábitos do dia e último peso. Cada cartão abre a aba do setor.

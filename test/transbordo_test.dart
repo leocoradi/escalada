@@ -5,23 +5,33 @@ import 'package:escalada/telas/diario_tela.dart';
 import 'package:escalada/telas/inicio_tela.dart';
 import 'package:escalada/telas/treino_tela.dart';
 import 'package:escalada/tema.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'apoio/exemplo.dart';
 
-/// Nada transborda na tela estreita comum (360 dp) com a fonte do sistema em
-/// 100% e 130%, com dados de exemplo e as fontes de verdade (doc 03,
+/// Nada transborda nem quebra no meio da palavra na tela estreita comum
+/// (360 dp) com a fonte do sistema em 100%, 130% e 150%, e em 320 dp (tamanho
+/// da exibição no máximo), com dados de exemplo e as fontes de verdade (doc 03,
 /// acessibilidade 3). Um transbordo do Flutter falha o teste sozinho.
 void main() {
   late Banco db;
   final hoje = DateUtils.dateOnly(DateTime.now());
   setUpAll(carregarFontes);
 
-  for (final escala in [1.0, 1.3]) {
+  // Palavra sozinha que ocupa mais de uma linha foi quebrada no meio.
+  void semQuebra(WidgetTester tester, Finder onde, String palavra) {
+    for (final e in find.descendant(of: onde, matching: find.text(palavra)).evaluate()) {
+      final p = e.renderObject! as RenderParagraph;
+      expect(p.getMaxIntrinsicWidth(double.infinity), lessThanOrEqualTo(p.size.width + .5), reason: palavra);
+    }
+  }
+
+  for (final (largura, escala) in [(360.0, 1.0), (360.0, 1.3), (360.0, 1.5), (320.0, 1.0)]) {
     Future<void> abrir(WidgetTester tester, Widget Function() tela, {Future<void> Function()? preparar}) async {
       tester.view
-        ..physicalSize = const Size(360, 800)
+        ..physicalSize = Size(largura, 800)
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       db = Banco(NativeDatabase.memory());
@@ -47,11 +57,26 @@ void main() {
       await tester.runAsync(db.close);
     }
 
-    testWidgets('abas, fonte ${escala * 100}%', (tester) async {
+    testWidgets('abas, ${largura.toInt()} dp, fonte ${escala * 100}%', (tester) async {
       await abrir(tester, () => PrincipalTela(db: db));
+      // Em 360 dp com fonte 100% (o caso comum) os rótulos aparecem.
+      if (largura == 360 && escala == 1) {
+        expect(tester.widget<NavigationBar>(find.byType(NavigationBar)).labelBehavior,
+            NavigationDestinationLabelBehavior.alwaysShow);
+      }
+      for (final m in ['Calorias', 'Proteína', 'Carboidrato', 'Gordura']) {
+        semQuebra(tester, find.byType(InicioTela), m);
+      }
       for (final aba in ['Dieta', 'Treino', 'Hábitos', 'Progresso']) {
         await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(aba)));
         await assentar(tester);
+        // Sem espaço, a barra esconde os rótulos (ficam só na dica e no TalkBack).
+        if (tester.widget<NavigationBar>(find.byType(NavigationBar)).labelBehavior !=
+            NavigationDestinationLabelBehavior.alwaysHide) {
+          for (final r in ['Início', 'Dieta', 'Treino', 'Hábitos', 'Progresso']) {
+            semQuebra(tester, find.byType(NavigationBar), r);
+          }
+        }
       }
       await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Dieta')));
       await assentar(tester);
@@ -60,7 +85,7 @@ void main() {
       await fechar(tester);
     });
 
-    testWidgets('busca de alimento, fonte ${escala * 100}%', (tester) async {
+    testWidgets('busca de alimento, ${largura.toInt()} dp, fonte ${escala * 100}%', (tester) async {
       await abrir(tester, () => DiarioTela(db: db, dia: ValueNotifier(hoje)));
       await tester.tap(find.text('Adicionar'));
       await assentar(tester);
@@ -69,7 +94,7 @@ void main() {
       await fechar(tester);
     });
 
-    testWidgets('sessão de treino, fonte ${escala * 100}%', (tester) async {
+    testWidgets('sessão de treino, ${largura.toInt()} dp, fonte ${escala * 100}%', (tester) async {
       late String sessao;
       await abrir(tester, () => SessaoTela(db: db, sessaoId: sessao), preparar: () async {
         final treinos = Treinos(db);
