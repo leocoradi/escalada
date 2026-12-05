@@ -260,7 +260,7 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
                 ),
               ),
         // Exclusões e alergias marcam o item na lista (doc 08, regra 2).
-        body: StreamBuilder(
+        body: LaminaDeVidro(child: StreamBuilder(
           stream: RepositorioReceitas(widget.db).observarPreferencias(),
           builder: (context, ps) {
             final prefs = [for (final p in ps.data ?? const <Preferencia>[]) if (p.tipo != 'gosto') prefDe(p)];
@@ -317,7 +317,7 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
                 ),
               ]);
           },
-        ),
+        )),
       ),
     ),
     );
@@ -856,7 +856,7 @@ class _NovoAlimentoTelaState extends State<NovoAlimentoTela> {
         );
     return Scaffold(
       appBar: AppBar(title: Text(widget.codigoBarras == null ? 'Novo alimento' : 'Cadastro pelo rótulo')),
-      body: ListView(
+      body: LaminaDeVidro(child: ListView(
         padding: const EdgeInsets.all(Espaco.x4),
         children: [
           if (widget.codigoBarras != null) ...[Text('Código ${widget.codigoBarras}'), const SizedBox(height: Espaco.x2)],
@@ -917,7 +917,7 @@ class _NovoAlimentoTelaState extends State<NovoAlimentoTela> {
           const SizedBox(height: Espaco.x4),
           FilledButton(onPressed: _salvar, child: const Text('Salvar')),
         ],
-      ),
+      )),
     );
   }
 }

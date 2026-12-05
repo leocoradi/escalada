@@ -8,6 +8,7 @@ import '../dominio/calculo_meta.dart';
 import '../util/formato.dart';
 import '../util/ids.dart';
 import '../tema.dart';
+import 'comum.dart';
 
 /// Dados do corpo para calcular a meta (doc 07, "Cálculo da meta"). Escolhas
 /// por toque onde a resposta é uma lista curta; número digitado onde precisa
@@ -115,7 +116,7 @@ class _PerfilTelaState extends State<PerfilTela> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Seus dados')),
-      body: ListView(
+      body: LaminaDeVidro(child: ListView(
         padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, Espaco.x8),
         children: [
           Text('Usados só para calcular a meta. Ficam no aparelho e no backup cifrado.', style: t.bodySmall),
@@ -192,7 +193,7 @@ class _PerfilTelaState extends State<PerfilTela> {
           const SizedBox(height: Espaco.x6),
           FilledButton(onPressed: _calcular, child: const Text('Calcular meta')),
         ],
-      ),
+      )),
     );
   }
 }

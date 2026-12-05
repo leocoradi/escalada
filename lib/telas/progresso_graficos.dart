@@ -19,6 +19,7 @@ import '../util/ids.dart';
 import 'habitos_tela.dart';
 import 'medidas_tela.dart';
 import '../tema.dart';
+import 'comum.dart';
 
 typedef _Dados = ({
   List<RegistroPeso> pesos,
@@ -445,7 +446,7 @@ class CartaoGrafico extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    return Card(
+    return CartaoVidro(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x3, Espaco.x4, Espaco.x2),

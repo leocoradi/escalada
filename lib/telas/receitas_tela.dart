@@ -184,13 +184,21 @@ class _ReceitasTelaState extends State<ReceitasTela> {
               final escolhidas = es.data ?? const <Receita>[];
               return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 SizedBox(height: MediaQuery.paddingOf(context).top), // abaixo da barra de vidro
-                _barra(escolhidas, alvo),
-                if (meta != null)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Espaco.x4),
-                    child: Text('Alvo de ${nomeRefeicao(_tipo).toLowerCase()}: ${resumoMacros(alvo)}',
-                        style: Theme.of(context).textTheme.bodyMedium),
+                // Em vidro: o fundo marmorizado não leva texto pequeno.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(Espaco.x2, Espaco.x2, Espaco.x2, 0),
+                  child: CartaoVidro(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      _barra(escolhidas, alvo),
+                      if (meta != null)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(Espaco.x4, 0, Espaco.x4, Espaco.x3),
+                          child: Text('Alvo de ${nomeRefeicao(_tipo).toLowerCase()}: ${resumoMacros(alvo)}',
+                              style: Theme.of(context).textTheme.bodyMedium),
+                        ),
+                    ]),
                   ),
+                ),
                 Expanded(
                   child: meta == null
                       ? _aviso('Defina a meta diária para ver receitas com a porção certa para você.', 'Definir meta diária',
@@ -268,12 +276,17 @@ class _ReceitasTelaState extends State<ReceitasTela> {
 
   Widget _aviso(String texto, String botao, VoidCallback acao) => Center(
         child: Padding(
-          padding: const EdgeInsets.all(Espaco.x6),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(texto, textAlign: TextAlign.center),
-            const SizedBox(height: Espaco.x4),
-            FilledButton.tonal(onPressed: acao, child: Text(botao)),
-          ]),
+          padding: const EdgeInsets.all(Espaco.x4),
+          child: CartaoVidro(
+            child: Padding(
+              padding: const EdgeInsets.all(Espaco.x6),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text(texto, textAlign: TextAlign.center),
+                const SizedBox(height: Espaco.x4),
+                FilledButton.tonal(onPressed: acao, child: Text(botao)),
+              ]),
+            ),
+          ),
         ),
       );
 
@@ -282,7 +295,7 @@ class _ReceitasTelaState extends State<ReceitasTela> {
     final cores = Theme.of(context).colorScheme;
     String pct(double? v, double? a) => v == null || a == null ? '—' : formatarPct(v, a);
     final v = c.valores;
-    final cartao = Card(
+    final cartao = CartaoVidro(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => _detalhe(r.id, c),
@@ -344,10 +357,12 @@ class _ReceitasTelaState extends State<ReceitasTela> {
         ),
       ]),
       const SizedBox(height: Espaco.x2),
-      Wrap(alignment: WrapAlignment.center, spacing: 8, children: [
-        TextButton(onPressed: () => _nunca(c), child: const Text('Nunca mostrar')),
-        TextButton(onPressed: () => _detalhe(r.id, c), child: const Text('Excluir ingrediente…')),
-      ]),
+      CartaoVidro(
+        child: Wrap(alignment: WrapAlignment.center, spacing: Espaco.x2, children: [
+          TextButton(onPressed: () => _nunca(c), child: const Text('Nunca mostrar')),
+          TextButton(onPressed: () => _detalhe(r.id, c), child: const Text('Excluir ingrediente…')),
+        ]),
+      ),
     ]);
   }
 

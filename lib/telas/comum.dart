@@ -1,4 +1,3 @@
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -192,10 +191,12 @@ void avisar(BuildContext context, String texto, {VoidCallback? desfazer}) {
     ));
 }
 
-/// Vidro (doc 14, seção 6): só nas barras que flutuam sobre o conteúdo, a
-/// cápsula das abas e o topo das cinco abas. Desfoque, superfície a 85%,
-/// fio em degradê na cápsula, fio do acento embaixo do topo; com
-/// alto contraste ligado no Android, fica sólido.
+/// Vidro (doc 14, seção 6) das barras que flutuam sobre o conteúdo: a
+/// cápsula das abas e o topo das cinco abas. O que rola por baixo aparece
+/// desfocado, mais saturado e com o brilho comprimido ([vidroBarra]), sob a
+/// tinta translúcida; a cápsula tem o fio em degradê e a sombra por fora, o
+/// topo tem o fio do acento embaixo. Com alto contraste ligado no Android,
+/// fica sólido.
 class Vidro extends StatelessWidget {
   const Vidro({super.key, this.capsula = false, this.child});
 
@@ -217,16 +218,92 @@ class Vidro extends StatelessWidget {
         : (capsula
             ? BordaDeVidro(borderRadius: raio, aresta: arestaVidro(cores))
             : Border(bottom: BorderSide(color: cores.primary.withValues(alpha: .35))));
+    final receita = vidroBarra(cores);
     final fundo = DecoratedBox(
-      decoration: ShapeDecoration(
-          color: solido ? cores.surfaceContainer : cores.surfaceContainer.withValues(alpha: alfaVidro), shape: forma),
+      decoration: ShapeDecoration(color: solido ? cores.surfaceContainer : receita.tinta, shape: forma),
       // Sem filho (fundo da AppBar), ocupa todo o espaço dado.
       child: child ?? const SizedBox.expand(),
     );
     if (solido) return fundo;
-    return ClipPath(
+    // Sem grupo: a barra fica por cima dos cartões, que já usam o do fundo.
+    final vidro = ClipPath(
       clipper: ShapeBorderClipper(shape: forma, textDirection: Directionality.of(context)),
-      child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24), child: fundo),
+      child: BackdropFilter(filter: receita.filtro, child: fundo),
+    );
+    return capsula ? CustomPaint(painter: SombraDeFora(raio, sombraVidro(cores)), child: vidro) : vidro;
+  }
+}
+
+/// Cartão de vidro (doc 14, seção 6), no lugar do `Card` nas telas. O fundo
+/// atrás aparece desfocado e mais saturado ([vidroCartao]) sob a tinta
+/// translúcida, com o reflexo do alto por baixo do conteúdo, o fio em
+/// degradê na aresta (a forma do tema do `Card`) e a sombra só por fora.
+/// Os cartões de uma página dividem uma captura do fundo (o `BackdropGroup`
+/// do [FundoEscalada]). Com alto contraste, cartão sólido com contorno.
+class CartaoVidro extends StatelessWidget {
+  const CartaoVidro({super.key, this.margin = EdgeInsets.zero, this.clipBehavior, required this.child});
+  final EdgeInsetsGeometry margin;
+  final Clip? clipBehavior;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = Theme.of(context).colorScheme;
+    const raio = BorderRadius.all(Radius.circular(Raio.cartao));
+    // Dentro de outro vidro (uma lâmina): cartão translúcido sem desfoque,
+    // porque vidro desfocado sobre vidro desfocado pesa e embaralha.
+    if (context.dependOnInheritedWidgetOfExactType<_DentroDoVidro>() != null) {
+      return Card(margin: margin, clipBehavior: clipBehavior, color: corPainel(cores), child: child);
+    }
+    if (MediaQuery.highContrastOf(context)) {
+      return Card(
+          margin: margin,
+          clipBehavior: clipBehavior,
+          color: cores.surfaceContainerLow,
+          shape: RoundedRectangleBorder(borderRadius: raio, side: BorderSide(color: cores.outlineVariant)),
+          child: child);
+    }
+    final receita = vidroCartao(cores);
+    return Padding(
+      padding: margin,
+      child: CustomPaint(
+        painter: SombraDeFora(raio, sombraVidro(cores)),
+        child: ClipRRect(
+          borderRadius: raio,
+          child: BackdropFilter.grouped(
+            filter: receita.filtro,
+            child: DecoratedBox(
+              decoration: BoxDecoration(gradient: receita.tintaComReflexo),
+              child: Card(clipBehavior: clipBehavior, child: _DentroDoVidro(child: child)),
+            ),
+          ),
+        ),
+      ),
     );
   }
+}
+
+class _DentroDoVidro extends InheritedWidget {
+  const _DentroDoVidro({required super.child});
+  @override
+  bool updateShouldNotify(_DentroDoVidro old) => false;
+}
+
+/// Lâmina de vidro (doc 14, seção 6): o corpo inteiro de uma tela de
+/// formulário, lista ou texto sobre um só cartão de vidro, a 8 dp do fundo
+/// marmorizado. O texto pequeno nunca fica direto no fundo, que é vivo demais
+/// para ele (test/texto_sobre_vidro_test.dart). Cartões dentro dela ficam sem
+/// desfoque.
+class LaminaDeVidro extends StatelessWidget {
+  const LaminaDeVidro({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Espaco.x2, 0, Espaco.x2, Espaco.x2),
+          child: CartaoVidro(clipBehavior: Clip.antiAlias, child: child),
+        ),
+      );
 }

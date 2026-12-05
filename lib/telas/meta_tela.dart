@@ -9,6 +9,7 @@ import '../util/formato.dart';
 import '../util/ids.dart';
 import 'perfil_tela.dart';
 import '../tema.dart';
+import 'comum.dart';
 
 /// Definir meta diária (doc 07, Metas): calculada pelos dados do corpo ou
 /// digitada, sempre editável antes de salvar. Avisa quando a kcal diverge da
@@ -99,7 +100,7 @@ class _MetaTelaState extends State<MetaTela> {
         );
     return Scaffold(
       appBar: AppBar(title: const Text('Meta diária')),
-      body: ListView(
+      body: LaminaDeVidro(child: ListView(
         padding: const EdgeInsets.all(Espaco.x4),
         children: [
           FilledButton.tonalIcon(
@@ -148,7 +149,7 @@ class _MetaTelaState extends State<MetaTela> {
           const SizedBox(height: Espaco.x4),
           FilledButton(onPressed: _salvar, child: const Text('Salvar meta')),
         ],
-      ),
+      )),
     );
   }
 }
@@ -166,7 +167,7 @@ class _Explicacao extends StatelessWidget {
         : '${c.ajuste > 0 ? '+' : '−'}${formatarKcal(c.ajuste.abs())} kcal pelo objetivo';
     return Padding(
       padding: const EdgeInsets.only(top: Espaco.x3),
-      child: Card(
+      child: CartaoVidro(
         child: Padding(
           padding: const EdgeInsets.all(Espaco.x4),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
