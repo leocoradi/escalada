@@ -61,7 +61,7 @@ Versões novas aparecem sozinhas: ao abrir, o app consulta as releases e mostra 
 
 ## Como o APK é gerado
 
-O workflow [`APK`](.github/workflows/apk.yml) roda em cada push e pull request: confere o código gerado do drift, `flutter analyze`, `flutter test`, o teste do importador de exercícios e gera o APK de release ofuscado. O APK de cada execução fica nos artefatos (`escalada-apk`). Em push na `main`, com a chave de assinatura cadastrada como segredo do repositório, o workflow publica a release `build-N`, que é a que o app instalado baixa. Chave, segredos e roteiro de teste no aparelho: [docs/15-build-e-assinatura.md](docs/15-build-e-assinatura.md).
+O workflow [`APK`](.github/workflows/apk.yml) roda em cada push e pull request que mexe em código (só `docs/`, `brand/` ou `.md` não disparam), em três jobs paralelos: um confere o código gerado do drift, `flutter analyze` e o teste do importador de exercícios; outro roda `flutter test`; o terceiro gera o APK de release ofuscado, só para arm64 (celulares de 64 bits). O APK de cada execução fica nos artefatos (`escalada-apk`). Em push na `main`, com a chave de assinatura cadastrada como segredo do repositório e os três jobs aprovados, o workflow publica a release `build-N`, que é a que o app instalado baixa. Chave, segredos e roteiro de teste no aparelho: [docs/15-build-e-assinatura.md](docs/15-build-e-assinatura.md).
 
 ## Desenvolvimento
 

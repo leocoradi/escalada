@@ -51,6 +51,15 @@ android {
         }
     }
 
+    // Bibliotecas nativas comprimidas dentro do APK: o download da atualização cai
+    // de ~46 MB para ~25 MB (só arm64). Custo: o Android extrai as .so na
+    // instalação e elas ocupam espaço fora do APK (docs/15).
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     // O lint de release trava dentro do image_picker_android (NoSuchMethodError
     // do próprio lint) e derruba o build. O código Dart passa pelo flutter analyze.
     // shortcut: lint Android desligado no release; religar quando o image_picker
