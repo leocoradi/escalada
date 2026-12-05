@@ -165,7 +165,7 @@ app_meta
 ### Backup e restauração
 
 1. Exportação gera um arquivo cifrado com a senha do usuário (algoritmo em [05](05-seguranca.md)), contendo todas as tabelas do usuário, `versao_esquema` e data. O usuário escolhe onde salvar (pasta do aparelho, nuvem pessoal) pelo seletor de arquivos do sistema.
-2. O app guarda `ultimo_backup_em` só depois que o arquivo foi salvo fora do app (salvamento cancelado e cópia interna da restauração não contam) e mostra a data na aba Progresso. Sem lembrete no Início: o usuário recusou em 02/12/2026.
+2. O app guarda `ultimo_backup_em` só depois que o arquivo foi salvo fora do app (salvamento cancelado e cópia interna da restauração não contam) e mostra a data em Ajustes, Backup. Sem lembrete no Início: o usuário recusou em 02/12/2026.
 3. Importação: decifra, valida a estrutura e a versão, mostra um resumo (quantidade de registros, período) e só então substitui os dados, dentro de uma transação. Falha em qualquer etapa mantém os dados atuais.
 4. Antes de substituir, o app gera automaticamente um backup do estado atual.
 5. Depois de restaurar, os vínculos com o Health Connect são marcados como `pendente` e reenviados com o mesmo `clientRecordId`, sem duplicar.

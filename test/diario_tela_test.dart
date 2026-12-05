@@ -48,7 +48,8 @@ void main() {
 
     expect(find.text('Arroz, tipo 1, cozido'), findsOneWidget);
     expect(find.text('150 g'), findsOneWidget);
-    expect(find.text('192 kcal'), findsNWidgets(2)); // item e total do dia (sem meta)
+    expect(find.text('192 kcal'), findsOneWidget);
+    expect(find.text('kcal 192 · P 4 · C 42 · G < 1'), findsOneWidget); // total do dia, sem meta
 
     await tester.tap(find.text('Desfazer'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));

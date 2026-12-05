@@ -184,13 +184,14 @@ class _ReceitasTelaState extends State<ReceitasTela> {
               final escolhidas = es.data ?? const <Receita>[];
               return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 SizedBox(height: MediaQuery.paddingOf(context).top), // abaixo da barra de vidro
-                // Em vidro: o fundo marmorizado não leva texto pequeno.
+                // Em vidro: o fundo marmorizado não leva texto pequeno. Sem meta não
+                // há carta: os controles ficam fora (revisão de UX, A5).
+                if (meta != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(Espaco.x2, Espaco.x2, Espaco.x2, 0),
                   child: CartaoVidro(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       _barra(escolhidas, alvo),
-                      if (meta != null)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(Espaco.x4, 0, Espaco.x4, Espaco.x3),
                           child: Text('Alvo de ${nomeRefeicao(_tipo).toLowerCase()}: ${resumoMacros(alvo)}',
