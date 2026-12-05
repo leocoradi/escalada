@@ -57,45 +57,69 @@ class RepositorioAlimentos {
   }
 
   /// Busca sem acento e sem caixa; cada palavra digitada precisa aparecer no
-  /// nome ou na marca. Favoritos primeiro, depois nomes mais curtos (o
-  /// alimento básico antes das variações).
-  Future<List<Alimento>> buscar(String texto, {int limite = 50}) {
-    final palavras = normalizar(texto).split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+  /// nome ou na marca. Ordem em [ordenarBusca]: o que eu mais registrei nos
+  /// últimos 90 dias vem antes dos pratos que nunca comi (doc 03, fluxo 1).
+  Future<List<Alimento>> buscar(String texto, {int limite = 50, DateTime? agora}) async {
+    final palavras = normalizar(texto).split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (palavras.isEmpty) return const [];
     final q = db.select(db.alimentos)..where((a) => a.excluidoEm.isNull());
     for (final p in palavras) {
       final escapada = p.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');
       q.where((a) => a.termosBusca.like('%$escapada%', escapeChar: r'\'));
     }
-    q
-      ..orderBy([
-        (a) => OrderingTerm.desc(a.favorito),
-        (a) => OrderingTerm.asc(a.nome.length),
-        (a) => OrderingTerm.asc(a.nome),
-      ])
-      ..limit(limite);
-    return q.get();
+    // shortcut: ordena em Dart os primeiros 500 que casam; a TACO inteira tem
+    // ~700 itens com os pratos. Evoluir para ORDER BY em SQL se o catálogo passar de milhares.
+    final candidatos = await (q..limit(500)).get();
+    final usos = await _usos(candidatos.map((a) => a.id), agora ?? DateTime.now());
+    return ordenarBusca(candidatos, usos, palavras.first).take(limite).toList();
   }
+
+  /// Quantas vezes cada alimento foi registrado nos últimos 90 dias.
+  Future<Map<String, int>> _usos(Iterable<String> ids, DateTime agora) async {
+    final r = db.registrosAlimento;
+    final n = r.id.count();
+    final q = db.selectOnly(r)
+      ..addColumns([r.alimentoId, n])
+      ..where(r.alimentoId.isIn(ids) &
+          r.excluidoEm.isNull() &
+          r.criadoEm.isBiggerOrEqualValue(agora.toUtc().subtract(const Duration(days: 90))))
+      ..groupBy([r.alimentoId]);
+    return {for (final l in await q.get()) l.read(r.alimentoId)!: l.read(n)!};
+  }
+
+  /// Último registro (não excluído) de cada alimento usado, do mais novo para
+  /// o mais velho: a lista "Recentes" mostra e repete a porção de sempre.
+  Stream<List<Recente>> observarRecentes({int limite = 30}) {
+    final r = db.registrosAlimento;
+    final q = db.select(r).join([innerJoin(db.alimentos, db.alimentos.id.equalsExp(r.alimentoId))])
+      ..where(r.excluidoEm.isNull() & db.alimentos.excluidoEm.isNull())
+      ..orderBy([OrderingTerm.desc(r.criadoEm)])
+      // shortcut: lê os 400 últimos registros para achar 30 alimentos distintos;
+      // quem registra sempre as mesmas poucas coisas pode ver menos de 30.
+      ..limit(400);
+    return q.watch().map((linhas) {
+      final vistos = <String>{};
+      final l = <Recente>[];
+      for (final x in linhas) {
+        final a = x.readTable(db.alimentos);
+        if (vistos.add(a.id)) l.add(Recente(a, x.readTable(r)));
+        if (l.length == limite) break;
+      }
+      return l;
+    });
+  }
+
+  /// Último registro do alimento, para a folha abrir com a porção de sempre.
+  Future<RegistroAlimento?> ultimoRegistro(String alimentoId) => (db.select(db.registrosAlimento)
+        ..where((r) => r.alimentoId.equals(alimentoId) & r.excluidoEm.isNull())
+        ..orderBy([(r) => OrderingTerm.desc(r.criadoEm)])
+        ..limit(1))
+      .getSingleOrNull();
 
   Stream<List<Alimento>> observarFavoritos() => (db.select(db.alimentos)
         ..where((a) => a.favorito & a.excluidoEm.isNull())
         ..orderBy([(a) => OrderingTerm.asc(a.nome)]))
       .watch();
-
-  /// Alimentos dos registros mais recentes, sem repetir.
-  Stream<List<Alimento>> observarRecentes({int limite = 30}) {
-    final ultimo = db.registrosAlimento.criadoEm.max();
-    final q = db.select(db.alimentos).join([
-      innerJoin(db.registrosAlimento,
-          db.registrosAlimento.alimentoId.equalsExp(db.alimentos.id),
-          useColumns: false),
-    ])
-      ..where(db.alimentos.excluidoEm.isNull())
-      ..addColumns([ultimo])
-      ..groupBy([db.alimentos.id])
-      ..orderBy([OrderingTerm.desc(ultimo)])
-      ..limit(limite);
-    return q.watch().map((l) => [for (final r in l) r.readTable(db.alimentos)]);
-  }
 
   Future<Alimento?> porId(String id) =>
       (db.select(db.alimentos)..where((a) => a.id.equals(id))).getSingleOrNull();
@@ -176,3 +200,31 @@ class RepositorioAlimentos {
 
 bool alimentoCompleto(Alimento a) =>
     a.kcal != null && a.proteinaG != null && a.carboidratoG != null && a.gorduraG != null;
+
+/// Alimento da lista "Recentes" com o último registro dele.
+class Recente {
+  const Recente(this.alimento, this.ultimo);
+  final Alimento alimento;
+  final RegistroAlimento ultimo;
+}
+
+/// Ordem da busca: favoritos; mais registrados nos últimos 90 dias; nome cuja
+/// primeira parte (até a vírgula) é a palavra buscada, como "Arroz, tipo 1"
+/// para "arroz"; nome que começa com ela; nome mais curto; ordem alfabética.
+List<Alimento> ordenarBusca(List<Alimento> l, Map<String, int> usos, String primeira) {
+  int nivel(Alimento a) {
+    final n = normalizar(a.nome);
+    if (n.split(',').first.trim() == primeira) return 0;
+    return n.startsWith(primeira) ? 1 : 2;
+  }
+
+  final chaves = {for (final a in l) a.id: (a.favorito ? 0 : 1, -(usos[a.id] ?? 0), nivel(a))};
+  return [...l]..sort((x, y) {
+      final (fx, ux, nx) = chaves[x.id]!;
+      final (fy, uy, ny) = chaves[y.id]!;
+      for (final c in [fx.compareTo(fy), ux.compareTo(uy), nx.compareTo(ny), x.nome.length.compareTo(y.nome.length)]) {
+        if (c != 0) return c;
+      }
+      return x.nome.compareTo(y.nome);
+    });
+}

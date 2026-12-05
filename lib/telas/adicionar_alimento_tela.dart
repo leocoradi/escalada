@@ -13,6 +13,7 @@ import '../dominio/nutricao.dart';
 import '../dominio/receitas.dart';
 import '../dominio/rotulo.dart';
 import '../util/formato.dart';
+import '../util/ids.dart';
 import 'codigo_barras_tela.dart';
 import 'comum.dart';
 import 'preferencias_tela.dart';
@@ -44,6 +45,11 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
   late String tipo = widget.tipo;
   final _busca = TextEditingController();
   Future<List<Alimento>>? _resultado;
+  /// Registrados nesta visita, com as kcal de cada um: a tela fica aberta
+  /// para o próximo item e "Concluir" volta ao Diário (doc 03, fluxo 1).
+  final _registrados = <(String, double)>[];
+  late final _ontem = Diario(widget.db)
+      .observarDia(dataLocal(DateUtils.addDaysToDate(DateTime.parse(widget.dataLocal), -1)));
 
   @override
   void dispose() {
@@ -60,17 +66,28 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
 
   Future<void> _escolher(Alimento a) async {
     final porcoes = await alimentos.porcoesDe(a.id);
+    final ultimo = widget.ingrediente ? null : await alimentos.ultimoRegistro(a.id);
     if (!mounted) return;
     final r = await showModalBottomSheet<ResultadoFolha>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => FolhaQuantidade(alimentos: alimentos, alimento: a, porcoes: porcoes),
+      builder: (_) => FolhaQuantidade(alimentos: alimentos, alimento: a, porcoes: porcoes, ultimo: ultimo),
     );
     if (r == null || r.excluir || !mounted) return;
     if (widget.ingrediente) {
       Navigator.of(context).pop((a, r.quantidade * (r.porcao?.gramas ?? 1)));
       return;
     }
+    await _registrar(a, r.quantidade, r.porcao);
+  }
+
+  /// O + de um recente: repete a última porção com um toque.
+  Future<void> _repetir(Recente x) async {
+    final (q, p) = porcaoDoRegistro(x.ultimo, await alimentos.porcoesDe(x.alimento.id));
+    await _registrar(x.alimento, q, p);
+  }
+
+  Future<void> _registrar(Alimento a, double quantidade, Porcao? porcao) async {
     // Alergia: confirmação antes de salvar (doc 08, Preferências, regra 3).
     final bloqueio = await RepositorioReceitas(widget.db).bloqueioDe(a);
     if (bloqueio?.tipo == 'alergia' && mounted) {
@@ -92,10 +109,29 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
       dataLocal: widget.dataLocal,
       tipo: tipo,
       alimento: a,
-      quantidade: r.quantidade,
-      porcao: r.porcao,
+      quantidade: quantidade,
+      porcao: porcao,
     );
-    if (mounted) Navigator.of(context).pop([id]);
+    final kcal = snapshotPor100(Macros(kcal: a.kcal, proteinaG: a.proteinaG, carboidratoG: a.carboidratoG, gorduraG: a.gorduraG))
+            .por100
+            .paraQuantidade(quantidade * (porcao?.gramas ?? 1))
+            .kcal ??
+        0;
+    _anotar([(id, kcal)], '${a.nome} registrado.');
+  }
+
+  /// Guarda os registros, limpa a busca para o próximo item e oferece "Desfazer".
+  void _anotar(List<(String, double)> novos, String aviso) {
+    if (!mounted) return;
+    setState(() {
+      _registrados.addAll(novos);
+      _busca.clear();
+      _resultado = null;
+    });
+    avisar(context, aviso, desfazer: () {
+      diario.excluir([for (final (id, _) in novos) id]);
+      if (mounted) setState(() => _registrados.removeWhere((r) => novos.any((n) => n.$1 == r.$1)));
+    });
   }
 
   Future<void> _rapido() async {
@@ -114,7 +150,13 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
       carboidratoG: r.carboidratoG,
       gorduraG: r.gorduraG,
     );
-    if (mounted) Navigator.of(context).pop([id]);
+    _anotar([(id, r.kcal)], '${r.nome} registrado.');
+  }
+
+  Future<void> _repetirOntem(RefeicaoDoDia r) async {
+    final ids = await diario.copiarRefeicao(r, widget.dataLocal);
+    _anotar([for (final (i, id) in ids.indexed) (id, valoresDoRegistro(r.itens[i]).kcal ?? 0)],
+        '${nomeRefeicao(r.refeicao.tipo)} de ontem registrado.');
   }
 
   Future<void> _codigo() async {
@@ -129,10 +171,19 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
     if (a != null) await _escolher(a);
   }
 
+  void _concluir() => Navigator.of(context).pop([for (final (id, _) in _registrados) id]);
+
   @override
   Widget build(BuildContext context) {
     final buscando = _resultado != null;
-    return DefaultTabController(
+    final kcal = _registrados.fold(0.0, (t, r) => t + r.$2);
+    return PopScope(
+      // Voltar com itens registrados equivale a "Concluir": o Diário recebe os ids.
+      canPop: _registrados.isEmpty,
+      onPopInvokedWithResult: (saiu, _) {
+        if (!saiu) _concluir();
+      },
+      child: DefaultTabController(
       length: 2,
       child: Scaffold(
         appBar: AppBar(
@@ -195,6 +246,19 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
             ]),
           ),
         ),
+        bottomNavigationBar: _registrados.isEmpty
+            ? null
+            : SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, Espaco.x2),
+                  child: FilledButton.icon(
+                    onPressed: _concluir,
+                    icon: const Icon(TablerIcons.check),
+                    label: Text('Concluir · ${_registrados.length} '
+                        '${_registrados.length == 1 ? 'item' : 'itens'} · ${formatarKcal(kcal)} kcal'),
+                  ),
+                ),
+              ),
         // Exclusões e alergias marcam o item na lista (doc 08, regra 2).
         body: LaminaDeVidro(child: StreamBuilder(
           stream: RepositorioReceitas(widget.db).observarPreferencias(),
@@ -213,11 +277,35 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
             : TabBarView(children: [
                 StreamBuilder(
                   stream: alimentos.observarRecentes(),
-                  builder: (_, s) => _Lista(
-                      prefs: prefs,
-                      itens: s.data,
-                      vazio: 'Os alimentos registrados aparecem aqui. Use a busca acima.',
-                      aoTocar: _escolher),
+                  builder: (_, s) => StreamBuilder(
+                    stream: _ontem,
+                    builder: (_, o) {
+                      final ontem = widget.ingrediente
+                          ? null
+                          : (o.data ?? const <RefeicaoDoDia>[]).where((r) => r.refeicao.tipo == tipo).firstOrNull;
+                      final recentes = s.data;
+                      return _Lista(
+                        prefs: prefs,
+                        itens: recentes?.map((r) => r.alimento).toList(),
+                        ultimos: {for (final r in recentes ?? const <Recente>[]) r.alimento.id: r.ultimo},
+                        topo: ontem == null
+                            ? null
+                            : ListTile(
+                                leading: const Icon(TablerIcons.repeat),
+                                title: Text('Repetir ${nomeRefeicao(tipo).toLowerCase()} de ontem'),
+                                subtitle: Text('${ontem.itens.length} '
+                                    '${ontem.itens.length == 1 ? 'item' : 'itens'} · '
+                                    '${formatarKcal(ontem.total.kcal ?? 0)} kcal'),
+                                onTap: () => _repetirOntem(ontem),
+                              ),
+                        vazio: 'Os alimentos registrados aparecem aqui. Use a busca acima.',
+                        aoTocar: _escolher,
+                        aoRepetir: widget.ingrediente
+                            ? null
+                            : (a) => _repetir(recentes!.firstWhere((r) => r.alimento.id == a.id)),
+                      );
+                    },
+                  ),
                 ),
                 StreamBuilder(
                   stream: alimentos.observarFavoritos(),
@@ -231,43 +319,88 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
           },
         )),
       ),
+    ),
     );
   }
 }
 
 class _Lista extends StatelessWidget {
-  const _Lista({required this.prefs, required this.itens, required this.vazio, required this.aoTocar});
+  const _Lista({
+    required this.prefs,
+    required this.itens,
+    required this.vazio,
+    required this.aoTocar,
+    this.ultimos = const {},
+    this.aoRepetir,
+    this.topo,
+  });
   final List<Pref> prefs;
   final List<Alimento>? itens;
   final String vazio;
   final void Function(Alimento) aoTocar;
+  /// Último registro de cada alimento (Recentes): a linha mostra a porção de
+  /// sempre e o botão + repete essa porção.
+  final Map<String, RegistroAlimento> ultimos;
+  final void Function(Alimento)? aoRepetir;
+  final Widget? topo;
 
   @override
   Widget build(BuildContext context) {
     final l = itens;
     if (l == null) return const SizedBox.shrink();
-    if (l.isEmpty) {
+    if (l.isEmpty && topo == null) {
       return Padding(padding: const EdgeInsets.all(Espaco.x6), child: Text(vazio, textAlign: TextAlign.center));
     }
+    final extra = topo == null ? 0 : 1;
     return ListView.builder(
-      itemCount: l.length,
+      itemCount: l.length + extra,
       itemBuilder: (_, i) {
-        final a = l[i];
+        if (i < extra) return topo!;
+        final a = l[i - extra];
         final base = a.base == '100ml' ? '100 ml' : '100 g';
+        final u = ultimos[a.id];
+        final repetir = aoRepetir;
         return ListTile(
           title: Text(a.nome),
           subtitle: Text([
             if (a.marca != null) a.marca!,
-            a.kcal == null ? 'sem kcal' : '${formatarKcal(a.kcal!)} kcal em $base',
+            if (u != null)
+              '${textoQuantidade(u)} · ${formatarKcal(valoresDoRegistro(u).kcal ?? 0)} kcal'
+            else
+              a.kcal == null ? 'sem kcal' : '${formatarKcal(a.kcal!)} kcal em $base',
             fonteDoAlimento(a),
             if (preferenciaQueCasa(prefs, [casavelDe(a)]) case final p?) p == 'alergia' ? 'ALERGIA' : 'excluído',
           ].join(' · ')),
-          trailing: a.favorito ? const Icon(TablerIcons.star_filled, semanticLabel: 'Favorito') : null,
+          trailing: u != null && repetir != null
+              ? IconButton(
+                  tooltip: 'Registrar ${textoQuantidade(u)} de ${a.nome}',
+                  icon: const Icon(TablerIcons.circle_plus),
+                  onPressed: () => repetir(a),
+                )
+              : a.favorito
+                  ? const Icon(TablerIcons.star_filled, semanticLabel: 'Favorito')
+                  : null,
           onTap: () => aoTocar(a),
         );
       },
     );
   }
+}
+
+/// "150 g", "2 porções · 100 g" ou "registro rápido".
+String textoQuantidade(RegistroAlimento r) => switch (r.unidade) {
+      'rapido' => 'registro rápido',
+      'porcao' => '${decimal(r.quantidade, casas: r.quantidade == r.quantidade.roundToDouble() ? 0 : 1)} '
+          '${r.quantidade == 1 ? 'porção' : 'porções'} · ${decimal(r.gramas, casas: 0)} g',
+      final u => '${decimal(r.quantidade, casas: 0)} $u',
+    };
+
+/// Quantidade e porção para repetir um registro. Se a porção foi apagada,
+/// repete em gramas, para "1 porção" não virar 1 g.
+(double, Porcao?) porcaoDoRegistro(RegistroAlimento r, List<Porcao> porcoes) {
+  if (r.porcaoId == null) return (r.quantidade, null);
+  final p = porcoes.where((p) => p.id == r.porcaoId).firstOrNull;
+  return p == null ? (r.gramas, null) : (r.quantidade, p);
 }
 
 String fonteDoAlimento(Alimento a) => switch (a.origem) {
@@ -291,7 +424,7 @@ class ResultadoFolha {
 
 /// Folha de quantidade (doc 03): número, unidade (g/ml ou porção), prévia
 /// de kcal e macros, estrela de favorito. Com [registro], edita e oferece
-/// "Excluir".
+/// "Excluir". Com [ultimo], abre na porção registrada da última vez.
 class FolhaQuantidade extends StatefulWidget {
   const FolhaQuantidade({
     super.key,
@@ -300,12 +433,14 @@ class FolhaQuantidade extends StatefulWidget {
     required this.porcoes,
     this.registro,
     this.gramasIniciais,
+    this.ultimo,
   });
   final RepositorioAlimentos alimentos;
   final Alimento alimento;
   final List<Porcao> porcoes;
   final RegistroAlimento? registro;
   final double? gramasIniciais;
+  final RegistroAlimento? ultimo;
 
   @override
   State<FolhaQuantidade> createState() => _FolhaQuantidadeState();
@@ -314,9 +449,23 @@ class FolhaQuantidade extends StatefulWidget {
 class _FolhaQuantidadeState extends State<FolhaQuantidade> {
   static const _nova = '+nova';
   late final List<Porcao> porcoes = [...widget.porcoes];
-  late final _qtd = TextEditingController(
-      text: _semZeros(widget.registro?.quantidade ?? widget.gramasIniciais ?? 100));
-  late String _unidade = widget.registro?.porcaoId ?? '';
+  // Edição: o registro. Sugestão: as gramas sugeridas. Senão a última porção
+  // usada deste alimento, ou 100 g. O texto abre selecionado: digitar troca.
+  late final (double, Porcao?) _inicial = widget.registro != null
+      ? porcaoDoRegistro(widget.registro!, widget.porcoes)
+      : widget.gramasIniciais != null || widget.ultimo == null
+          ? (widget.gramasIniciais ?? 100, null)
+          : porcaoDoRegistro(widget.ultimo!, widget.porcoes);
+  late final _qtd = _selecionado(_semZeros(_inicial.$1));
+  late String _unidade = _inicial.$2?.id ?? '';
+
+  static TextEditingController _selecionado(String texto) => TextEditingController.fromValue(
+      TextEditingValue(text: texto, selection: TextSelection(baseOffset: 0, extentOffset: texto.length)));
+
+  void _definir(double q) => setState(() {
+        _erro = null;
+        _qtd.value = _selecionado(_semZeros(q)).value;
+      });
   late bool _favorito = widget.alimento.favorito;
   String? _erro;
 
@@ -435,6 +584,15 @@ class _FolhaQuantidadeState extends State<FolhaQuantidade> {
                 },
               ),
             ),
+          ]),
+          const SizedBox(height: Espaco.x2),
+          // Atalhos de quantidade (doc 03, fluxo 1): gramas ou porções comuns.
+          Wrap(spacing: Espaco.x2, runSpacing: Espaco.x2, children: [
+            for (final q in _unidade == '' ? const [50.0, 100.0, 150.0, 200.0] : const [0.5, 1.0, 2.0])
+              ActionChip(
+                label: Text(_unidade == '' ? '${_semZeros(q)} $_base' : q == .5 ? '½' : _semZeros(q)),
+                onPressed: () => _definir(q),
+              ),
           ]),
           const SizedBox(height: Espaco.x4),
           Text(previa == null ? 'kcal — · P — · C — · G —' : resumoMacros(previa), style: t.bodyLarge),

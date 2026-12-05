@@ -265,6 +265,7 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text('Versão ${nova.nome} disponível.'),
         duration: const Duration(seconds: 10),
+        persist: false,
         action: SnackBarAction(label: 'Atualizar', onPressed: () => _atualizar(nova)),
       ));
     } else {

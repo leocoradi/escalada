@@ -42,15 +42,16 @@ class _MetaTelaState extends State<MetaTela> {
     setState(() {
       _calculo = c;
       _erro = null;
-      _c['kcal']!.text = decimal(c.meta.kcal, casas: 0);
+      _c['kcal']!.text = formatarKcal(c.meta.kcal);
       _c['p']!.text = decimal(c.meta.proteinaG, casas: 0);
       _c['c']!.text = decimal(c.meta.carboidratoG, casas: 0);
       _c['g']!.text = decimal(c.meta.gorduraG, casas: 0);
     });
   }
 
+  // Com separador de milhar, como no resto do app; lerDecimal aceita "2.800".
   static TextEditingController _campo(double? v) =>
-      TextEditingController(text: v == null ? '' : decimal(v, casas: 0));
+      TextEditingController(text: v == null ? '' : formatarInteiro(v));
 
   @override
   void dispose() {

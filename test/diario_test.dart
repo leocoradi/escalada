@@ -84,8 +84,12 @@ void main() {
     expect((await alimentos.buscar('PAO frances')).map((a) => a.id), ['taco:53']);
     expect(await alimentos.buscar('pão integral'), isEmpty);
     expect(await alimentos.buscar('100%'), isEmpty);
-    await alimentos.criarProprio(nome: 'Arroz da vó', base: '100g', kcal: 150);
-    expect((await alimentos.buscar('arroz')).first.nome, 'Arroz da vó'); // nome mais curto
+    final vo = await alimentos.criarProprio(nome: 'Arroz da vó', base: '100g', kcal: 150);
+    // "Arroz, …" é o alimento-base de "arroz"; depois, o nome que começa com a palavra.
+    expect((await alimentos.buscar('arroz')).map((a) => a.nome), ['Arroz, tipo 1, cozido', 'Arroz da vó']);
+    // O que eu registro sobe (busca_alimentos_test.dart cobre a janela de 90 dias).
+    await diario.registrar(dataLocal: '2026-12-02', tipo: 'almoco', alimento: vo, quantidade: 100);
+    expect((await alimentos.buscar('arroz')).first.nome, 'Arroz da vó');
     await alimentos.definirFavorito((await alimentos.porId('taco:3'))!, true);
     expect((await alimentos.buscar('arroz')).first.id, 'taco:3');
   });

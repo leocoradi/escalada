@@ -5,12 +5,17 @@
 # Assinatura: segredos do repositório (docs/15-build-e-assinatura.md). Sem eles,
 # o APK sai assinado com uma chave de debug descartável, só para teste: ele não
 # atualiza um app já instalado com a chave verdadeira.
+#
+# Três jobs em paralelo (verificação, testes e APK); a release só sai depois que
+# os três passam. Mudança só em documentação ou na marca não dispara o workflow.
 name: APK
 
 on:
   push:
     branches: [main]
+    paths-ignore: ["docs/**", "brand/**", "**.md"]
   pull_request:
+    paths-ignore: ["docs/**", "brand/**", "**.md"]
   workflow_dispatch:
 
 permissions:
@@ -21,16 +26,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  apk:
+  verificar:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
 
       - uses: subosito/flutter-action@v2
         with:
@@ -47,12 +47,52 @@ jobs:
           git diff --exit-code -- lib
 
       - run: flutter analyze
-      - run: flutter test
+
       - name: Teste do importador de exercícios
         run: python3 test_importar_exercicios.py
         working-directory: dados/scripts
 
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.1"
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter test
+
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      assinado: ${{ steps.chave.outputs.assinado }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Cache de ~/.gradle (distribuição do Gradle, dependências e o cache de
+      # build ligado em android/gradle.properties).
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.1"
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
       - name: Chave de assinatura
+        id: chave
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -61,10 +101,10 @@ jobs:
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
             echo "::warning::Sem segredos de assinatura: APK assinado com chave de debug, só para teste."
-            echo "ASSINADO=nao" >> "$GITHUB_ENV"
+            echo "assinado=nao" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          echo "ASSINADO=sim" >> "$GITHUB_ENV"
+          echo "assinado=sim" >> "$GITHUB_OUTPUT"
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/escalada.jks"
           {
             echo "storeFile=$RUNNER_TEMP/escalada.jks"
@@ -75,8 +115,11 @@ jobs:
 
       # Ofuscação e símbolos separados (doc 05, "Código e build"). O número da
       # execução vira o versionCode: cresce a cada build e o app compara com ele.
+      # Só arm64 (docs/15): o APK universal levava também armeabi-v7a e x86_64,
+      # triplicava a compilação nativa e passava de 117 MB.
       - run: >
-          flutter build apk --release --obfuscate --split-debug-info=build/simbolos
+          flutter build apk --release --target-platform android-arm64
+          --obfuscate --split-debug-info=build/simbolos
           --build-number=${{ github.run_number }}
 
       - uses: actions/upload-artifact@v4
@@ -91,14 +134,28 @@ jobs:
           path: build/simbolos
           retention-days: 90
 
+  publicar:
+    needs: [verificar, testes, apk]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.apk.outputs.assinado == 'sim'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: pubspec.yaml
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: escalada-apk
+
       - name: Publicar release para a atualização no app
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && env.ASSINADO == 'sim'
         env:
           GH_TOKEN: ${{ github.token }}
           MENSAGEM: ${{ github.event.head_commit.message }}
         run: |
           versao=$(grep '^version:' pubspec.yaml | cut -d' ' -f2 | cut -d+ -f1)
-          cp build/app/outputs/flutter-apk/app-release.apk escalada.apk
+          mv app-release.apk escalada.apk
           gh release create "build-${{ github.run_number }}" escalada.apk \
             --title "$versao (${{ github.run_number }})" \
             --notes "$MENSAGEM" \

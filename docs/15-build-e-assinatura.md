@@ -13,6 +13,8 @@ Explicar como o APK é gerado, assinado, instalado e atualizado, e listar o rote
 | O app se atualiza sozinho a partir das releases do GitHub | Pedido do usuário (02/12/2026): não instalar versão nova à mão. Cada push na main com a chave configurada publica a release `build-N`. |
 | Sem segredos, o APK sai com chave de debug descartável | Serve para testar a primeira instalação, mas não atualiza um app instalado com outra chave. |
 | `android/app/proguard-rules.pro` ignora as línguas opcionais do ML Kit, e o lint Android do release fica desligado (`checkReleaseBuilds = false`) | Desde o PR #17 o build falhava: o R8 não achava os reconhecedores de chinês, japonês, coreano e devanágari, que o app não usa, e o lint travava dentro do `image_picker_android`. O Dart continua passando pelo `flutter analyze`. |
+| O APK de release leva só `arm64-v8a`, com as bibliotecas nativas comprimidas (`useLegacyPackaging`) | Pedido do usuário (05/12/2026): atualização e testes demoravam. O APK universal (arm, arm64 e x86_64, bibliotecas sem compressão) tinha 117,5 MB no build-52; só arm64 são ~46 MB e, comprimido, ~25 MB (medido nas bibliotecas do build-52). Celular com Android de 32 bits não instala este APK. As bibliotecas extraídas na instalação ocupam ~38 MB fora do APK. |
+| Workflow em três jobs paralelos (verificação, testes, APK), cache do Gradle e nada roda quando só mudam `docs/`, `brand/` ou `.md` | A verificação e os testes deixam de somar ao tempo do APK. A release `build-N` só é publicada depois que os três passam. |
 | Flutter 3.50.1, Dart 3.14, `minSdk 28`, `compileSdk 37` | Versão estável em 02/12/2026; o Health Connect exige API 28; o plugin `health` 14 pede compilar com API 37. |
 
 ## Requisitos
@@ -63,7 +65,7 @@ Com Flutter 3.50.1 e Android SDK 37 instalados:
 flutter pub get
 dart run build_runner build   # só se mudar tabelas do drift
 flutter test
-flutter build apk --release --obfuscate --split-debug-info=build/simbolos
+flutter build apk --release --target-platform android-arm64 --obfuscate --split-debug-info=build/simbolos
 ```
 
 Para assinar localmente, crie `android/key.properties` (fora do git):

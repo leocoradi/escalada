@@ -22,7 +22,9 @@ Future<void> adicionarAlimento(BuildContext context, Banco db, DateTime dia, {St
     ),
   ));
   if (ids != null && context.mounted) {
-    avisar(context, 'Registrado.', desfazer: () => Diario(db).excluir(ids));
+    // Cada item já teve o aviso dele na tela de adicionar; aqui o "Desfazer" vale para todos.
+    avisar(context, ids.length == 1 ? 'Registrado.' : '${ids.length} itens registrados.',
+        desfazer: () => Diario(db).excluir(ids));
   }
 }
 
@@ -203,7 +205,7 @@ class _Refeicao extends StatelessWidget {
                 // kcal na mesma borda dos ícones de copiar e adicionar do título.
                 contentPadding: const EdgeInsetsDirectional.only(end: Espaco.recuoIcone),
                 title: Text(item.nome),
-                subtitle: Text(_quantidade(item)),
+                subtitle: Text(textoQuantidade(item)),
                 trailing: Text('${formatarKcal(valoresDoRegistro(item).kcal ?? 0)} kcal', style: t.bodyLarge),
                 onTap: () => _editar(context, item),
               ),
@@ -211,11 +213,4 @@ class _Refeicao extends StatelessWidget {
       ),
     );
   }
-
-  static String _quantidade(RegistroAlimento r) => switch (r.unidade) {
-        'rapido' => 'registro rápido',
-        'porcao' => '${decimal(r.quantidade, casas: r.quantidade == r.quantidade.roundToDouble() ? 0 : 1)} '
-            '${r.quantidade == 1 ? 'porção' : 'porções'} · ${decimal(r.gramas, casas: 0)} g',
-        final u => '${decimal(r.quantidade, casas: 0)} $u',
-      };
 }
