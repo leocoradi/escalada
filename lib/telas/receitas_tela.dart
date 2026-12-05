@@ -173,7 +173,7 @@ class _ReceitasTelaState extends State<ReceitasTela> {
           builder: (context, ps) => StreamBuilder(
             stream: repo.observarEscolhidas(_tipo, hoje),
             builder: (context, es) {
-              if (!ms.hasData || !ds.hasData || !ps.hasData) return const SizedBox.shrink();
+              if (estadoDeCarga([ms, ds, ps]) case final w?) return w;
               final meta = metaDoDia(ms.data!, hoje);
               final refeicoes = ds.data!;
               final consumido = refeicoes.fold(Macros.zero, (t, r) => t + r.total);
@@ -201,7 +201,7 @@ class _ReceitasTelaState extends State<ReceitasTela> {
                           : FutureBuilder(
                               future: _cartas(alvo, hoje, [for (final p in ps.data!) p.id].join(',')),
                               builder: (context, s) {
-                                if (!s.hasData) return const Center(child: CircularProgressIndicator());
+                                if (estadoDeCarga([s]) case final w?) return w;
                                 final (r, porId) = s.data!;
                                 final ids = {...escolhidas.map((e) => e.id), ..._ocultas};
                                 final carta = r.cartas.where((c) => !ids.contains(c.receita.id)).firstOrNull;
@@ -231,9 +231,13 @@ class _ReceitasTelaState extends State<ReceitasTela> {
         child: Row(children: [
           // Com fonte grande o nome da refeição corta com reticências em vez de
           // empurrar "Escolhidas" para fora da tela.
-          // IntrinsicWidth: a seta fica colada ao nome quando há espaço.
-          Flexible(
-            child: IntrinsicWidth(
+          // IntrinsicWidth: a seta fica colada ao nome quando há espaço. Expanded
+          // com Align (e não Flexible com Spacer, que dava só metade da sobra):
+          // "Café da manhã" cabe inteiro em 360 dp.
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: IntrinsicWidth(
                 child: DropdownButton<String>(
               isExpanded: true,
               value: _tipo,
@@ -247,8 +251,8 @@ class _ReceitasTelaState extends State<ReceitasTela> {
                 _ocultas.clear();
               }),
             )),
+            ),
           ),
-          const Spacer(),
           TextButton.icon(
             onPressed: () => _escolhidas(escolhidas, alvo),
             icon: const Icon(TablerIcons.checklist),

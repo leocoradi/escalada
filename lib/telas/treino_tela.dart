@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart' show SemanticsService;
 import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,11 +44,13 @@ class TreinoTela extends StatelessWidget {
         stream: treinos.observarAberta(),
         builder: (context, s) => s.data != null
             ? FloatingActionButton.extended(
+                heroTag: null, // as abas ficam montadas juntas: tags iguais quebram a navegação
                 onPressed: () => abrirSessao(context, db, s.data!.id),
                 icon: const Icon(TablerIcons.player_play),
                 label: const Text('Continuar treino'),
               )
             : FloatingActionButton.extended(
+                heroTag: null,
                 onPressed: () => _iniciar(context),
                 icon: const Icon(TablerIcons.barbell),
                 label: const Text('Iniciar treino livre'),
@@ -76,6 +79,7 @@ class TreinoTela extends StatelessWidget {
           StreamBuilder(
             stream: treinos.observarModelos(),
             builder: (context, s) {
+              if (estadoDeCarga([s]) case final w?) return w;
               final l = s.data ?? const <ModeloTreino>[];
               if (s.hasData && l.isEmpty) {
                 return const Padding(
@@ -107,6 +111,7 @@ class TreinoTela extends StatelessWidget {
           StreamBuilder(
             stream: treinos.observarHistorico(),
             builder: (context, s) {
+              if (estadoDeCarga([s]) case final w?) return w;
               final l = s.data ?? const <SessaoResumo>[];
               if (s.hasData && l.isEmpty) {
                 return const Padding(
@@ -287,6 +292,7 @@ class _SessaoTelaState extends State<SessaoTela> {
   final _ultima = <String, String>{};
   SessaoTreino? _sessao;
   DateTime? _fimDescanso;
+  bool _avisou10 = false;
   Timer? _relogio;
 
   @override
@@ -314,9 +320,17 @@ class _SessaoTelaState extends State<SessaoTela> {
       // Aviso de fim do descanso (doc 06): vibração e som do sistema.
       HapticFeedback.vibrate();
       SystemSound.play(SystemSoundType.alert);
+      _anunciar('Descanso terminado.');
+    } else if (fim != null && !_avisou10 && fim.difference(DateTime.now()) <= const Duration(seconds: 10)) {
+      _avisou10 = true;
+      _anunciar('10 segundos de descanso.');
     }
     setState(() {});
   }
+
+  // O relógio muda a cada segundo; o TalkBack fala só no início, aos 10 s e no
+  // fim, em vez de ler cada segundo (revisão de UX, M11).
+  void _anunciar(String texto) => SemanticsService.sendAnnouncement(View.of(context), texto, TextDirection.ltr);
 
   Future<void> _referencia(Exercicio e) async {
     if (_ultima.containsKey(e.id)) return;
@@ -337,8 +351,12 @@ class _SessaoTelaState extends State<SessaoTela> {
   Future<void> _marcar(Serie s, Exercicio e) async {
     await _salvar(() => treinos.atualizarSerie(s, concluida: !s.concluida));
     if (!s.concluida) {
-      setState(() => _fimDescanso =
-          DateTime.now().add(Duration(seconds: e.descansoS ?? Treinos.descansoPadraoS)));
+      final segundos = e.descansoS ?? Treinos.descansoPadraoS;
+      setState(() {
+        _fimDescanso = DateTime.now().add(Duration(seconds: segundos));
+        _avisou10 = segundos <= 10;
+      });
+      _anunciar('Descanso de ${duracaoFalada(segundos)}.');
     }
   }
 
@@ -450,10 +468,7 @@ class _SessaoTelaState extends State<SessaoTela> {
               color: Theme.of(context).colorScheme.surfaceContainerHigh,
               child: ListTile(
                 leading: const Icon(TablerIcons.stopwatch),
-                title: Semantics(
-                  liveRegion: true,
-                  child: Text('Descanso ${_duracao(resta, curta: true)}', style: t.bodyLarge),
-                ),
+                title: Text('Descanso ${_duracao(resta, curta: true)}', style: t.bodyLarge),
                 trailing: TextButton(
                     onPressed: () => setState(() => _fimDescanso = null), child: const Text('Pular')),
               ),
@@ -477,6 +492,7 @@ class _SessaoTelaState extends State<SessaoTela> {
       body: StreamBuilder(
         stream: _stream,
         builder: (context, snap) {
+          if (estadoDeCarga([snap]) case final w?) return w;
           final l = snap.data ?? const <ExercicioNaSessao>[];
           if (snap.hasData && l.isEmpty) {
             return const Padding(
@@ -536,6 +552,14 @@ class _SessaoTelaState extends State<SessaoTela> {
       ),
     );
   }
+}
+
+/// Para o leitor de tela: 90 → "1 minuto e 30 segundos"; "01:30" soaria como hora.
+String duracaoFalada(int segundos) {
+  final m = segundos ~/ 60, s = segundos % 60;
+  String n(int v, String um, String varios) => '$v ${v == 1 ? um : varios}';
+  if (m == 0) return n(s, 'segundo', 'segundos');
+  return s == 0 ? n(m, 'minuto', 'minutos') : '${n(m, 'minuto', 'minutos')} e ${n(s, 'segundo', 'segundos')}';
 }
 
 String _duracao(Duration d, {bool curta = false}) {
@@ -813,6 +837,7 @@ class _EscolherExercicioTelaState extends State<EscolherExercicioTela> {
             child: FutureBuilder(
               future: _resultado,
               builder: (context, s) {
+                if (s.hasError) return FalhaAoLer(erro: s.error!);
                 final l = s.data ?? const <Exercicio>[];
                 if (s.hasData && l.isEmpty) {
                   return const Padding(

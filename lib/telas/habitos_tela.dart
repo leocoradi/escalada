@@ -272,6 +272,8 @@ class CartaoHabitos extends StatelessWidget {
   Widget build(BuildContext context) => StreamBuilder(
         stream: RepositorioHabitos(db).observar(dataLocal(DateTime.now())),
         builder: (context, snap) {
+          // No Início: espera em silêncio; erro aparece dentro do cartão.
+          if (snap.hasError) return Card(child: FalhaAoLer(erro: snap.error!));
           final l = [
             for (final s in snap.data ?? const <SituacaoHabito>[])
               if (s.habito.arquivadoEm == null &&
@@ -351,6 +353,7 @@ class HabitosTela extends StatelessWidget {
         title: const Text('Hábitos'),
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: null, // as abas ficam montadas juntas: tags iguais quebram a navegação
         onPressed: () => _novo(context),
         icon: const Icon(TablerIcons.plus),
         label: const Text('Novo hábito'),
@@ -358,6 +361,7 @@ class HabitosTela extends StatelessWidget {
       body: StreamBuilder(
         stream: RepositorioHabitos(db).observar(hoje),
         builder: (context, snap) {
+          if (estadoDeCarga([snap]) case final w?) return SafeArea(child: w);
           final todos = snap.data ?? const <SituacaoHabito>[];
           final ativos = [for (final s in todos) if (s.habito.arquivadoEm == null) s];
           final arquivados = [for (final s in todos) if (s.habito.arquivadoEm != null) s];
@@ -475,7 +479,7 @@ class _HabitoDetalheTelaState extends State<HabitoDetalheTela> {
         stream: _stream,
         builder: (context, snap) {
           final s = snap.data?.where((x) => x.habito.id == widget.habitoId).firstOrNull;
-          if (s == null) return Scaffold(appBar: AppBar());
+          if (s == null) return Scaffold(appBar: AppBar(), body: estadoDeCarga([snap]));
           final h = s.habito;
           final t = Theme.of(context).textTheme;
           final ano = int.parse(_mes.substring(0, 4)), mes = int.parse(_mes.substring(5, 7));

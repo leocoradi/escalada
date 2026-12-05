@@ -128,6 +128,7 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
             : null,
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: null, // as abas ficam montadas juntas: tags iguais quebram a navegação
         onPressed: _ocupado ? null : () => _editar(null),
         icon: const Icon(TablerIcons.plus),
         label: const Text('Registrar peso'),
@@ -135,6 +136,7 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
       body: StreamBuilder<List<Medida>>(
         stream: pesos.observar(),
         builder: (context, snap) {
+          if (snap.hasError) return SafeArea(child: FalhaAoLer(erro: snap.error!));
           final lista = snap.data ?? const <Medida>[];
           return ListView(
             // Espaço para o botão flutuante não cobrir o último item.

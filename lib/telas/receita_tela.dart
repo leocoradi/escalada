@@ -28,6 +28,7 @@ class MinhasReceitasTela extends StatelessWidget {
       body: StreamBuilder(
         stream: repo.observarMinhas(),
         builder: (context, s) {
+          if (estadoDeCarga([s]) case final w?) return w;
           final l = s.data ?? const <Receita>[];
           if (s.hasData && l.isEmpty) {
             return const Padding(
@@ -179,7 +180,7 @@ class _ReceitaTelaState extends State<ReceitaTela> {
             child: TextField(
               controller: _peso,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Peso pronto (g, opcional)'),
+              decoration: const InputDecoration(labelText: 'Peso pronto (g)', helperText: 'Opcional'),
             ),
           ),
         ]),
@@ -224,7 +225,8 @@ class _ReceitaTelaState extends State<ReceitaTela> {
           controller: _preparo,
           minLines: 3,
           maxLines: 12,
-          decoration: const InputDecoration(labelText: 'Modo de preparo (opcional, um passo por linha)'),
+          decoration: const InputDecoration(
+              labelText: 'Modo de preparo', helperText: 'Opcional, um passo por linha', alignLabelWithHint: true),
         ),
         if (_erro != null)
           Padding(

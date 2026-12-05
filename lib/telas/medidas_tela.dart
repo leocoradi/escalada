@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'comum.dart';
 import '../dados/banco.dart';
 import '../dados/medidas.dart';
 import '../dominio/nutricao.dart' show formatarInteiro;
@@ -172,6 +173,7 @@ class MedidaTela extends StatelessWidget {
       body: StreamBuilder<List<Medida>>(
         stream: RepositorioMedidas(db).observar(tipo),
         builder: (context, snap) {
+          if (estadoDeCarga([snap]) case final w?) return w;
           final lista = snap.data ?? const <Medida>[];
           final cronologica = lista.reversed.toList();
           return ListView(

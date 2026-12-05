@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'comum.dart';
 import '../dados/banco.dart';
 import '../dados/diario.dart';
 import '../dados/habitos.dart';
@@ -64,6 +65,7 @@ class _GraficosProgressoState extends State<GraficosProgresso> {
         stream: _dados,
         builder: (context, snap) {
           final d = snap.data;
+          final falha = snap.hasError ? FalhaAoLer(erro: snap.error!) : null;
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             SegmentedButton<Periodo>(
               segments: [for (final p in Periodo.values) ButtonSegment(value: p, label: Text(p.rotulo))],
@@ -71,6 +73,7 @@ class _GraficosProgressoState extends State<GraficosProgresso> {
               showSelectedIcon: false,
               onSelectionChanged: (s) => setState(() => _periodo = s.first),
             ),
+            ?falha,
             if (d != null) ...[
               const SizedBox(height: Espaco.x3),
               _peso(context, d),

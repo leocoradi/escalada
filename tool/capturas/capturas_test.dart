@@ -104,9 +104,7 @@ void main() {
     await fechar(tester);
   });
 
-  // Telas abertas por cima das abas são montadas sozinhas: no app, cada aba
-  // do IndexedStack tem um botão flutuante, e o teste acusa heróis repetidos
-  // ao abrir outra rota a partir delas.
+  // Telas abertas por cima das abas são montadas sozinhas, sem a barra de abas.
   testWidgets('busca de alimento', (tester) async {
     await abrir(tester, () => DiarioTela(db: db, dia: ValueNotifier(hoje)));
     await tester.tap(find.text('Adicionar'));
