@@ -1,3 +1,5 @@
+import 'dart:ui' show Canvas, ImageByteFormat, PictureRecorder;
+
 import 'package:drift/native.dart';
 import 'package:escalada/dados/banco.dart';
 import 'package:escalada/tema.dart';
@@ -12,23 +14,60 @@ double contraste(Color a, Color b) {
   return (x > y ? x + 0.05 : y + 0.05) / (x > y ? y + 0.05 : x + 0.05);
 }
 
-/// Barras de vidro: cápsula das abas e topo das abas (doc 14, seção 6).
-void main() {
-  // Fundos onde o texto pode cair: a base do tema e o ponto mais claro (no
-  // escuro) ou mais escuro (no claro) do fundo, com os dois brilhos somados.
-  List<Color> fundos(ColorScheme c) {
-    final (quente, frio) = brilhosDoFundo(c);
-    return [c.surface, Color.alphaBlend(frio, Color.alphaBlend(quente, c.surface))];
+/// O que se vê através do [vidro] com [atras] por trás: a matriz de cor
+/// (com o corte em 0 e 255 que a GPU faz), a tinta e o reflexo do alto. O
+/// desfoque só tira médias, então não cria cor fora das que estão atrás.
+Color atraves(ReceitaVidro vidro, Color atras) {
+  final m = vidro.matriz;
+  final rgb = [atras.r * 255, atras.g * 255, atras.b * 255];
+  int canal(int i) => (m[i * 5] * rgb[0] + m[i * 5 + 1] * rgb[1] + m[i * 5 + 2] * rgb[2] + m[i * 5 + 4]).round().clamp(0, 255);
+  final tinto = Color.alphaBlend(vidro.tinta, Color.fromARGB(255, canal(0), canal(1), canal(2)));
+  return Color.alphaBlend(Colors.white.withValues(alpha: vidro.reflexo), tinto);
+}
+
+/// Pinta o fundo de verdade e devolve o pixel mais claro (no escuro) ou mais
+/// escuro (no claro): é onde o texto fica com menos contraste.
+Future<Color> pontoMaisDificil(ColorScheme c, Size tela) async {
+  final gravador = PictureRecorder();
+  PintorFundo(c).paint(Canvas(gravador), tela);
+  final imagem = await gravador.endRecording().toImage(tela.width.toInt(), tela.height.toInt());
+  final bytes = (await imagem.toByteData(format: ImageByteFormat.rawRgba))!;
+  imagem.dispose();
+  final escuro = c.brightness == Brightness.dark;
+  var pior = c.surface;
+  var luz = pior.computeLuminance();
+  for (var i = 0; i < bytes.lengthInBytes; i += 4) {
+    final cor = Color.fromARGB(255, bytes.getUint8(i), bytes.getUint8(i + 1), bytes.getUint8(i + 2));
+    final l = cor.computeLuminance();
+    if (escuro ? l > luz : l < luz) (pior, luz) = (cor, l);
   }
+  return pior;
+}
+
+/// Vidro, fundo e barras (doc 14, seção 6).
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final temas = [temaEscuro(), temaClaro()];
+  // Fundos onde o texto pode cair: a base do tema e o ponto mais difícil do
+  // fundo pintado, num celular médio, em 360 dp e em 320 dp.
+  final fundos = <Brightness, List<Color>>{};
+  setUpAll(() async {
+    for (final tema in temas) {
+      final c = tema.colorScheme;
+      fundos[c.brightness] = [
+        c.surface,
+        for (final tela in const [Size(412, 915), Size(360, 800), Size(320, 640)]) await pontoMaisDificil(c, tela),
+      ];
+    }
+  });
 
   test('texto passa de 4,5:1 no fundo, nos cartões, nas folhas e no botão principal, nos dois temas', () {
-    for (final tema in [temaEscuro(), temaClaro()]) {
+    for (final tema in temas) {
       final c = tema.colorScheme;
       final textos = {'onSurface': c.onSurface, 'onSurfaceVariant': c.onSurfaceVariant, 'primary': c.primary};
-      for (final f in fundos(c)) {
-        final cartao = Color.alphaBlend(corPainel(c), f);
-        // O reflexo do alto do cartão passa por cima do texto.
-        for (final sob in [f, cartao, Color.alphaBlend(Colors.white.withValues(alpha: reflexoPainel), cartao)]) {
+      // Texto direto no fundo, num cartão de vidro e num campo.
+      for (final f in fundos[c.brightness]!) {
+        for (final sob in [f, atraves(vidroCartao(c), f), Color.alphaBlend(corPainel(c), f)]) {
           textos.forEach((n, t) => expect(contraste(t, sob), greaterThanOrEqualTo(4.5), reason: '${c.brightness} $n sobre $sob'));
         }
       }
@@ -55,20 +94,37 @@ void main() {
     }
   });
 
-  // Sob as barras passam o fundo, cartões e botões do acento; o texto que
-  // passa por baixo vira mancha no desfoque de 24 e não conta como fundo.
+  // Sob as barras passam o fundo, os cartões, o texto, os botões do acento e
+  // as barras dos macros. O desfoque (sigma 20) mistura cada um com o que está
+  // em volta: o texto cobre no máximo 35% da área, um botão de 48 dp que cobre
+  // o rótulo chega a 75% e uma barra de macro de 8 dp, a 25%. O "Hoje" do topo
+  // é da cor do acento.
   test('rótulo das barras passa de 4,5:1 sobre o que rola por baixo, nos dois temas', () {
-    for (final tema in [temaEscuro(), temaClaro()]) {
+    for (final tema in temas) {
       final c = tema.colorScheme;
-      for (final f in fundos(c)) {
-        for (final sob in [f, Color.alphaBlend(corPainel(c), f), c.primary]) {
-          final vidro = Color.alphaBlend(c.surfaceContainer.withValues(alpha: alfaVidro), sob);
-          for (final texto in [c.onSurface, c.onSurfaceVariant]) {
+      final macros = tema.extension<CoresMacros>()!;
+      for (final f in fundos[c.brightness]!) {
+        final cartao = atraves(vidroCartao(c), f);
+        for (final sob in [
+          f,
+          cartao,
+          Color.alphaBlend(c.onSurface.withValues(alpha: .35), cartao),
+          Color.alphaBlend(c.primary.withValues(alpha: .75), cartao),
+          for (final m in [macros.proteina, macros.carboidrato, macros.gordura])
+            Color.alphaBlend(m.withValues(alpha: .25), cartao),
+        ]) {
+          final vidro = atraves(vidroBarra(c), sob);
+          for (final texto in [c.onSurface, c.onSurfaceVariant, c.primary]) {
             expect(contraste(texto, vidro), greaterThanOrEqualTo(4.5), reason: '${c.brightness} $sob $texto');
           }
         }
       }
     }
+  });
+
+  test('a matriz do vidro sem saturação nem compressão é a identidade', () {
+    final m = const ReceitaVidro(desfoque: 0, saturacao: 1, tinta: Color(0x00000000)).matriz;
+    expect(m, [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]);
   });
 
   Future<Banco> abrir(WidgetTester tester, {bool altoContraste = false, double largura = 412}) async {

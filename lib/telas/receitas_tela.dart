@@ -282,7 +282,7 @@ class _ReceitasTelaState extends State<ReceitasTela> {
     final cores = Theme.of(context).colorScheme;
     String pct(double? v, double? a) => v == null || a == null ? '—' : formatarPct(v, a);
     final v = c.valores;
-    final cartao = Card(
+    final cartao = CartaoVidro(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => _detalhe(r.id, c),

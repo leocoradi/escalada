@@ -1,3 +1,4 @@
+import 'dart:ui' show ImageFilter;
 import 'package:material_ui/material_ui.dart';
 
 /// Paleta (tokens primitivos): as cores do manual da marca v1.1
@@ -160,37 +161,81 @@ const nomesTema = {ThemeMode.system: 'sistema', ThemeMode.light: 'claro', ThemeM
 ThemeMode temaDe(String? nome) =>
     nomesTema.entries.firstWhere((e) => e.value == nome, orElse: () => const MapEntry(ThemeMode.system, '')).key;
 
-/// Opacidade das barras de vidro (doc 14, seção 6): o menor valor que mantém
-/// o rótulo acima de 4,5:1 sobre o fundo, um cartão ou um botão do acento por
-/// baixo (test/barra_de_vidro_test.dart).
-const alfaVidro = 0.85;
+/// Pesos de luminância (Rec. 709) da matriz de saturação do vidro.
+const _pesos = [0.2126, 0.7152, 0.0722];
 
-/// Vidro do conteúdo (doc 14, seção 6). Painel: cartões, campos e botão
-/// contornado; folha: folhas inferiores e diálogos, quase opacas porque têm
+/// Receita de um vidro (doc 14, seção 6): o desfoque e a matriz de cor
+/// aplicados ao que fica atrás, a tinta translúcida por cima e o reflexo
+/// branco que desce do alto, por baixo do conteúdo. A matriz satura o que
+/// passa por baixo ([saturacao] acima de 1 aviva as cores, como no vidro do
+/// iOS) e, nas barras, comprime o brilho para a faixa `piso` a
+/// `piso + 255 × escala`: é o que mantém o rótulo acima de 4,5:1 seja o que
+/// for que role por baixo (test/barra_de_vidro_test.dart).
+class ReceitaVidro {
+  const ReceitaVidro(
+      {required this.desfoque, required this.saturacao, this.escala = 1, this.piso = 0, required this.tinta, this.reflexo = 0});
+  final double desfoque, saturacao, escala, piso, reflexo;
+  final Color tinta;
+
+  /// Matriz 4 × 5 do `ColorFilter.matrix`, com o deslocamento em 0 a 255.
+  List<double> get matriz => [
+        for (var i = 0; i < 3; i++) ...[
+          for (var j = 0; j < 3; j++) escala * ((1 - saturacao) * _pesos[j] + (i == j ? saturacao : 0)),
+          0,
+          piso,
+        ],
+        0, 0, 0, 1, 0, //
+      ];
+
+  ImageFilter get filtro => ImageFilter.compose(
+      outer: ColorFilter.matrix(matriz), inner: ImageFilter.blur(sigmaX: desfoque, sigmaY: desfoque));
+
+  /// Tinta com o reflexo do alto: degradê do topo até um terço da altura.
+  Gradient get tintaComReflexo => LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      stops: const [0, .35],
+      colors: [Color.alphaBlend(Colors.white.withValues(alpha: reflexo), tinta), tinta]);
+}
+
+/// Barras que flutuam (cápsula das abas e topo das abas): desfoque forte e o
+/// brilho do que passa por baixo comprimido para o rótulo ficar legível.
+ReceitaVidro vidroBarra(ColorScheme c) => c.brightness == Brightness.dark
+    ? ReceitaVidro(desfoque: 20, saturacao: 1.8, escala: .4, piso: 8, tinta: c.surfaceContainer.withValues(alpha: .3))
+    : ReceitaVidro(desfoque: 20, saturacao: 1.6, escala: .32, piso: 172, tinta: c.surfaceContainer.withValues(alpha: .3));
+
+/// Cartões: atrás deles só passa o fundo, já limitado pelo teste de
+/// contraste, então o brilho fica inteiro e só a saturação sobe.
+ReceitaVidro vidroCartao(ColorScheme c) => c.brightness == Brightness.dark
+    ? ReceitaVidro(desfoque: 12, saturacao: 1.6, tinta: c.surfaceContainerLow.withValues(alpha: .5), reflexo: .05)
+    : ReceitaVidro(desfoque: 12, saturacao: 1.4, tinta: c.surfaceContainerLowest.withValues(alpha: .5), reflexo: .35);
+
+/// Sombra que o vidro projeta no fundo, pintada só do lado de fora da forma
+/// (por dentro ela escureceria o que se vê através do vidro).
+Color sombraVidro(ColorScheme c) =>
+    c.brightness == Brightness.dark ? Colors.black.withValues(alpha: .5) : Cores.grafite.withValues(alpha: .16);
+
+/// Campos e botão contornado: a superfície a 86%, sem desfoque, porque
+/// recebem texto digitado. Folhas e diálogos quase opacos (94%) porque têm
 /// formulário. Contraste conferido em test/barra_de_vidro_test.dart.
-/// O painel é a superfície a 86%: separa o cartão do fundo sem deixar os
-/// brilhos tingirem o conteúdo.
 Color corPainel(ColorScheme c) => c.surfaceContainerLow.withValues(alpha: .86);
 Color corFolha(ColorScheme c) => c.surfaceContainerHigh.withValues(alpha: .94);
 
-/// Reflexo branco que desce do alto do vidro, até a metade da altura:
-/// cartões (painel) e botão flutuante (botão). A cápsula das abas fica sem
-/// ele: com o louro passando por baixo, o rótulo cinza cairia abaixo de 4,5:1. Contados no
-/// contraste de test/barra_de_vidro_test.dart.
-const reflexoPainel = 0.06;
 /// No claro o botão é bronze e o reflexo clarearia o fundo do rótulo claro.
 double reflexoBotao(ColorScheme c) => c.brightness == Brightness.dark ? .18 : 0;
 
 /// Fio da aresta: a cor do canto iluminado (alto à esquerda) e a do canto
-/// oposto. No escuro, branco que passa a louro; no claro, branco que passa
-/// a uma sombra grafite leve.
+/// oposto, onde a luz sai do vidro tingida. No escuro, branco que passa a
+/// louro; no claro, branco que passa a uma sombra grafite leve.
 (Color, Color) arestaVidro(ColorScheme c) => c.brightness == Brightness.dark
-    ? (Colors.white.withValues(alpha: .36), Cores.louro.withValues(alpha: .38))
-    : (Colors.white, Cores.grafite.withValues(alpha: .16));
+    ? (Colors.white.withValues(alpha: .55), Cores.louro.withValues(alpha: .45))
+    : (Colors.white, Cores.grafite.withValues(alpha: .18));
 
-/// Borda de vidro com raio fixo: fio em degradê na aresta e, com [reflexo]
+/// Borda de vidro com raio fixo: fio em degradê na aresta, um segundo fio
+/// mais fraco por dentro no alto (a espessura do vidro) e, com [reflexo]
 /// acima de zero, o brilho que desce do alto. Pinta por cima do conteúdo
-/// (é assim que o Material pinta a borda), por isso o reflexo é fraco.
+/// (é assim que o Material pinta a borda), por isso o reflexo só entra no
+/// botão flutuante; os cartões levam o reflexo por baixo ([CartaoVidro]).
 class BordaDeVidro extends RoundedRectangleBorder {
   const BordaDeVidro({super.borderRadius, required this.aresta, this.reflexo = 0});
   final (Color, Color) aresta;
@@ -207,6 +252,7 @@ class BordaDeVidro extends RoundedRectangleBorder {
   void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
     if (rect.isEmpty) return;
     final forma = borderRadius.resolve(textDirection).toRRect(rect);
+    final (luz, sombra) = aresta;
     if (reflexo > 0) {
       canvas.drawRRect(
           forma,
@@ -217,16 +263,45 @@ class BordaDeVidro extends RoundedRectangleBorder {
                 stops: const [0, .5],
                 colors: [Colors.white.withValues(alpha: reflexo), Colors.white.withValues(alpha: 0)]).createShader(rect));
     }
-    final (luz, sombra) = aresta;
     canvas.drawRRect(
-        forma.deflate(.5),
+        forma.deflate(.75),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..shader = LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              stops: const [0, .45, 1],
+              colors: [luz, luz.withValues(alpha: 0), sombra]).createShader(rect));
+    // Brilho difuso por dentro da aresta: a luz que a borda do vidro curva
+    // (a refração do Liquid Glass, sem shader). Recortado na forma.
+    canvas
+      ..save()
+      ..clipRRect(forma)
+      ..drawRRect(
+          forma,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 8
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4)
+            ..shader = LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                stops: const [0, .4, 1],
+                colors: [luz.withValues(alpha: luz.a * .3), luz.withValues(alpha: 0), sombra.withValues(alpha: sombra.a * .4)])
+                .createShader(rect))
+      ..restore();
+    // Fio de dentro: a luz que entra pela aresta de cima e some antes do meio.
+    canvas.drawRRect(
+        forma.deflate(2.5),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1
           ..shader = LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [luz, luz.withValues(alpha: 0), sombra]).createShader(rect));
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: const [0, .3],
+              colors: [luz.withValues(alpha: luz.a * .4), luz.withValues(alpha: 0)]).createShader(rect));
   }
 
   @override
@@ -239,35 +314,115 @@ class BordaDeVidro extends RoundedRectangleBorder {
 BordaDeVidro bordaVidro(ColorScheme c, double raio, {double reflexo = 0}) =>
     BordaDeVidro(borderRadius: BorderRadius.all(Radius.circular(raio)), aresta: arestaVidro(c), reflexo: reflexo);
 
-/// Brilhos do fundo: louro no alto à esquerda e um tom frio (veio) embaixo à
-/// direita sobre o basalto; no claro, louro sobre o calcário e uma sombra
-/// grafite.
-(Color, Color) brilhosDoFundo(ColorScheme c) => c.brightness == Brightness.dark
-    ? (Cores.louro.withValues(alpha: .13), Cores.veio.withValues(alpha: .08))
-    : (Cores.louro.withValues(alpha: .12), Cores.grafite.withValues(alpha: .05));
+/// Sombra pintada só fora da forma arredondada [raio]: o vidro flutua sobre o
+/// fundo sem escurecer o que aparece através dele.
+class SombraDeFora extends CustomPainter {
+  const SombraDeFora(this.raio, this.cor);
+  final BorderRadius raio;
+  final Color cor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final forma = raio.toRRect(Offset.zero & size);
+    canvas
+      ..save()
+      ..clipPath(Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect((Offset.zero & size).inflate(40))
+        ..addRRect(forma))
+      ..drawRRect(forma.shift(const Offset(0, 6)), Paint()..color = cor..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10))
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(SombraDeFora old) => old.raio != raio || old.cor != cor;
+}
+
+/// Manchas de luz do fundo: cor (no pico), centro em fração da tela e raio
+/// em fração da largura. Louro no alto à esquerda e embaixo, um azul frio
+/// (a cor da gordura no manual) à direita. A força é o máximo que mantém
+/// 4,5:1 no texto cinza e no acento sobre o ponto mais claro (no escuro) ou
+/// mais escuro (no claro) do fundo pintado (test/barra_de_vidro_test.dart).
+List<(Color, Offset, double)> manchasDoFundo(ColorScheme c) {
+  final escuro = c.brightness == Brightness.dark;
+  const azul = Color(0xFF7FA3B8);
+  return [
+    (Cores.louro.withValues(alpha: escuro ? .22 : .2), const Offset(.05, .1), 1.0),
+    (azul.withValues(alpha: escuro ? .18 : .14), const Offset(1, .5), .9),
+    (Cores.louro.withValues(alpha: escuro ? .16 : .16), const Offset(.1, .95), .8),
+  ];
+}
+
+/// Veios de mármore: linhas finas que cruzam o fundo. Fora do vidro ficam
+/// nítidas; atrás dele, desfocadas: é o que mostra que o vidro é vidro.
+Color corDosVeios(ColorScheme c) =>
+    c.brightness == Brightness.dark ? Cores.marmore.withValues(alpha: .08) : Cores.veio.withValues(alpha: .16);
+
+/// Pinta o fundo: a cor de base, as manchas e os veios. Público para o teste
+/// de contraste pintar o fundo de verdade e achar o ponto mais difícil.
+class PintorFundo extends CustomPainter {
+  const PintorFundo(this.cores);
+  final ColorScheme cores;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final (w, h) = (size.width, size.height);
+    canvas.drawRect(Offset.zero & size, Paint()..color = cores.surface);
+    for (final (cor, centro, raio) in manchasDoFundo(cores)) {
+      final area = Rect.fromCircle(center: Offset(centro.dx * w, centro.dy * h), radius: raio * w);
+      canvas.drawRect(
+          area,
+          Paint()
+            ..shader = RadialGradient(
+                stops: const [0, .45, 1],
+                colors: [cor, cor.withValues(alpha: cor.a * .5), cor.withValues(alpha: 0)]).createShader(area));
+    }
+    final veio = Paint()
+      ..style = PaintingStyle.stroke
+      ..color = corDosVeios(cores);
+    Offset p(double x, double y) => Offset(x * w, y * h);
+    for (final (espessura, pontos) in [
+      (1.6, [p(-.1, .3), p(.3, .2), p(.5, .45), p(1.1, .34)]),
+      (1.0, [p(.42, .36), p(.55, .5), p(.6, .58), p(.8, .62)]),
+      (1.4, [p(-.1, .72), p(.35, .62), p(.62, .84), p(1.1, .7)]),
+      (.8, [p(.6, -.05), p(.7, .12), p(.95, .14), p(1.1, .26)]),
+    ]) {
+      canvas.drawPath(
+          Path()
+            ..moveTo(pontos[0].dx, pontos[0].dy)
+            ..cubicTo(pontos[1].dx, pontos[1].dy, pontos[2].dx, pontos[2].dy, pontos[3].dx, pontos[3].dy),
+          veio..strokeWidth = espessura);
+    }
+  }
+
+  @override
+  bool shouldRepaint(PintorFundo old) => old.cores != cores;
+}
 
 /// Fundo com profundidade atrás de toda tela (entra pela transição de página
-/// do tema). Sem ele o vidro fica igual a uma superfície lisa. Com alto
-/// contraste ligado no Android, fica só a cor de base.
-class FundoEscalada extends StatelessWidget {
+/// do tema). Sem ele o vidro fica igual a uma superfície lisa. Pintado uma vez
+/// numa camada própria: a rolagem não o repinta. O `BackdropGroup` deixa os
+/// cartões da página dividirem uma só captura do fundo para o desfoque. Com
+/// alto contraste ligado no Android, fica só a cor de base.
+class FundoEscalada extends StatefulWidget {
   const FundoEscalada({super.key, required this.child});
   final Widget child;
 
   @override
+  State<FundoEscalada> createState() => _FundoEscaladaState();
+}
+
+class _FundoEscaladaState extends State<FundoEscalada> {
+  final _grupo = BackdropKey();
+
+  @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    if (MediaQuery.highContrastOf(context)) return ColoredBox(color: c.surface, child: child);
-    final (quente, frio) = brilhosDoFundo(c);
-    RadialGradient brilho(Alignment centro, Color cor) =>
-        RadialGradient(center: centro, radius: 1.2, colors: [cor, cor.withValues(alpha: 0)]);
-    return ColoredBox(
-      color: c.surface,
-      child: DecoratedBox(
-        decoration: BoxDecoration(gradient: brilho(const Alignment(-1, -.35), quente)),
-        child: DecoratedBox(
-            decoration: BoxDecoration(gradient: brilho(const Alignment(1, .65), frio)), child: child),
-      ),
-    );
+    if (MediaQuery.highContrastOf(context)) return ColoredBox(color: c.surface, child: widget.child);
+    return CustomPaint(
+        painter: PintorFundo(c),
+        isComplex: true,
+        child: RepaintBoundary(child: BackdropGroup(backdropKey: _grupo, child: widget.child)));
   }
 }
 
@@ -309,11 +464,9 @@ ThemeData _tema(ColorScheme cores, CoresMacros macros) {
       labelMedium: t.labelMedium!.merge(tam(Tipo.legenda)).copyWith(fontWeight: FontWeight.w500, letterSpacing: .8),
     ),
     // Raios da escala `Raio`; botões em cápsula (doc 14, seção 6).
+    // Cor transparente: a tinta e o desfoque vêm do CartaoVidro por trás.
     cardTheme: CardThemeData(
-        elevation: 0,
-        margin: EdgeInsets.zero,
-        color: painel,
-        shape: bordaVidro(cores, Raio.cartao, reflexo: reflexoPainel)),
+        elevation: 0, margin: EdgeInsets.zero, color: Colors.transparent, shape: bordaVidro(cores, Raio.cartao)),
     inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: painel,

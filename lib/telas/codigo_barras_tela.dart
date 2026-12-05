@@ -7,6 +7,7 @@ import '../externo/open_food_facts.dart';
 import '../util/formato.dart';
 import 'adicionar_alimento_tela.dart';
 import '../tema.dart';
+import 'comum.dart';
 
 /// Leitura de código de barras (doc 06): base local, depois Open Food Facts,
 /// depois cadastro pelo rótulo. Com [escolher], devolve o alimento para o
@@ -189,7 +190,7 @@ class _CartaoProduto extends StatelessWidget {
       ('Fibra', v(a.fibraG, 'g')),
       ('Sódio', v(a.sodioMg, 'mg')),
     ];
-    return Card(
+    return CartaoVidro(
       child: Padding(
         padding: const EdgeInsets.all(Espaco.x4),
         child: Column(

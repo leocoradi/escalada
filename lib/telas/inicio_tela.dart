@@ -218,7 +218,7 @@ class InicioTela extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2 + MediaQuery.paddingOf(context).top, Espaco.x4, Espaco.folgaBotao + MediaQuery.paddingOf(context).bottom), // folga das barras de vidro e do botão
                 children: [
                   if (ms.hasData && meta == null)
-                    Card(
+                    CartaoVidro(
                       child: ListTile(
                         title: const Text('Defina a meta diária'),
                         subtitle: const Text('Com a meta, as barras mostram quanto falta de cada macro.'),
@@ -228,7 +228,7 @@ class InicioTela extends StatelessWidget {
                       ),
                     ),
                   const SizedBox(height: Espaco.x2),
-                  Card(
+                  CartaoVidro(
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       onTap: () => abrirAba(_PrincipalTelaState._alimentacao),
@@ -251,7 +251,7 @@ class InicioTela extends StatelessWidget {
                     stream: RepositorioMedidas(db).observar(),
                     builder: (context, p) {
                       final ultimo = p.data?.firstOrNull;
-                      return Card(
+                      return CartaoVidro(
                         child: ListTile(
                           title: const Text('Peso'),
                           subtitle: Text(ultimo == null
@@ -332,7 +332,7 @@ class _CartaoFecharDiaState extends State<_CartaoFecharDia> {
           if (l.isEmpty) return const SizedBox.shrink();
           return Padding(
             padding: const EdgeInsets.only(top: Espaco.x3),
-            child: Card(
+            child: CartaoVidro(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 ListTile(title: Text('Para fechar o dia', style: Theme.of(context).textTheme.titleMedium)),
                 for (final x in l)
@@ -373,7 +373,7 @@ class _CartaoTreino extends StatelessWidget {
               : doDia.isEmpty
                   ? 'Nenhum treino neste dia'
                   : 'Feito: ${doDia.join(', ')}';
-          return Card(
+          return CartaoVidro(
             child: ListTile(
               title: const Text('Treino'),
               subtitle: Text(texto),

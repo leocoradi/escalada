@@ -282,7 +282,7 @@ class CartaoHabitos extends StatelessWidget {
           if (l.isEmpty) return const SizedBox.shrink();
           return Padding(
             padding: const EdgeInsets.only(top: Espaco.x3),
-            child: Card(
+            child: CartaoVidro(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 ListTile(
                   title: Text('Hábitos', style: Theme.of(context).textTheme.titleMedium),
@@ -371,7 +371,7 @@ class HabitosTela extends StatelessWidget {
                       'dentro da meta de calorias e treino. Você define a meta.'),
                 ),
               for (final s in ativos)
-                Card(
+                CartaoVidro(
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(

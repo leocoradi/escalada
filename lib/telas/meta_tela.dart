@@ -9,6 +9,7 @@ import '../util/formato.dart';
 import '../util/ids.dart';
 import 'perfil_tela.dart';
 import '../tema.dart';
+import 'comum.dart';
 
 /// Definir meta diária (doc 07, Metas): calculada pelos dados do corpo ou
 /// digitada, sempre editável antes de salvar. Avisa quando a kcal diverge da
@@ -165,7 +166,7 @@ class _Explicacao extends StatelessWidget {
         : '${c.ajuste > 0 ? '+' : '−'}${formatarKcal(c.ajuste.abs())} kcal pelo objetivo';
     return Padding(
       padding: const EdgeInsets.only(top: Espaco.x3),
-      child: Card(
+      child: CartaoVidro(
         child: Padding(
           padding: const EdgeInsets.all(Espaco.x4),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

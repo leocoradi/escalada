@@ -1078,7 +1078,7 @@ class _ModeloTelaState extends State<ModeloTela> {
           TextField(controller: _nome, decoration: const InputDecoration(labelText: 'Nome (ex.: Treino A)')),
           const SizedBox(height: Espaco.x4),
           for (final (n, i) in _itens.indexed)
-            Card(
+            CartaoVidro(
               margin: const EdgeInsets.only(bottom: Espaco.x2),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x2, Espaco.x2),
