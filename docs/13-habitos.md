@@ -75,6 +75,7 @@ Regras em [`lib/dominio/habitos.dart`](../lib/dominio/habitos.dart), sem banco; 
 - **"No máximo"**: dia passado sem registro conta como cumprido (o valor do dia é zero). Hoje fica em aberto enquanto não passar do limite e vira "não cumprido" quando passa; nesse caso a sequência atual zera.
 - **"N vezes por semana"**: um dia conta se cumprir o hábito; a semana conta se tiver N dias. A semana atual fica em aberto até cumprir. A semana da criação só entra se cumprir: criar o hábito num domingo não quebra a sequência. Dias sem registro aparecem como "—" (não contam nem quebram). Só aceita "pelo menos".
 - **Taxa no detalhe**: mês escolhido no calendário; dias (ou semanas) cumpridos ÷ cumpridos + não cumpridos. Dia ou semana em aberto fica fora.
+- **Um controle por hábito** (revisão de UX, M3): na aba e no Início, um círculo de 48 dp no fim da linha. Sim/não: círculo vazio que fica cheio com check ao marcar. Quantidade e duração: anel com o progresso do dia e "+" (água soma 250 ml; os outros abrem o valor), cheio com check quando cumpre. Automático não tem botão: "Automático" e o estado ficam no subtítulo. Tocar dá uma vibração leve. "Sequência" só aparece depois do primeiro dia cumprido. Detalhe com mês ainda sem dia fechado: "Ainda não há dias fechados neste mês."
 - **Estados com forma além da cor**: cumprido (círculo com check), não cumprido (círculo com x), não programado (traço), em aberto (círculo tracejado), fora do período (ponto). O leitor de tela lê o nome do estado.
 - Duração é guardada em minutos e digitada como "7:30", "7h30", "7,5" (horas) ou "45 min", ou calculada pela hora de dormir e de acordar (cruza a meia-noite).
 - Excluir é exclusão lógica do hábito e dos registros, com confirmação; arquivar tira o hábito do Início e da lista principal, e "Reativar" devolve.
@@ -85,7 +86,7 @@ Regras em [`lib/dominio/habitos.dart`](../lib/dominio/habitos.dart), sem banco; 
 
 Ainda não feito neste passo:
 
-- Os botões de água são +250 e +500 fixos (`// shortcut:` no código); torná-los editáveis se o usuário pedir.
+- A água soma 250 ml fixos no toque; tocar e segurar abre o valor exato (`// shortcut:` no código). Tornar o valor do toque editável se o usuário pedir.
 
 ## Fora de escopo
 

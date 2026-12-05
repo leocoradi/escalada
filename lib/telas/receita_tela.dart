@@ -18,13 +18,9 @@ class MinhasReceitasTela extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = RepositorioReceitas(db);
-    return Scaffold(
+    return RecolheAoRolar(builder: (context, recolhido) => Scaffold(
       appBar: AppBar(title: const Text('Minhas receitas')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ReceitaTela(db: db))),
-        icon: const Icon(TablerIcons.plus),
-        label: const Text('Nova receita'),
-      ),
+      floatingActionButton: BotaoFlutuante(recolhido: recolhido, icone: TablerIcons.plus, rotulo: 'Nova receita', aoTocar: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ReceitaTela(db: db)))),
       body: LaminaDeVidro(child: StreamBuilder(
         stream: repo.observarMinhas(),
         builder: (context, s) {
@@ -63,7 +59,7 @@ class MinhasReceitasTela extends StatelessWidget {
           ]);
         },
       )),
-    );
+    ));
   }
 }
 
@@ -161,9 +157,12 @@ class _ReceitaTelaState extends State<ReceitaTela> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.editar == null ? 'Nova receita' : 'Editar receita'),
-        actions: [TextButton(onPressed: _salvar, child: const Text('Salvar'))],
       ),
-      body: LaminaDeVidro(child: ListView(padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, Espaco.x8), children: [
+      body: LaminaComAcao(
+          rotulo: 'Salvar receita',
+          aoSalvar: _salvar,
+          erro: _erro,
+          campos: ListView(padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, Espaco.x4), children: [
         TextField(controller: _nome, decoration: const InputDecoration(labelText: 'Nome')),
         const SizedBox(height: Espaco.x3),
         Row(children: [
@@ -228,11 +227,6 @@ class _ReceitaTelaState extends State<ReceitaTela> {
           decoration: const InputDecoration(
               labelText: 'Modo de preparo', helperText: 'Opcional, um passo por linha', alignLabelWithHint: true),
         ),
-        if (_erro != null)
-          Padding(
-            padding: const EdgeInsets.only(top: Espaco.x3),
-            child: Text(_erro!, style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error)),
-          ),
       ])),
     );
   }

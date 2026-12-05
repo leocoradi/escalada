@@ -473,6 +473,9 @@ ThemeData _tema(ColorScheme cores, CoresMacros macros) {
     textTheme: t.copyWith(
       headlineMedium: t.headlineMedium!.merge(tam(Tipo.titulo)).merge(cinzel), // título da tela
       titleLarge: t.titleLarge!.merge(tam(Tipo.secao)).merge(cinzel), // título de seção
+      // Título de folha e diálogo: nome de alimento ou receita, longo demais para
+      // versalete (revisão de UX, M7). Cinzel fica nas telas e no logotipo.
+      headlineSmall: t.headlineSmall!.merge(tam(Tipo.secao)).copyWith(fontWeight: FontWeight.w600),
       displaySmall: t.displaySmall!.merge(tam(Tipo.numero)).copyWith(fontWeight: FontWeight.w600, fontFeatures: tabular),
       titleMedium: t.titleMedium!.merge(tam(Tipo.corpoGrande)),
       bodyLarge: t.bodyLarge!.merge(tam(Tipo.corpoGrande)).copyWith(fontFeatures: tabular),

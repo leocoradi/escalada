@@ -61,7 +61,7 @@ Início e Diário, sem toque adicional. No Início, o número grande é o que fa
 1. Treino → "Iniciar treino" (vazio ou a partir de um modelo).
 2. "Adicionar exercício" → busca no catálogo.
 3. Cada exercício mostra as séries da última sessão como referência.
-4. Linha da série: carga (kg), repetições, marcador "feita". Botões − e + ajustam carga em 2,5 kg e repetições em 1 (passo de carga configurável fica para depois).
+4. Linha da série: carga (kg), repetições, marcador "feita". Botões − e + ajustam carga em 2,5 kg e repetições em 1 (passo de carga configurável fica para depois). Acima das séries, o cabeçalho "Série · Carga · Reps" (revisão de UX, M12); em tela estreita as repetições descem para a segunda linha com a palavra "repetições", e o cabeçalho mostra só "Série · Carga". Marcar a série dá uma vibração leve. "Descartar treino" confirma com o botão na cor de erro, como "Excluir" do hábito e "Apagar tudo".
 5. Ao marcar uma série, o cronômetro de descanso começa (opcional).
 6. "Finalizar" salva a sessão e mostra resumo (volume, recordes; ver [09](09-exercicios-e-progresso.md)).
 
@@ -73,8 +73,8 @@ Progresso → seletor de período (28 dias, 3 meses, 1 ano, tudo) → cards: pes
 
 1. Dieta → Receitas. Sem meta definida, a tela mostra só "Definir meta diária".
 2. Tipo de refeição no topo (padrão pela hora; troca com um toque).
-3. Uma carta por vez: foto (se houver), nome, porção sugerida (em porções ou gramas), kcal e macros da porção, percentual do alvo da refeição e motivo. O detalhe mostra "Como fazer (inspiração)" quando o prato tiver receita ligada ([08](08-sugestoes-e-preferencias.md)).
-4. Deslizar para a direita ou botão ✓ "Quero"; para a esquerda ou botão ✕ "Agora não". Menu da carta: "Nunca mostrar", "Excluir ingrediente…". "Desfazer" após cada ação.
+3. Uma carta por vez, com a altura da área livre (revisão de UX, M9): faixa com o ícone e o nome da refeição, nome, porção sugerida (em porções ou gramas), kcal e os três macros em quatro blocos grandes, dois por linha, cada um com o percentual do alvo da refeição, e o motivo ("Por que esta: …"). O detalhe mostra "Como fazer (inspiração)" quando o prato tiver receita ligada ([08](08-sugestoes-e-preferencias.md)).
+4. Deslizar para a direita ou botão ✓ "Quero"; para a esquerda ou botão ✕ "Agora não". Os dois botões se repetem no rodapé do detalhe, para decidir sem fechar a folha. Menu da carta: "Nunca mostrar", "Excluir ingrediente…". "Desfazer" após cada ação.
 5. "Escolhidas de hoje" lista as aceitas; "Registrar" lança na refeição com a porção editável.
 6. Com "Remover animações" ativo, a carta troca sem animação de arrasto.
 
@@ -133,12 +133,15 @@ No Início ou na aba Hábitos: toque no hábito sim/não marca o dia; em água, 
 ┌──────────────────────────────┐
 │  Almoço ▾        Escolhidas 2│
 │ ┌──────────────────────────┐ │
-│ │      [ foto opcional ]   │ │
+│ │ ☕ Almoço                 │ │
 │ │ Nome da receita          │ │
 │ │ 1,5 porção · 25 min      │ │
-│ │ kcal — (— % do alvo)     │ │
-│ │ P —  C —  G —            │ │
-│ │ Motivo: fecha a proteína │ │
+│ │ ▌— kcal      ▌— g prot.  │ │
+│ │ ▌— % do alvo ▌— % do alvo│ │
+│ │ ▌— g carb.   ▌— g gord.  │ │
+│ │ Por que esta: …          │ │
+│ │                          │ │
+│ │ Toque para ver …       › │ │
 │ └──────────────────────────┘ │
 │   [ ✕ Agora não ] [ ✓ Quero ]│
 │   ⋯ Nunca mostrar · Excluir  │
@@ -169,6 +172,7 @@ No Início ou na aba Hábitos: toque no hábito sim/não marca o dia; em água, 
 │                              │
 │ Agachamento livre            │
 │ Última vez: 3×8 @ 60 kg      │
+│ Série   Carga        Reps    │
 │  1  [−] 60 kg [+]  [−] 8 [+] ✓│
 │  2  [−] 60 kg [+]  [−] 8 [+] ✓│
 │  3  [−] 60 kg [+]  [−] 8 [+] ○│
@@ -183,9 +187,10 @@ No Início ou na aba Hábitos: toque no hábito sim/não marca o dia; em água, 
 
 ### Uso com uma mão
 
-1. Ações primárias (Adicionar, Salvar, marcar série, Finalizar) ficam no terço inferior da tela.
+1. Ações primárias (Adicionar, Salvar, marcar série, Finalizar) ficam no terço inferior da tela. Formulários de tela cheia (meta, novo hábito, nova receita, novo modelo, novo alimento) têm um padrão só (revisão de UX, M13): botão cheio "Salvar …" fixo embaixo da lâmina de vidro, que sobe com o teclado, com o erro logo acima dele (`LaminaComAcao` em `lib/telas/comum.dart`). Ao abrir, o formulário fecha o aviso da tela anterior, que cobriria o botão.
 2. Folhas e diálogos abrem de baixo para cima.
 3. Nada de gesto obrigatório: toda ação feita por deslizar também tem botão.
+4. O botão flutuante das abas e telas de lista vira só o ícone enquanto a lista desce e volta com o rótulo ao subir (revisão de UX, M4: no estado vazio e com fonte grande ele cobria texto). Recolhido, o nome fica na dica e no TalkBack.
 
 ### Acessibilidade
 
@@ -193,7 +198,7 @@ No Início ou na aba Hábitos: toque no hábito sim/não marca o dia; em água, 
 2. Contraste mínimo 4,5:1 para texto e 3:1 para componentes de interface e partes de gráfico (WCAG 2.2, critérios 1.4.3 e 1.4.11), nos dois temas.
 3. Tamanho de fonte do sistema até 200% (`MediaQuery.textScaler`) sem texto cortado nem sobreposto; telas com rolagem vertical em vez de altura fixa. Testar também com "Tamanho da exibição" no máximo. `test/transbordo_test.dart` monta as telas principais e a folha de quantidade em 360 dp com 100, 130, 150 e 200% e em 320 dp.
 4. Estilos de texto do `TextTheme`, sem tamanho fixo que ignore a escala do sistema.
-5. Com "Remover animações" ativado no Android (`MediaQuery.disableAnimations`), o app desliga animações de barras, transições de folha e o efeito de contagem nos números.
+5. Barras de calorias e macros andam até o valor novo em 200 ms, e o número grande de "kcal restantes" conta até ele no mesmo tempo (revisão de UX, M10). Com "Remover animações" ativado no Android (`MediaQuery.disableAnimations`), os dois mudam na hora; as transições de folha seguem o sistema. Vibração leve ao marcar série, ao registrar ou marcar hábito pelo botão redondo e ao salvar na folha de quantidade.
 6. Tema inicial segue o sistema (`ThemeMode.system`); com "Texto de alto contraste" do Android, barras e botões mantêm bordas visíveis.
 7. Status por cor sempre acompanhado de texto ou padrão (ex.: "acima da meta" e barra listrada).
 8. Ordem de navegação do TalkBack segue a ordem visual; controles agrupados com `Semantics` quando necessário; foco visível com teclado físico. Nada que muda a cada segundo fica em região viva: o descanso do treino é anunciado no início, aos 10 s e no fim.

@@ -185,7 +185,7 @@ class InicioTela extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final metas = RepositorioMetas(db);
-    return Scaffold(
+    return RecolheAoRolar(builder: (context, recolhido) => Scaffold(
       extendBodyBehindAppBar: !MediaQuery.highContrastOf(context),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -206,12 +206,7 @@ class InicioTela extends StatelessWidget {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: null, // as abas ficam montadas juntas: tags iguais quebram a navegação
-        onPressed: () => adicionarAlimento(context, db, dia.value),
-        icon: const Icon(TablerIcons.plus),
-        label: const Text('Adicionar'),
-      ),
+      floatingActionButton: BotaoFlutuante(recolhido: recolhido, icone: TablerIcons.plus, rotulo: 'Adicionar', aoTocar: () => adicionarAlimento(context, db, dia.value)),
       body: ValueListenableBuilder(
         valueListenable: dia,
         builder: (context, d, _) => StreamBuilder(
@@ -279,7 +274,7 @@ class InicioTela extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

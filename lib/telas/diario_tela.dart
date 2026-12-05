@@ -38,13 +38,8 @@ class DiarioTela extends StatelessWidget {
   Widget build(BuildContext context) {
     final diario = Diario(db);
     // Fica dentro da aba Dieta, que tem a barra do topo (receitas_tela.dart).
-    return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: null, // as abas ficam montadas juntas: tags iguais quebram a navegação
-        onPressed: () => adicionarAlimento(context, db, dia.value),
-        icon: const Icon(TablerIcons.plus),
-        label: const Text('Adicionar'),
-      ),
+    return RecolheAoRolar(builder: (context, recolhido) => Scaffold(
+      floatingActionButton: BotaoFlutuante(recolhido: recolhido, icone: TablerIcons.plus, rotulo: 'Adicionar', aoTocar: () => adicionarAlimento(context, db, dia.value)),
       body: ValueListenableBuilder(
         valueListenable: dia,
         builder: (context, d, _) => StreamBuilder(
@@ -91,7 +86,7 @@ class DiarioTela extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -134,7 +129,7 @@ class _Refeicao extends StatelessWidget {
         builder: (c) => Padding(
           padding: const EdgeInsets.fromLTRB(Espaco.x4, 0, Espaco.x4, Espaco.x4),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(item.nome, style: Theme.of(c).textTheme.titleLarge),
+            Text(item.nome, style: Theme.of(c).textTheme.headlineSmall),
             const SizedBox(height: Espaco.x2),
             Text(resumoMacros(valoresDoRegistro(item))),
             const SizedBox(height: Espaco.x4),

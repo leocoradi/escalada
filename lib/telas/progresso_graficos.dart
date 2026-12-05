@@ -204,14 +204,21 @@ class _GraficosProgressoState extends State<GraficosProgresso> {
     final estados = estadosDieta(kcalPorDia: d.kcal, metas: d.metas, de: de, ate: ontem);
     final r = resumoDieta(estados);
     if (r.dias == 0) {
-      return const CartaoGrafico(titulo: titulo, resumo: 'Sem dias encerrados com meta no período. A conta começa amanhã.');
+      return const CartaoGrafico(titulo: titulo, resumo: 'Ainda não há dias fechados com meta no período. Hoje conta à meia-noite.');
     }
     final semanas = dietaPorSemana(estados).entries.toList();
     final cores = Theme.of(context).colorScheme;
     return CartaoGrafico(
       titulo: titulo,
-      resumo: 'Dentro da meta em ${r.dentro} de ${r.dias} dias (${formatarPct(r.dentro.toDouble(), r.dias.toDouble())}). '
-          'Com registro: ${r.registrados} de ${r.dias} dias. Hoje entra quando o dia acabar.',
+      // Revisão de UX, M14: o que aconteceu, em frase, e quando hoje entra.
+      resumo: '${r.dentro > 0 ? 'Dentro da meta em ${r.dentro} de ${r.dias} dias '
+              '(${formatarPct(r.dentro.toDouble(), r.dias.toDouble())})' : r.dias == 1 ? 'O dia fechado ficou fora da meta' : 'Nenhum dos ${r.dias} dias fechados ficou dentro da meta'} '
+          '${switch (_periodo) {
+            Periodo.semanas4 => 'nos últimos 28 dias',
+            Periodo.meses3 => 'nos últimos 3 meses',
+            Periodo.ano => 'no último ano',
+            Periodo.tudo => 'desde a primeira meta',
+          }}; você registrou comida em ${r.registrados} deles. Hoje conta à meia-noite.',
       grafico: barrasProgresso(context, [for (final s in semanas) (_dia(s.key), s.value * 100)], unidade: '% dos dias', maxY: 100),
       extra: _CalendarioDieta(estados: estados, ate: ontem, cores: cores),
       colunas: const ['Semana de', 'Dentro', 'Dias com meta'],

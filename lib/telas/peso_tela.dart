@@ -80,7 +80,7 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    return Scaffold(
+    return RecolheAoRolar(builder: (context, recolhido) => Scaffold(
       extendBodyBehindAppBar: !MediaQuery.highContrastOf(context),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -110,12 +110,7 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
                 child: LinearProgressIndicator(semanticsLabel: 'Processando'))
             : null,
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: null, // as abas ficam montadas juntas: tags iguais quebram a navegação
-        onPressed: _ocupado ? null : () => _editar(null),
-        icon: const Icon(TablerIcons.plus),
-        label: const Text('Registrar peso'),
-      ),
+      floatingActionButton: BotaoFlutuante(recolhido: recolhido, icone: TablerIcons.plus, rotulo: 'Registrar peso', aoTocar: _ocupado ? null : () => _editar(null)),
       body: StreamBuilder<List<Medida>>(
         stream: pesos.observar(),
         builder: (context, snap) {
@@ -164,7 +159,7 @@ class _PesoTelaState extends State<PesoTela> with WidgetsBindingObserver {
           );
         },
       ),
-    );
+    ));
   }
 
   Future<void> _editar(Medida? m) async {
@@ -245,14 +240,14 @@ class _CartaoHealthConnect extends StatelessWidget {
           'Instalar'
         ),
       EstadoHc.indisponivel => (
-          'Health Connect indisponível neste aparelho. O app funciona igual.',
+          'Indisponível neste aparelho. Toque para ver como ativar; o app funciona igual.',
           null
         ),
     };
     return CartaoVidro(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: estado == EstadoHc.indisponivel || estado == null ? null : aoDetalhes,
+        onTap: estado == null ? null : aoDetalhes,
         child: Padding(
         padding: const EdgeInsets.all(Espaco.x4),
         child: Row(

@@ -1,4 +1,5 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
 import '../dados/banco.dart';
@@ -57,7 +58,7 @@ String _valor(Habito h, double v, {bool unidade = true}) => switch (h.tipo) {
 /// "1.250 / 2.000 ml", "Feito" ou "2 de 3 na semana".
 String progressoHabito(SituacaoHabito s, String dia) {
   final h = s.habito;
-  final partes = <String>[];
+  final partes = <String>[if (s.automatico) 'Automático'];
   if (h.tipo == 'sim_nao') {
     partes.add(s.valor(dia) >= 1 ? 'Feito' : (dia == s.hoje ? 'Ainda não' : 'Não feito'));
   } else {
@@ -146,7 +147,8 @@ Future<void> registrarHabito(BuildContext context, Banco db, Habito h, String di
 }
 
 /// Toque rápido do Início e da aba (doc 03, fluxo 7): marca o sim/não, soma
-/// 250 ou 500 ml de água ou abre o valor. Automático só mostra o estado.
+/// 250 ml de água (segurar abre o valor) ou abre o valor. Automático não tem
+/// botão: o estado vem no subtítulo.
 class AcaoRapidaHabito extends StatelessWidget {
   const AcaoRapidaHabito({super.key, required this.db, required this.s, required this.dia});
   final Banco db;
@@ -156,39 +158,99 @@ class AcaoRapidaHabito extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final h = s.habito;
-    if (s.automatico) {
-      return Tooltip(message: 'Automático: ${_simbolo(s.estado(dia)).$2}', child: _IconeEstado(s.estado(dia)));
-    }
+    // Automático não tem botão: o estado vem no subtítulo (revisão de UX, M3).
+    if (s.automatico) return const SizedBox.shrink();
     if (dia.compareTo(s.hoje) > 0 || dia.compareTo(s.dados.inicio) < 0) return const SizedBox.shrink();
+    // Um só controle (revisão de UX, M3): círculo de 48 dp com check para sim/não
+    // e anel de progresso com + para quantidade e duração.
     if (h.tipo == 'sim_nao') {
       final feito = s.valor(dia) >= 1;
-      return Checkbox(
-        value: feito,
-        semanticLabel: 'Marcar ${h.nome}',
-        onChanged: (v) async {
+      return _BotaoHabito(
+        progresso: feito ? 1 : 0,
+        feito: feito,
+        icone: TablerIcons.check,
+        rotulo: feito ? 'Desmarcar ${h.nome}' : 'Marcar ${h.nome}',
+        aoTocar: () async {
           final repo = RepositorioHabitos(db);
-          final ids = await repo.marcar(h, dia, v ?? false);
+          final ids = await repo.marcar(h, dia, !feito);
           if (context.mounted && ids.isNotEmpty) {
-            avisar(context, v == true ? '${h.nome}: feito.' : '${h.nome}: desmarcado.',
-                desfazer: () => v == true ? repo.excluirRegistros(ids) : repo.restaurar(ids));
+            avisar(context, !feito ? '${h.nome}: feito.' : '${h.nome}: desmarcado.',
+                desfazer: () => !feito ? repo.excluirRegistros(ids) : repo.restaurar(ids));
           }
         },
       );
     }
-    if (h.modelo == 'agua' && h.unidade == 'ml') {
-      // shortcut: +250 e +500 fixos; o doc 13 pede valores editáveis.
-      return Row(mainAxisSize: MainAxisSize.min, children: [
-        for (final ml in const [250.0, 500.0])
-          TextButton(
-            onPressed: () => registrarHabito(context, db, h, dia, valor: ml),
-            child: Semantics(label: 'Somar ${formatarInteiro(ml)} ml', child: Text('+${formatarInteiro(ml)}')),
+    final meta = s.meta(dia);
+    final agua = h.modelo == 'agua' && h.unidade == 'ml';
+    return _BotaoHabito(
+      progresso: meta == null || meta <= 0 ? 0 : s.valor(dia) / meta,
+      feito: s.estado(dia) == EstadoDia.cumprido,
+      icone: TablerIcons.plus,
+      // shortcut: água soma 250 ml fixos no toque (o doc 13 pede valores
+      // editáveis); tocar e segurar abre o valor exato.
+      rotulo: agua ? 'Somar 250 ml em ${h.nome}' : 'Registrar ${h.nome}',
+      aoTocar: () => registrarHabito(context, db, h, dia, valor: agua ? 250 : null),
+      aoSegurar: agua ? () => registrarHabito(context, db, h, dia) : null,
+    );
+  }
+}
+
+class _BotaoHabito extends StatelessWidget {
+  const _BotaoHabito(
+      {required this.progresso,
+      required this.feito,
+      required this.icone,
+      required this.rotulo,
+      required this.aoTocar,
+      this.aoSegurar});
+  final double progresso;
+  final IconData icone;
+  final bool feito;
+  final String rotulo;
+  final VoidCallback aoTocar;
+  final VoidCallback? aoSegurar;
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: rotulo,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: rotulo,
+        child: SizedBox.square(
+          dimension: 48,
+          child: InkResponse(
+            radius: 24,
+            onTap: () {
+              HapticFeedback.lightImpact();
+              aoTocar();
+            },
+            onLongPress: aoSegurar,
+            child: Stack(alignment: Alignment.center, children: [
+              SizedBox.square(
+                dimension: 40,
+                child: CircularProgressIndicator(
+                  value: progresso.clamp(0, 1),
+                  strokeWidth: 3,
+                  color: cores.primary,
+                  backgroundColor: cores.surfaceContainerHighest,
+                ),
+              ),
+              if (feito)
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(color: cores.primary, shape: BoxShape.circle),
+                  child: Icon(TablerIcons.check, size: 20, color: cores.onPrimary),
+                )
+              else
+                Icon(icone, size: 20),
+            ]),
           ),
-      ]);
-    }
-    return IconButton(
-      tooltip: 'Registrar ${h.nome}',
-      icon: const Icon(TablerIcons.plus),
-      onPressed: () => registrarHabito(context, db, h, dia),
+        ),
+      ),
     );
   }
 }
@@ -346,7 +408,7 @@ class HabitosTela extends StatelessWidget {
   Widget build(BuildContext context) {
     final hoje = dataLocal(DateTime.now());
     final t = Theme.of(context).textTheme;
-    return Scaffold(
+    return RecolheAoRolar(builder: (context, recolhido) => Scaffold(
       extendBodyBehindAppBar: !MediaQuery.highContrastOf(context),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -354,12 +416,7 @@ class HabitosTela extends StatelessWidget {
         flexibleSpace: const Vidro(),
         title: const Text('Hábitos'),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: null, // as abas ficam montadas juntas: tags iguais quebram a navegação
-        onPressed: () => _novo(context),
-        icon: const Icon(TablerIcons.plus),
-        label: const Text('Novo hábito'),
-      ),
+      floatingActionButton: BotaoFlutuante(recolhido: recolhido, icone: TablerIcons.plus, rotulo: 'Novo hábito', aoTocar: () => _novo(context)),
       body: StreamBuilder(
         stream: RepositorioHabitos(db).observar(hoje),
         builder: (context, snap) {
@@ -407,7 +464,8 @@ class HabitosTela extends StatelessWidget {
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text(s.habito.nome, style: t.titleMedium),
                               Text(progressoHabito(s, hoje), style: t.bodyMedium),
-                              Text(textoSequencia(s), style: t.bodySmall),
+                              // Sequência zerada em hábito novo é ruído (revisão de UX, M3).
+                              if (s.seq.melhor > 0) Text(textoSequencia(s), style: t.bodySmall),
                             ]),
                           ),
                           AcaoRapidaHabito(db: db, s: s, dia: hoje),
@@ -441,7 +499,7 @@ class HabitosTela extends StatelessWidget {
           );
         },
       ),
-    );
+    ));
   }
 }
 
@@ -478,7 +536,12 @@ class _HabitoDetalheTelaState extends State<HabitoDetalheTela> {
             content: Text('Excluir "${h.nome}" e todos os registros dele? Para guardar o histórico, use Arquivar.'),
             actions: [
               TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Voltar')),
-              FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Excluir')),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                    backgroundColor: Theme.of(c).colorScheme.error, foregroundColor: Theme.of(c).colorScheme.onError),
+                onPressed: () => Navigator.pop(c, true),
+                child: const Text('Excluir'),
+              ),
             ],
           ),
         );
@@ -545,7 +608,7 @@ class _HabitoDetalheTelaState extends State<HabitoDetalheTela> {
                 ]),
                 Text(
                   tx.programados == 0
-                      ? 'Sem $unidade encerrados neste mês.'
+                      ? 'Ainda não há ${s.dados.semanal ? 'semanas fechadas' : 'dias fechados'} neste mês.'
                       : 'Cumprido em ${tx.cumpridos} de ${tx.programados} $unidade '
                           '(${formatarPct(tx.cumpridos.toDouble(), tx.programados.toDouble())}).',
                   style: t.bodyMedium,
@@ -748,9 +811,12 @@ class _HabitoTelaState extends State<HabitoTela> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.editar == null ? 'Novo hábito' : 'Editar hábito'),
-        actions: [TextButton(onPressed: _salvar, child: const Text('Salvar'))],
       ),
-      body: LaminaDeVidro(child: ListView(padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, Espaco.x8), children: [
+      body: LaminaComAcao(
+          rotulo: 'Salvar hábito',
+          aoSalvar: _salvar,
+          erro: _erro,
+          campos: ListView(padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, Espaco.x4), children: [
         TextField(controller: _nome, decoration: const InputDecoration(labelText: 'Nome')),
         const SizedBox(height: Espaco.x4),
         Text('Ícone', style: t.titleSmall),
@@ -839,11 +905,6 @@ class _HabitoTelaState extends State<HabitoTela> {
             controller: _vezes,
             keyboardType: TextInputType.number,
             decoration: const InputDecoration(labelText: 'Vezes por semana (1 a 7)'),
-          ),
-        if (_erro != null)
-          Padding(
-            padding: const EdgeInsets.only(top: Espaco.x3),
-            child: Text(_erro!, style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error)),
           ),
       ])),
     );

@@ -60,13 +60,9 @@ class PreferenciasTela extends StatelessWidget {
   Widget build(BuildContext context) {
     final repo = RepositorioReceitas(db);
     final t = Theme.of(context).textTheme;
-    return Scaffold(
+    return RecolheAoRolar(builder: (context, recolhido) => Scaffold(
       appBar: AppBar(title: const Text('Preferências alimentares')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _adicionar(context),
-        icon: const Icon(TablerIcons.plus),
-        label: const Text('Adicionar'),
-      ),
+      floatingActionButton: BotaoFlutuante(recolhido: recolhido, icone: TablerIcons.plus, rotulo: 'Adicionar', aoTocar: () => _adicionar(context)),
       body: LaminaDeVidro(child: StreamBuilder(
         stream: repo.observarPreferencias(),
         builder: (context, s) {
@@ -125,7 +121,7 @@ class PreferenciasTela extends StatelessWidget {
           );
         },
       )),
-    );
+    ));
   }
 }
 
