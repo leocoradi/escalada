@@ -91,7 +91,7 @@ Quando acabam as candidatas, a tela informa quantas receitas foram filtradas por
 2. Macro prioritário: o de maior `restante_n ÷ meta_n` entre P, C e G.
 3. Candidatos: favoritos, alimentos com **gosto** e alimentos registrados nos últimos 30 dias; se forem menos de 10, completar com alimentos dos grupos marcados como **gosto**.
 4. Filtro rígido de **excluir** e **alergia**; remover alimentos sem kcal ou sem o macro prioritário.
-5. Quantidade: a menor entre a que fecha o macro prioritário, a que não passa da kcal restante e o teto de uma sugestão (200 g e 500 kcal; suposição do app, sem fonte), arredondada para baixo em 10 g (ou para a porção cadastrada abaixo); abaixo de 20 g, ou trazendo menos de 10% do macro que falta, descartar. O motivo diz "fecha" quando a quantidade fecha o macro e "ajuda na" quando o teto ou as kcal cortam antes.
+5. Quantidade: a menor entre a que fecha o macro prioritário, a que não passa da kcal restante e o teto de uma sugestão (200 g e 500 kcal; suposição do app, sem fonte), arredondada para baixo em 10 g; abaixo de 20 g, ou trazendo menos de 10% do macro que falta, descartar. Se o alimento tem medida caseira que dê de 1 a 6 (em meios) sem passar dessa quantidade, a sugestão sai nela, com as gramas entre parênteses ("2 potes (200 g)"); entre as medidas, a que chega mais perto. O motivo, em linguagem comum: "Completa a proteína que falta" quando a quantidade traz ao menos 95% do macro, senão "Ajuda na proteína que falta"; depois "seu favorito", "você gosta" e "você comeu em N dias dos últimos 30".
 6. Pontuação: densidade do macro prioritário por kcal, normalizada de 0 a 1, mais 0,1 por **gosto**, mais 0,05 por dia com registro nos últimos 30 dias (limite 0,5).
 7. Até 5 sugestões, cada uma com quantidade, kcal, macros e motivo.
 
@@ -117,7 +117,7 @@ O que foi construído e onde difere do texto acima. Código em [`lib/dominio/rec
 - **Escolhidas de hoje** são por tipo de refeição; ao registrar, a receita sai da lista.
 - **Onde criar preferência**: termo livre em Ajustes → Preferências; alimento na folha de quantidade (menu ao lado da estrela); ingrediente no detalhe da carta. Grupo da TACO ainda não tem tela.
 - **Alerta de alergia** no registro manual, inclusive de receita registrada antes (pelos ingredientes dela). Na busca do diário, o item que casa com exclusão aparece com "excluído" e o de alergia com "ALERGIA".
-- **Sugestões para fechar o dia** ficam no Início, abaixo das barras. Atalho: a quantidade sai sempre em gramas, sem descer para a porção cadastrada. O teto de 200 g e 500 kcal entrou depois que a captura do Início mostrou 6,8 kg de brócolis com 1.703 kcal restantes.
+- **Sugestões para fechar o dia** ficam no Início, abaixo das barras. A quantidade sai na medida caseira quando há uma que sirva (regra 5) e tocar abre a folha já nela. O teto de 200 g e 500 kcal entrou depois que a captura do Início mostrou 6,8 kg de brócolis com 1.703 kcal restantes.
 - **Sem animações** no sistema: a carta não arrasta, só os botões funcionam.
 - Fica para depois: mudar os tipos de refeição de um prato do catálogo (81 receitas do afrodite sem tipo nunca aparecem), foto de receita e tempo de preparo.
 

@@ -112,7 +112,8 @@ void main() {
     const meta = Meta(vigenteDesde: '2026-01-01', kcal: 2000, proteinaG: 150, carboidratoG: 200, gorduraG: 60);
     const consumido = Macros(kcal: 1500, proteinaG: 90, carboidratoG: 180, gorduraG: 50); // falta proteína
     const frango = AlimentoDados(id: 'f', nome: 'Frango grelhado', por100: Macros(kcal: 160, proteinaG: 32, carboidratoG: 0, gorduraG: 3));
-    const ovo = AlimentoDados(id: 'o', nome: 'Ovo cozido', por100: Macros(kcal: 146, proteinaG: 13, carboidratoG: 1, gorduraG: 10), diasComRegistro: 20);
+    const ovo = AlimentoDados(id: 'o', nome: 'Ovo cozido', por100: Macros(kcal: 146, proteinaG: 13, carboidratoG: 1, gorduraG: 10), diasComRegistro: 20,
+        porcoes: [(id: 'u', nome: 'unidade', gramas: 45), (id: 'x', nome: 'xícara', gramas: 136)]);
     const arroz = AlimentoDados(id: 'a', nome: 'Arroz', por100: Macros(kcal: 128, proteinaG: 2.5, carboidratoG: 28, gorduraG: 0.2));
     const agua = AlimentoDados(id: 'w', nome: 'Água', por100: Macros(kcal: 0, proteinaG: 0));
     final s = sugerirAlimentos(
@@ -125,17 +126,25 @@ void main() {
     expect(s.map((x) => x.alimento.id), ['f', 'o']);
     // Frango: 60 g de proteína pedem 187,5 g; 500 kcal permitem 312 g → 180 g.
     expect(s.first.gramas, 180);
-    expect(s.first.motivo, 'fecha proteína');
-    expect(s.last.gramas, 200); // ovo: 340 g pelas kcal, limitado ao teto de 200 g
-    expect(s.last.motivo, 'ajuda na proteína · comido em 20 dias do último mês');
+    expect(s.first.motivo, 'Completa a proteína que falta');
+    expect(s.first.porcao, isNull); // sem medida caseira, fica em gramas
+    // Ovo: 340 g pelas kcal, teto de 200 g; na medida caseira, 4 unidades (180 g)
+    // chegam mais perto que 1,5 xícara (204 g passa do teto) ou 1 xícara.
+    expect((s.last.quantidade, s.last.porcao?.nome, s.last.gramas), (4, 'unidade', 180));
+    expect(s.last.valores.kcal, closeTo(146 * 1.8, 1e-9));
+    expect(s.last.motivo, 'Ajuda na proteína que falta · você comeu em 20 dias dos últimos 30');
     const ovoUmDia = AlimentoDados(id: 'o', nome: 'Ovo', por100: Macros(kcal: 146, proteinaG: 13), diasComRegistro: 1);
     expect(sugerirAlimentos(meta: meta, consumido: consumido, candidatos: [ovoUmDia], prefs: const []).single.motivo,
-        endsWith(' · comido em 1 dia do último mês'));
+        endsWith(' · você comeu em 1 dia dos últimos 30'));
     for (final x in s) {
       expect(x.valores.kcal!, lessThanOrEqualTo(500));
     }
     expect(sugerirAlimentos(meta: meta, consumido: const Macros(kcal: 1950), candidatos: [frango], prefs: const []),
         isEmpty);
+    // Falta carboidrato: o artigo acompanha o macro.
+    const semCarbo = Macros(kcal: 1500, proteinaG: 150, carboidratoG: 100, gorduraG: 60);
+    expect(sugerirAlimentos(meta: meta, consumido: semCarbo, candidatos: [arroz], prefs: const []).single.motivo,
+        'Ajuda no carboidrato que falta');
   });
 
   test('fechar o dia com muito restante: nenhuma sugestão passa do teto; "1 dia" no singular', () {
@@ -155,9 +164,20 @@ void main() {
     for (final x in s) {
       expect(x.gramas, lessThanOrEqualTo(gramasMaximasSugestao));
       expect(x.valores.kcal!, lessThanOrEqualTo(kcalMaximaSugestao));
-      expect(x.motivo, startsWith('ajuda na'));
+      expect(x.motivo, startsWith('Ajuda n'));
     }
     expect(s.firstWhere((x) => x.alimento.id == 'a').gramas, 120); // 500 kcal
-    expect(s.firstWhere((x) => x.alimento.id == 'a').motivo, endsWith('comido em 1 dia do último mês'));
+    expect(s.firstWhere((x) => x.alimento.id == 'a').motivo, endsWith('você comeu em 1 dia dos últimos 30'));
+  });
+
+  test('medida caseira: de 1 a 6 em meios, a mais perto sem passar, empate com menos unidades', () {
+    const fatia = (id: 'f', nome: 'fatia', gramas: 25.0), colher = (id: 'c', nome: 'colher de sopa', gramas: 12.0);
+    const xicara = (id: 'x', nome: 'xícara', gramas: 192.0), metade = (id: 'm', nome: 'meia', gramas: 50.0);
+    expect(medidaCaseira(100, [fatia, colher]), (fatia, 4.0)); // 8 colheres passa de 6
+    expect(medidaCaseira(200, [colher, xicara]), (xicara, 1.0));
+    expect(medidaCaseira(180, [xicara]), isNull); // menos de 1
+    expect(medidaCaseira(100, [metade, fatia]), (metade, 2.0)); // 100 g dos dois: menos unidades
+    expect(medidaCaseira(90, [metade]), (metade, 1.5));
+    expect(medidaCaseira(100, const []), isNull);
   });
 }

@@ -60,6 +60,42 @@ void main() {
     expect((await t.exercicio('fed:Pushups'))!.oculto, isTrue);
   });
 
+  test('nome em português: mostra, busca por sinônimo e inglês, renomeado sobrevive', () async {
+    // setUp importou sem tradução: os nomes estão em inglês, como num banco antigo.
+    await t.ajustarExercicio((await t.exercicio('fed:Pushups'))!, nome: 'Apoio do quartel');
+    const pt = '{"nomes": {"Barbell_Squat": ["Agachamento livre com barra", "agachamento"],'
+        ' "Pushups": ["Flexão de braço", "apoio"]}}';
+    await Catalogo(db).importarExercicios(catalogo(), pt);
+    final agach = (await t.exercicio('fed:Barbell_Squat'))!;
+    expect((agach.nome, agach.nomeOriginal), ('Agachamento livre com barra', 'Agachamento livre com barra'));
+    expect((await t.buscar('agachamento')).single.id, agach.id);
+    expect((await t.buscar('squat')).single.id, agach.id);
+    expect((await t.exercicio('fed:Pushups'))!.nome, 'Apoio do quartel');
+
+    // Reimportar de novo não troca o nome já em português nem o do usuário.
+    await Catalogo(db).importarExercicios(catalogo(equipamento: 'barra W'), pt);
+    expect((await t.exercicio('fed:Barbell_Squat'))!.nome, 'Agachamento livre com barra');
+    expect((await t.exercicio('fed:Pushups'))!.nome, 'Apoio do quartel');
+  });
+
+  test('dados/exercicios_pt.json: ids existem, nomes únicos e "supino" acha o supino', () async {
+    final fed = jsonDecode(File('dados/exercicios.json').readAsStringSync()) as Map<String, Object?>;
+    final ptJson = File('dados/exercicios_pt.json').readAsStringSync();
+    final nomes = (jsonDecode(ptJson) as Map<String, Object?>)['nomes'] as Map<String, Object?>;
+    final ids = {for (final e in (fed['exercicios'] as List).cast<Map<String, Object?>>()) e['origem_id']};
+    expect(nomes.keys.where((k) => !ids.contains(k)), isEmpty);
+    final primeiros = [for (final v in nomes.values) (v as List).first as String];
+    expect(primeiros.toSet(), hasLength(primeiros.length));
+
+    final real = Banco(NativeDatabase.memory());
+    addTearDown(real.close);
+    await Catalogo(real).importarExercicios(File('dados/exercicios.json').readAsStringSync(), ptJson);
+    final supino = (await Treinos(real).buscar('supino')).map((e) => e.nome);
+    expect(supino, contains('Supino reto com barra'));
+    expect(supino.every((n) => n.startsWith('Supino')), isTrue);
+    expect((await Treinos(real).buscar('puxada')).first.nome, startsWith('Puxada'));
+  });
+
   test('modelo gera as séries planejadas com a carga da última execução', () async {
     final id = await t.salvarModelo(nome: 'Treino A', itens: [
       (exercicioId: 'fed:Barbell_Squat', series: 3, reps: 8, carga: null),

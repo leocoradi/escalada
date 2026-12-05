@@ -53,6 +53,9 @@ class Alimentos extends Table with RegistroDoUsuario {
   TextColumn get versaoCatalogo => text().nullable()();
   // Esquema 3: nome e marca sem acento e em minúsculas, para a busca.
   TextColumn get termosBusca => text().nullable()();
+  // Esquema 8: nome para mostrar ("Ovo cozido"); `nome` fica com o da TACO,
+  // que a busca e as preferências comparam.
+  TextColumn get nomeCurto => text().nullable()();
 }
 
 /// Medida caseira ou porção do rótulo de um alimento, em gramas (doc 04).
@@ -314,7 +317,7 @@ class Banco extends _$Banco {
   /// Histórico do esquema em drift_schemas/. Toda versão nova tem migração
   /// e teste em test/migracoes_test.dart (doc 04, "Versionamento do esquema").
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -372,6 +375,8 @@ class Banco extends _$Banco {
             await m.addColumn(series, series.duracaoS);
             await m.addColumn(series, series.distanciaM);
           }
+          // Antes de v2 a tabela de alimentos nasce já com a coluna.
+          if (de >= 2 && de < 8) await m.addColumn(alimentos, alimentos.nomeCurto);
         },
         beforeOpen: (d) async {
           await customStatement('PRAGMA foreign_keys = ON');
@@ -408,3 +413,9 @@ class Banco extends _$Banco {
 /// Nome e marca sem acento e em minúsculas (doc 06, "Buscar alimento").
 String termosDeBusca(String nome, String? marca) =>
     normalizar(marca == null ? nome : '$nome $marca');
+
+/// Nome para mostrar: o curto quando há (TACO), senão o nome. Busca e
+/// preferências usam `nome`.
+extension NomeParaMostrar on Alimento {
+  String get exibicao => nomeCurto ?? nome;
+}

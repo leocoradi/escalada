@@ -15,15 +15,17 @@ class Catalogo {
 
   static const chaveVersao = 'catalogo_taco';
 
-  // shortcut: versão escrita à mão; aumente ao mudar alimentos_taco.json ou
-  // medidas_caseiras.json. Evoluir para hash do arquivo se mudar com frequência.
-  static const versao = 'taco4-2011+medidas-2026-12-02';
+  // shortcut: versão escrita à mão; aumente ao mudar alimentos_taco.json,
+  // medidas_caseiras.json ou alimentos_nomes_curtos.json. Evoluir para hash
+  // dos arquivos se mudarem com frequência.
+  static const versao = 'taco4-2011+medidas-2026-12-02+curtos-2026-12-05';
 
   static const chaveExercicios = 'catalogo_exercicios';
 
-  // shortcut: igual a `versao_catalogo` de dados/exercicios.json, copiada à mão
-  // para não ler 1 MB a cada abertura; aumente junto com o arquivo.
-  static const versaoExercicios = 'fed-5bb747e3fc65';
+  // shortcut: `versao_catalogo` de dados/exercicios.json + `versao` de
+  // dados/exercicios_pt.json, copiadas à mão para não ler 1 MB a cada
+  // abertura; aumente junto com qualquer um dos dois arquivos.
+  static const versaoExercicios = 'fed-5bb747e3fc65+pt-2026-12-05';
 
   static const chaveAtividades = 'catalogo_atividades';
 
@@ -44,11 +46,12 @@ class Catalogo {
       await importar(
         await ler('dados/alimentos_taco.json'),
         await ler('dados/medidas_caseiras.json'),
+        await ler('dados/alimentos_nomes_curtos.json'),
       );
       mudou = true;
     }
     if (await db.lerMeta(chaveExercicios) != versaoExercicios) {
-      await importarExercicios(await ler('dados/exercicios.json'));
+      await importarExercicios(await ler('dados/exercicios.json'), await ler('dados/exercicios_pt.json'));
       mudou = true;
     }
     if (await db.lerMeta(chaveAtividades) != versaoAtividades) {
@@ -65,35 +68,53 @@ class Catalogo {
     return mudou;
   }
 
-  /// free-exercise-db (doc 09). Reimportar atualiza o catálogo e mantém o que
-  /// é do usuário: nome dado por ele, "oculto" e descanso.
-  Future<void> importarExercicios(String json) async {
+  /// free-exercise-db (doc 09), com o nome em português de
+  /// dados/exercicios_pt.json quando houver. `nomeOriginal` guarda o nome do
+  /// catálogo (português ou, sem tradução, inglês); o inglês fica na busca.
+  /// Reimportar atualiza o catálogo e mantém o que é do usuário: nome dado
+  /// por ele, "oculto" e descanso.
+  Future<void> importarExercicios(String json, [String? nomesPtJson]) async {
     final agora = DateTime.now().toUtc();
     final d = jsonDecode(json) as Map<String, Object?>;
     final versaoArquivo = d['versao_catalogo'] as String?;
-    final linhas = [
-      for (final e in (d['exercicios'] as List).cast<Map<String, Object?>>())
-        ExerciciosCompanion.insert(
-          id: 'fed:${e['origem_id']}',
-          criadoEm: agora,
-          atualizadoEm: agora,
-          origem: 'free-exercise-db',
-          origemId: Value(e['origem_id'] as String),
-          nome: e['nome_original'] as String,
-          nomeOriginal: Value(e['nome_original'] as String),
-          tipo: e['tipo'] as String,
-          equipamento: Value(e['equipamento'] as String?),
-          musculosPrimarios: Value((e['musculos_primarios'] as List).join(',')),
-          musculosSecundarios: Value((e['musculos_secundarios'] as List).join(',')),
-          instrucoes: Value((e['instrucoes'] as List?)?.join('\n')),
-          termosBusca: Value(normalizar('${e['nome_original']} '
-              '${(e['musculos_primarios'] as List).join(' ')} ${e['equipamento'] ?? ''}')),
-          versaoCatalogo: Value(versaoArquivo),
-        ),
-    ];
+    final pt = nomesPtJson == null
+        ? const <String, Object?>{}
+        : (jsonDecode(nomesPtJson) as Map<String, Object?>)['nomes'] as Map<String, Object?>;
+    ExerciciosCompanion linha(Map<String, Object?> e) {
+      final nomes = ((pt[e['origem_id']] as List?) ?? [e['nome_original']]).cast<String>();
+      return ExerciciosCompanion.insert(
+        id: 'fed:${e['origem_id']}',
+        criadoEm: agora,
+        atualizadoEm: agora,
+        origem: 'free-exercise-db',
+        origemId: Value(e['origem_id'] as String),
+        nome: nomes.first,
+        nomeOriginal: Value(nomes.first),
+        tipo: e['tipo'] as String,
+        equipamento: Value(e['equipamento'] as String?),
+        musculosPrimarios: Value((e['musculos_primarios'] as List).join(',')),
+        musculosSecundarios: Value((e['musculos_secundarios'] as List).join(',')),
+        instrucoes: Value((e['instrucoes'] as List?)?.join('\n')),
+        termosBusca: Value(normalizar('${nomes.join(' ')} ${e['nome_original']} '
+            '${(e['musculos_primarios'] as List).join(' ')} ${e['equipamento'] ?? ''}')),
+        versaoCatalogo: Value(versaoArquivo),
+      );
+    }
+
+    final linhas = [for (final e in (d['exercicios'] as List).cast<Map<String, Object?>>()) linha(e)];
     await db.transaction(() async {
       await db.batch((b) {
         for (final l in linhas) {
+          // Nome que o usuário não mudou (igual ao do catálogo) acompanha o
+          // catálogo; antes do upsert, `nome_original` ainda é o antigo.
+          // shortcut: um nome em português trocado no JSON depois de gravado
+          // conta como renomeado pelo usuário; guardar o nome anterior se
+          // isso acontecer.
+          b.update(
+              db.exercicios, ExerciciosCompanion(nome: l.nome, termosBusca: l.termosBusca),
+              where: ($ExerciciosTable e) =>
+                  e.id.equals(l.id.value) &
+                  (e.nome.equalsExp(e.nomeOriginal) | e.nome.equals(l.nome.value)));
           b.insert(db.exercicios, l,
               onConflict: DoUpdate((_) => l.copyWith(
                     nome: const Value.absent(),
@@ -212,11 +233,14 @@ class Catalogo {
     });
   }
 
-  Future<void> importar(String tacoJson, String medidasJson) async {
+  Future<void> importar(String tacoJson, String medidasJson, [String? nomesCurtosJson]) async {
     final agora = DateTime.now().toUtc();
+    final curtos = nomesCurtosJson == null
+        ? const <String, Object?>{}
+        : (jsonDecode(nomesCurtosJson) as Map<String, Object?>)['nomes'] as Map<String, Object?>;
     final alimentos = [
       for (final a in (jsonDecode(tacoJson) as Map)['alimentos'] as List)
-        _alimento(a as Map<String, Object?>, agora),
+        _alimento(a as Map<String, Object?>, agora, curtos[(a as Map)['id']] as String?),
     ];
     final ids = {for (final a in alimentos) a.id.value};
     final porcoes = _porcoes(jsonDecode(medidasJson) as Map<String, Object?>, ids, agora);
@@ -237,7 +261,7 @@ class Catalogo {
     });
   }
 
-  static AlimentosCompanion _alimento(Map<String, Object?> a, DateTime agora) {
+  static AlimentosCompanion _alimento(Map<String, Object?> a, DateTime agora, String? curto) {
     double? n(String k) => (a[k] as num?)?.toDouble();
     final nome = a['descricao'] as String;
     return AlimentosCompanion.insert(
@@ -247,6 +271,7 @@ class Catalogo {
       origem: 'taco',
       origemId: Value('${a['origem_id']}'),
       nome: nome,
+      nomeCurto: Value(curto),
       grupo: Value(a['grupo'] as String?),
       base: a['unidade_base'] == 'ml' ? '100ml' : '100g',
       kcal: Value(n('energia_kcal')),
@@ -256,7 +281,8 @@ class Catalogo {
       fibraG: Value(n('fibra_g')),
       sodioMg: Value(n('sodio_mg')),
       versaoCatalogo: Value(a['versao_catalogo'] as String?),
-      termosBusca: Value(termosDeBusca(nome, null)),
+      // O curto entra na busca: "mandioquinha" acha "Batata, baroa".
+      termosBusca: Value(termosDeBusca(curto == null ? nome : '$nome $curto', null)),
     );
   }
 

@@ -222,9 +222,9 @@ List<Alimento> ordenarBusca(List<Alimento> l, Map<String, int> usos, String prim
   return [...l]..sort((x, y) {
       final (fx, ux, nx) = chaves[x.id]!;
       final (fy, uy, ny) = chaves[y.id]!;
-      for (final c in [fx.compareTo(fy), ux.compareTo(uy), nx.compareTo(ny), x.nome.length.compareTo(y.nome.length)]) {
+      for (final c in [fx.compareTo(fy), ux.compareTo(uy), nx.compareTo(ny), x.exibicao.length.compareTo(y.exibicao.length)]) {
         if (c != 0) return c;
       }
-      return x.nome.compareTo(y.nome);
+      return x.exibicao.compareTo(y.exibicao);
     });
 }

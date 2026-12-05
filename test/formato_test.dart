@@ -50,4 +50,15 @@ void main() {
     expect(formatarDuracao(420), '7 h');
     expect(formatarDuracao(45), '45 min');
   });
+
+  test('quantidadeEmMedida põe a primeira palavra no plural a partir de 2', () {
+    expect(quantidadeEmMedida(4, 'unidade'), '4 unidades');
+    expect(quantidadeEmMedida(1, 'unidade'), '1 unidade');
+    expect(quantidadeEmMedida(1.5, 'xícara'), '1,5 xícara');
+    expect(quantidadeEmMedida(2, 'colher de sopa'), '2 colheres de sopa');
+    expect(quantidadeEmMedida(2.5, 'porção'), '2,5 porções');
+    expect(quantidadeEmMedida(3, 'filé'), '3 filés');
+    expect(quantidadeEmMedida(2, 'maço'), '2 maços');
+    expect(quantidadeEmMedida(2, 'ml'), '2 ml');
+  });
 }

@@ -9,7 +9,7 @@ Definir o catálogo de exercícios, o registro de séries, cargas e repetições
 | Decisão | Motivo |
 |---|---|
 | Catálogo inicial do free-exercise-db | Unlicense (domínio público), JSON com músculos, equipamento e imagens, mais de 800 exercícios segundo o README. Ver [12](12-bibliotecas-e-bases-de-dados.md). |
-| Nome em português dado pelo usuário, mantendo o nome original | O catálogo está em inglês; traduzir 800 itens antes do uso não vale o esforço. Busca procura nos dois nomes. |
+| Nome em português nos 246 exercícios mais comuns ([`dados/exercicios_pt.json`](../dados/exercicios_pt.json), com sinônimos de academia); o resto fica em inglês até o usuário renomear | Revisão de UX de 05/12/2026: com o catálogo só em inglês, "supino" não achava nada. Traduzir os 876 não vale o esforço; os comuns cobrem um treino de academia. Busca procura no nome em português, nos sinônimos e no inglês. |
 | Imagens do catálogo ficam fora do APK por enquanto | São 1.746 arquivos; o nome e os músculos bastam para achar o exercício. Licença não bloqueia; o README não informa a origem das imagens ([12](12-bibliotecas-e-bases-de-dados.md)). |
 | Carga sempre em kg, com 0,5 kg de precisão mínima | Uma unidade; anilhas pequenas cabem. |
 | Métricas calculadas só com séries do tipo "trabalho" e marcadas como concluídas | Aquecimento distorce volume e recordes. |
@@ -22,8 +22,9 @@ Definir o catálogo de exercícios, o registro de séries, cargas e repetições
 1. Importação do `exercises.json` do free-exercise-db para `exercicio` ([04](04-armazenamento-de-dados.md)), com `origem_id` igual ao `id` original.
 2. Mapeamento dos músculos e equipamentos para português feito em uma tabela fixa em [`dados/scripts/importar_exercicios.py`](../dados/scripts/importar_exercicios.py), que gera `dados/exercicios.json` (lista fechada do esquema do free-exercise-db).
 3. O usuário pode criar exercícios, renomear e ocultar exercícios do catálogo; ocultar não apaga histórico.
-4. A busca procura no nome dado pelo usuário, no nome original, nos músculos primários e no equipamento, sem acento nem caixa; exercícios próprios vêm primeiro.
-5. Reimportar o catálogo (versão nova do JSON no APK) atualiza músculos, equipamento e instruções e mantém nome, oculto e descanso dados pelo usuário.
+4. A busca procura no nome dado pelo usuário, no nome do catálogo (português quando há), nos sinônimos, no nome em inglês, nos músculos primários e no equipamento, sem acento nem caixa; exercícios próprios vêm primeiro, depois os que começam pela primeira palavra buscada, depois os nomes curtos.
+5. Reimportar o catálogo (versão nova do JSON no APK) atualiza músculos, equipamento e instruções e mantém nome, oculto e descanso dados pelo usuário. O nome que o usuário não mudou acompanha o catálogo (assim os nomes em inglês de quem já usava o app viram português). `nome_original` guarda o nome do catálogo.
+   - Atalho: um nome em português trocado em `exercicios_pt.json` depois de gravado conta como renomeado pelo usuário e não muda. Guardar o nome anterior se isso acontecer.
 
 ### Registro de séries
 

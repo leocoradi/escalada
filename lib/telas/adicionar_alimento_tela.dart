@@ -95,7 +95,7 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
         context: context,
         builder: (c) => AlertDialog(
           title: const Text('Alergia marcada'),
-          content: Text('${a.nome} casa com a alergia "${bloqueio!.rotulo}". Registrar mesmo assim?'),
+          content: Text('${a.exibicao} casa com a alergia "${bloqueio!.rotulo}". Registrar mesmo assim?'),
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
             FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Registrar')),
@@ -117,7 +117,7 @@ class _AdicionarAlimentoTelaState extends State<AdicionarAlimentoTela> {
             .paraQuantidade(quantidade * (porcao?.gramas ?? 1))
             .kcal ??
         0;
-    _anotar([(id, kcal)], '${a.nome} registrado.');
+    _anotar([(id, kcal)], '${a.exibicao} registrado.');
   }
 
   /// Guarda os registros, limpa a busca para o próximo item e oferece "Desfazer".
@@ -367,7 +367,7 @@ class _Lista extends StatelessWidget {
         final u = ultimos[a.id];
         final repetir = aoRepetir;
         return ListTile(
-          title: Text(a.nome),
+          title: Text(a.exibicao),
           subtitle: Text([
             if (a.marca != null) a.marca!,
             if (u != null)
@@ -379,7 +379,7 @@ class _Lista extends StatelessWidget {
           ].join(' · ')),
           trailing: u != null && repetir != null
               ? IconButton(
-                  tooltip: 'Registrar ${textoQuantidade(u)} de ${a.nome}',
+                  tooltip: 'Registrar ${textoQuantidade(u)} de ${a.exibicao}',
                   icon: const Icon(TablerIcons.circle_plus),
                   onPressed: () => repetir(a),
                 )
@@ -438,14 +438,15 @@ class FolhaQuantidade extends StatefulWidget {
     required this.alimento,
     required this.porcoes,
     this.registro,
-    this.gramasIniciais,
+    this.inicial,
     this.ultimo,
   });
   final RepositorioAlimentos alimentos;
   final Alimento alimento;
   final List<Porcao> porcoes;
   final RegistroAlimento? registro;
-  final double? gramasIniciais;
+  /// Quantidade e porção sugeridas (Início, "Para fechar o dia").
+  final (double, Porcao?)? inicial;
   final RegistroAlimento? ultimo;
 
   @override
@@ -455,13 +456,12 @@ class FolhaQuantidade extends StatefulWidget {
 class _FolhaQuantidadeState extends State<FolhaQuantidade> {
   static const _nova = '+nova';
   late final List<Porcao> porcoes = [...widget.porcoes];
-  // Edição: o registro. Sugestão: as gramas sugeridas. Senão a última porção
-  // usada deste alimento, ou 100 g. O texto abre selecionado: digitar troca.
+  // Edição: o registro. Sugestão: a quantidade sugerida. Senão a última
+  // porção usada deste alimento, ou 100 g. O texto abre selecionado: digitar troca.
   late final (double, Porcao?) _inicial = widget.registro != null
       ? porcaoDoRegistro(widget.registro!, widget.porcoes)
-      : widget.gramasIniciais != null || widget.ultimo == null
-          ? (widget.gramasIniciais ?? 100, null)
-          : porcaoDoRegistro(widget.ultimo!, widget.porcoes);
+      : widget.inicial ??
+          (widget.ultimo == null ? (100.0, null) : porcaoDoRegistro(widget.ultimo!, widget.porcoes));
   late final _qtd = _selecionado(_semZeros(_inicial.$1));
   late String _unidade = _inicial.$2?.id ?? '';
 
@@ -530,7 +530,13 @@ class _FolhaQuantidadeState extends State<FolhaQuantidade> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(children: [
-            Expanded(child: Text(a.nome, style: t.titleLarge)),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(a.exibicao, style: t.titleLarge),
+                // Com nome curto, o da tabela fica embaixo: diz o que foi medido.
+                if (a.nomeCurto != null) Text(a.nome, style: t.bodySmall),
+              ]),
+            ),
             IconButton(
               tooltip: _favorito ? 'Tirar dos favoritos' : 'Favoritar',
               icon: Icon(_favorito ? TablerIcons.star_filled : TablerIcons.star),
@@ -540,9 +546,9 @@ class _FolhaQuantidadeState extends State<FolhaQuantidade> {
               },
             ),
             PopupMenuButton<String>(
-              tooltip: 'Preferência para ${a.nome}',
+              tooltip: 'Preferência para ${a.exibicao}',
               onSelected: (tipo) => criarPreferencia(context, widget.alimentos.db,
-                  alvoTipo: 'alimento', alvo: a.id, rotulo: a.nome, tipo: tipo),
+                  alvoTipo: 'alimento', alvo: a.id, rotulo: a.exibicao, tipo: tipo),
               itemBuilder: (_) => const [
                 PopupMenuItem(value: 'gosto', child: Text('Gosto deste')),
                 PopupMenuItem(value: 'excluir', child: Text('Não quero ver')),

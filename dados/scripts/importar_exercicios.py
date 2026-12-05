@@ -7,7 +7,7 @@ Uso:
 
 Mantém o nome original (inglês) e traduz só as listas fechadas do esquema
 (músculos, equipamento, categoria, força, nível, mecânica). O nome em português
-fica para o usuário dar ao usar (doc 09, decisão "Nome em português").
+fica em dados/exercicios_pt.json, escrito à mão (doc 09, decisão "Nome em português").
 A versão do catálogo é o SHA-256 do arquivo de origem: mudou a origem, muda a versão.
 """
 import datetime

@@ -73,10 +73,10 @@ void main() {
     expect(
         await Catalogo(db).garantir((c) async {
           lidos.add(c);
-          return '{"exercicios": [], "pratos": [], "receitas": []}';
+          return '{"exercicios": [], "nomes": {}, "pratos": [], "receitas": []}';
         }),
         isTrue);
-    expect(lidos, ['dados/exercicios.json', 'dados/pratos_app.json', 'dados/receitas_afrodite_calculadas.json']);
+    expect(lidos, ['dados/exercicios.json', 'dados/exercicios_pt.json', 'dados/pratos_app.json', 'dados/receitas_afrodite_calculadas.json']);
     expect(await Catalogo(db).garantir((_) => throw 'não deve ler'), isFalse);
   });
 

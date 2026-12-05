@@ -82,7 +82,7 @@ class Diario {
     ));
     return _inserir(dataLocal, tipo, RegistrosAlimentoCompanion(
       alimentoId: Value(alimento.id),
-      nome: Value(alimento.nome),
+      nome: Value(alimento.exibicao),
       quantidade: Value(quantidade),
       unidade: Value(porcao != null ? 'porcao' : (alimento.base == '100ml' ? 'ml' : 'g')),
       porcaoId: Value(porcao?.id),

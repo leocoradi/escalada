@@ -38,7 +38,9 @@ flutter:
   assets:
     - dados/alimentos_taco.json
     - dados/medidas_caseiras.json
+    - dados/alimentos_nomes_curtos.json
     - dados/exercicios.json
+    - dados/exercicios_pt.json
     - dados/pratos_app.json
     - dados/receitas_afrodite_calculadas.json
     - assets/fundo/marmore.png

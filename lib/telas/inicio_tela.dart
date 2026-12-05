@@ -313,7 +313,11 @@ class _CartaoFecharDiaState extends State<_CartaoFecharDia> {
     final r = await showModalBottomSheet<ResultadoFolha>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => FolhaQuantidade(alimentos: alimentos, alimento: a, porcoes: porcoes, gramasIniciais: s.gramas),
+      builder: (_) => FolhaQuantidade(
+          alimentos: alimentos,
+          alimento: a,
+          porcoes: porcoes,
+          inicial: (s.quantidade ?? s.gramas, porcoes.where((p) => p.id == s.porcao?.id).firstOrNull)),
     );
     if (r == null || r.excluir || !mounted) return;
     final diario = Diario(widget.db);
@@ -340,7 +344,10 @@ class _CartaoFecharDiaState extends State<_CartaoFecharDia> {
                 ListTile(title: Text('Para fechar o dia', style: Theme.of(context).textTheme.titleMedium)),
                 for (final x in l)
                   ListTile(
-                    title: Text('${x.alimento.nome} · ${decimal(x.gramas, casas: 0)} g'),
+                    title: Text('${x.alimento.exibicao} · ${switch (x.porcao) {
+                      final p? => '${quantidadeEmMedida(x.quantidade!, p.nome)} (${decimal(x.gramas, casas: 0)} g)',
+                      null => '${decimal(x.gramas, casas: 0)} g',
+                    }}'),
                     subtitle: Text('${resumoMacros(x.valores)}\n${x.motivo}'),
                     isThreeLine: true,
                     onTap: () => _registrar(x),
