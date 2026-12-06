@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../backup/backup.dart';
 import '../dados/banco.dart';
 import '../dados/diario.dart';
 import '../dados/metas.dart';
@@ -19,6 +20,7 @@ import '../tema.dart';
 import '../util/formato.dart';
 import '../util/ids.dart';
 import 'comum.dart';
+import 'backup_tela.dart';
 import 'bloqueio.dart';
 import 'dados_tela.dart';
 import 'adicionar_alimento_tela.dart';
@@ -189,7 +191,12 @@ class InicioTela extends StatelessWidget {
         backgroundColor: Colors.transparent,
         scrolledUnderElevation: 0,
         flexibleSpace: const Vidro(),
-        title: SeletorDeDia(dia: dia),
+        // Mesmo topo das outras abas (revisão de UX, M1): título e, embaixo, o dia.
+        title: const Text('Início'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(48),
+          child: Align(alignment: Alignment.centerLeft, child: SeletorDeDia(dia: dia)),
+        ),
         actions: [
           IconButton(
             tooltip: 'Ajustes',
@@ -238,7 +245,7 @@ class InicioTela extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.all(Espaco.x4),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          BarrasDoDia(total: total, meta: meta),
+                          ResumoDoDia(total: total, meta: meta),
                           const SizedBox(height: Espaco.x2),
                           Text('Refeições: $registradas de ${tiposRefeicao.length}', style: t.bodyMedium),
                         ]),
@@ -402,6 +409,9 @@ class _AjustesTela extends StatelessWidget {
   const _AjustesTela({required this.db});
   final Banco db;
 
+  void _abrir(BuildContext context, Widget tela) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => tela));
+
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Ajustes')),
@@ -409,35 +419,70 @@ class _AjustesTela extends StatelessWidget {
           stream: RepositorioMetas(db).observar(),
           builder: (context, s) {
             final atual = metaDoDia(s.data ?? const [], dataLocal(DateTime.now()));
+            // Grupos com título (revisão de UX, M8): a lista plana de dez itens
+            // escondia o backup, que morava na aba Progresso.
             return ListView(children: [
+              const _Grupo('Metas e dieta'),
               ListTile(
+                leading: const Icon(TablerIcons.target),
                 title: const Text('Meta diária'),
                 subtitle: Text(atual == null
                     ? 'Não definida'
                     : '${formatarKcal(atual.kcal)} kcal · P ${formatarGramas(atual.proteinaG)} · '
                         'C ${formatarGramas(atual.carboidratoG)} · G ${formatarGramas(atual.gorduraG)} g'),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => MetaTela(db: db, atual: atual))),
+                onTap: () => _abrir(context, MetaTela(db: db, atual: atual)),
               ),
               ListTile(
+                leading: const Icon(TablerIcons.heart),
                 title: const Text('Preferências alimentares'),
                 subtitle: const Text('Gosto, não quero ver e alergia'),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => PreferenciasTela(db: db))),
+                onTap: () => _abrir(context, PreferenciasTela(db: db)),
               ),
               ListTile(
+                leading: const Icon(TablerIcons.book),
                 title: const Text('Minhas receitas'),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => MinhasReceitasTela(db: db))),
+                onTap: () => _abrir(context, MinhasReceitasTela(db: db)),
+              ),
+              const _Grupo('Dados e privacidade'),
+              StreamBuilder(
+                stream: (db.select(db.appMeta)..where((m) => m.chave.equals(Backup.chaveUltimoBackup)))
+                    .watchSingleOrNull(),
+                builder: (context, u) => ListTile(
+                  leading: const Icon(TablerIcons.database_export),
+                  title: const Text('Backup'),
+                  subtitle: Text(u.data == null
+                      ? 'Nenhum backup feito neste aparelho'
+                      : 'Último: ${dataHora(DateTime.parse(u.data!.valor))}'),
+                  onTap: () => _abrir(context, BackupTela(db: db)),
+                ),
               ),
               ListTile(
+                leading: const Icon(TablerIcons.file_spreadsheet),
+                title: const Text('Exportar CSV'),
+                subtitle: const Text('Diário, séries ou medidas, para planilha'),
+                onTap: () => _abrir(context, ExportarCsvTela(db: db)),
+              ),
+              ListTile(
+                leading: const Icon(TablerIcons.heartbeat),
                 title: const Text('Health Connect'),
                 subtitle: const Text('O que é trocado e as permissões'),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => HealthConnectTela(db: db))),
+                onTap: () => _abrir(context, HealthConnectTela(db: db)),
               ),
               AjusteBloqueio(db: db),
               ListTile(
+                leading: const Icon(TablerIcons.shield_lock),
+                title: const Text('Privacidade'),
+                onTap: () => _abrir(context, const PrivacidadeTela()),
+              ),
+              ListTile(
+                leading: Icon(TablerIcons.trash, color: Theme.of(context).colorScheme.error),
+                title: Text('Apagar tudo', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                subtitle: const Text('Todos os dados deste aparelho e a chave do banco'),
+                onTap: () => _abrir(context, ApagarTudoTela(db: db)),
+              ),
+              const _Grupo('Aparência'),
+              ListTile(
+                leading: const Icon(TablerIcons.palette),
                 title: const Text('Tema'),
                 subtitle: Padding(
                   padding: const EdgeInsets.only(top: Espaco.x2),
@@ -459,25 +504,24 @@ class _AjustesTela extends StatelessWidget {
                   ),
                 ),
               ),
-              ListTile(
-                title: const Text('Exportar CSV'),
-                subtitle: const Text('Diário, séries ou medidas, para planilha'),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => ExportarCsvTela(db: db))),
-              ),
-              ListTile(
-                title: const Text('Privacidade'),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => const PrivacidadeTela())),
-              ),
-              ListTile(
-                title: Text('Apagar tudo', style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                subtitle: const Text('Todos os dados deste aparelho e a chave do banco'),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => ApagarTudoTela(db: db))),
-              ),
             ]);
           },
         )),
+      );
+}
+
+/// Título de grupo em Ajustes.
+class _Grupo extends StatelessWidget {
+  const _Grupo(this.titulo);
+  final String titulo;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x4, Espaco.x4, Espaco.x1),
+        child: Semantics(
+          header: true,
+          child: Text(titulo,
+              style: Theme.of(context).textTheme.titleSmall!.copyWith(color: Theme.of(context).colorScheme.primary)),
+        ),
       );
 }

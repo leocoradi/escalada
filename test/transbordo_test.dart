@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:escalada/dados/banco.dart';
 import 'package:escalada/dados/treinos.dart';
+import 'package:escalada/telas/boas_vindas_tela.dart';
 import 'package:escalada/telas/diario_tela.dart';
 import 'package:escalada/telas/inicio_tela.dart';
 import 'package:escalada/telas/treino_tela.dart';
@@ -82,6 +83,25 @@ void main() {
       await assentar(tester);
       await tester.tap(find.widgetWithText(Tab, 'Receitas'));
       await assentar(tester);
+      await fechar(tester);
+    });
+
+    testWidgets('boas-vindas, ${largura.toInt()} dp, fonte ${escala * 100}%', (tester) async {
+      await abrir(tester, () => BoasVindasTela(db: db, depois: (_) => const SizedBox()));
+      await tester.scrollUntilVisible(find.text('Definir a meta'), 200, scrollable: find.byType(Scrollable).last);
+      await tester.tap(find.text('Definir a meta'));
+      await assentar(tester);
+      await tester.tap(find.byTooltip('Voltar'));
+      await assentar(tester);
+      expect(find.text('Restrições e alergias'), findsOneWidget);
+      await fechar(tester);
+    });
+
+    testWidgets('ajustes, ${largura.toInt()} dp, fonte ${escala * 100}%', (tester) async {
+      await abrir(tester, () => InicioTela(db: db, dia: ValueNotifier(hoje), abrirAba: (_) {}));
+      await tester.tap(find.byTooltip('Ajustes'));
+      await assentar(tester);
+      expect(find.text('Dados e privacidade'), findsOneWidget);
       await fechar(tester);
     });
 

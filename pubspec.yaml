@@ -44,6 +44,8 @@ flutter:
     - dados/pratos_app.json
     - dados/receitas_afrodite_calculadas.json
     - assets/fundo/marmore.png
+    - assets/marca/escalada-vertical-escuro.png
+    - assets/marca/escalada-vertical-claro.png
   fonts:
     - family: Inter
       fonts:

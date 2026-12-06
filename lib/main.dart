@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'dados/banco.dart';
 import 'dados/catalogo.dart';
 import 'dados/chave_banco.dart';
+import 'telas/boas_vindas_tela.dart';
 import 'telas/bloqueio.dart';
 import 'telas/inicio_tela.dart';
 import 'tema.dart';
@@ -19,7 +20,9 @@ Future<void> main() async {
     await Catalogo(db).garantir(rootBundle.loadString);
     modoTema.value = temaDe(await db.lerMeta(chaveTema));
     minutosBloqueio.value = bloqueioDe(await db.lerMeta(chaveBloqueio));
-    inicio = PrincipalTela(db: db);
+    inicio = await BoasVindasTela.mostrar(db)
+        ? BoasVindasTela(db: db, depois: (_) => PrincipalTela(db: db))
+        : PrincipalTela(db: db);
   } catch (e) {
     inicio = _FalhaAoAbrir(mensagem: '$e');
   }

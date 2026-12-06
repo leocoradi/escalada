@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show max;
 
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -74,6 +75,170 @@ class BarrasDoDia extends StatelessWidget {
         _Barra(rotulo: 'Gordura', valor: total.gorduraG ?? 0, alvo: m?.gorduraG, unidade: 'g', cor: c.gordura),
       ],
     );
+  }
+}
+
+/// Resumo do Início (revisão de UX, M2): responde "quanto falta" com o número
+/// grande das kcal restantes e os macros em três colunas. Sem meta, as barras
+/// só com os totais.
+class ResumoDoDia extends StatelessWidget {
+  const ResumoDoDia({super.key, required this.total, required this.meta});
+  final Macros total;
+  final Meta? meta;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = meta;
+    if (m == null || m.kcal <= 0) return BarrasDoDia(total: total, meta: m);
+    final t = Theme.of(context).textTheme;
+    final esquema = Theme.of(context).colorScheme;
+    final c = Theme.of(context).extension<CoresMacros>()!;
+    final kcal = total.kcal ?? 0, resta = m.kcal - kcal;
+    final acima = resta < 0;
+    final frase = acima ? 'kcal acima da meta' : 'kcal restantes';
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Semantics(
+        container: true,
+        label: '${formatarKcal(resta.abs())} $frase; ${formatarKcal(kcal)} de ${formatarKcal(m.kcal)} kcal',
+        child: ExcludeSemantics(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Wrap(crossAxisAlignment: WrapCrossAlignment.end, spacing: Espaco.x2, children: [
+              Text(formatarKcal(resta.abs()),
+                  style: t.displaySmall!.copyWith(color: acima ? esquema.error : null)),
+              Padding(
+                padding: const EdgeInsets.only(bottom: Espaco.x1),
+                child: Text(frase, style: t.bodyLarge!.copyWith(color: acima ? esquema.error : null)),
+              ),
+            ]),
+            Text('${formatarKcal(kcal)} de ${formatarKcal(m.kcal)} kcal',
+                style: t.bodyMedium!.copyWith(color: esquema.onSurfaceVariant)),
+            const SizedBox(height: Espaco.x2),
+            SizedBox(
+              height: 12,
+              child: CustomPaint(
+                painter: _PintorBarra(fracao: kcal / m.kcal, cor: c.calorias, fundo: esquema.surfaceContainerHighest),
+              ),
+            ),
+          ]),
+        ),
+      ),
+      const SizedBox(height: Espaco.x4),
+      LayoutBuilder(builder: (context, limites) {
+        final colunas = [
+          for (final (rotulo, valor, alvo, cor) in [
+            ('Proteína', total.proteinaG ?? 0, m.proteinaG, c.proteina),
+            ('Carboidrato', total.carboidratoG ?? 0, m.carboidratoG, c.carboidrato),
+            ('Gordura', total.gorduraG ?? 0, m.gorduraG, c.gordura),
+          ])
+            _ColunaMacro(rotulo: rotulo, valor: valor, alvo: alvo, cor: cor),
+        ];
+        // Três colunas se o nome e o "faltam" mais largos couberem sem quebrar;
+        // com fonte grande, um macro por linha.
+        final largura = (limites.maxWidth - 2 * Espaco.x3) / 3;
+        if (colunas.every((k) => k.larguraTexto(context) <= largura)) {
+          return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (final (i, k) in colunas.indexed) ...[
+              if (i > 0) const SizedBox(width: Espaco.x3),
+              Expanded(child: k),
+            ],
+          ]);
+        }
+        return Column(children: [
+          for (final (i, k) in colunas.indexed) ...[if (i > 0) const SizedBox(height: Espaco.x3), k],
+        ]);
+      }),
+    ]);
+  }
+}
+
+class _ColunaMacro extends StatelessWidget {
+  const _ColunaMacro({required this.rotulo, required this.valor, required this.alvo, required this.cor});
+  final String rotulo;
+  final double valor, alvo;
+  final Color cor;
+
+  String get _principal {
+    final resta = alvo - valor;
+    return resta >= 0.5 ? 'faltam ${formatarGramas(resta)} g' : resta > -0.5 ? 'na meta' : '${formatarGramas(-resta)} g acima';
+  }
+
+  /// Largura do maior texto de uma linha (nome ou "faltam"), na fonte atual.
+  double larguraTexto(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final p = TextPainter(textScaler: MediaQuery.textScalerOf(context), textDirection: TextDirection.ltr);
+    var maior = 0.0;
+    for (final (texto, estilo) in [(rotulo, t.labelMedium), (_principal, t.titleMedium)]) {
+      maior = max(maior, (p..text = TextSpan(text: texto, style: estilo)..layout()).width);
+    }
+    p.dispose();
+    return maior;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final esquema = Theme.of(context).colorScheme;
+    final resta = alvo - valor;
+    final principal = _principal;
+    return Semantics(
+      container: true,
+      label: '$rotulo: $principal; ${formatarGramas(valor)} de ${formatarGramas(alvo)} g',
+      child: ExcludeSemantics(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(rotulo, style: t.labelMedium!.copyWith(color: esquema.onSurfaceVariant)),
+          Text(principal, style: t.titleMedium!.copyWith(color: resta <= -0.5 ? esquema.error : null)),
+          const SizedBox(height: Espaco.x1),
+          SizedBox(
+            height: 6,
+            child: CustomPaint(
+              painter: _PintorBarra(
+                  fracao: alvo > 0 ? valor / alvo : 0, cor: cor, fundo: esquema.surfaceContainerHighest),
+            ),
+          ),
+          const SizedBox(height: Espaco.x1),
+          Text('${formatarGramas(valor)} / ${formatarGramas(alvo)} g', style: t.bodySmall),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Linha compacta do Diário (revisão de UX, M1): o Início já tem o resumo
+/// grande; aqui o que falta cabe numa linha e o primeiro alimento sobe.
+class LinhaDoDia extends StatelessWidget {
+  const LinhaDoDia({super.key, required this.total, required this.meta});
+  final Macros total;
+  final Meta? meta;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final esquema = Theme.of(context).colorScheme;
+    final m = meta;
+    final kcal = total.kcal ?? 0;
+    if (m == null || m.kcal <= 0) return Text(resumoMacros(total), style: t.bodyLarge);
+    String falta(double alvo, double? v) => formatarGramas(max(alvo - (v ?? 0), 0));
+    final resta = m.kcal - kcal;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(
+        '${resta >= 0 ? 'Faltam ${formatarKcal(resta)} kcal' : '${formatarKcal(-resta)} kcal acima da meta'} · '
+        'P ${falta(m.proteinaG, total.proteinaG)} · C ${falta(m.carboidratoG, total.carboidratoG)} · '
+        'G ${falta(m.gorduraG, total.gorduraG)} g',
+        style: t.bodyLarge!.copyWith(color: resta < 0 ? esquema.error : null),
+      ),
+      const SizedBox(height: Espaco.x2),
+      ExcludeSemantics(
+        child: SizedBox(
+          height: 8,
+          child: CustomPaint(
+            painter: _PintorBarra(
+                fracao: kcal / m.kcal,
+                cor: Theme.of(context).extension<CoresMacros>()!.calorias,
+                fundo: esquema.surfaceContainerHighest),
+          ),
+        ),
+      ),
+    ]);
   }
 }
 
