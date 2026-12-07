@@ -32,7 +32,7 @@ class TreinoTela extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final treinos = Treinos(db);
-    return Scaffold(
+    return RecolheAoRolar(builder: (context, recolhido) => Scaffold(
       extendBodyBehindAppBar: !MediaQuery.highContrastOf(context),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -43,18 +43,16 @@ class TreinoTela extends StatelessWidget {
       floatingActionButton: StreamBuilder(
         stream: treinos.observarAberta(),
         builder: (context, s) => s.data != null
-            ? FloatingActionButton.extended(
-                heroTag: null, // as abas ficam montadas juntas: tags iguais quebram a navegação
-                onPressed: () => abrirSessao(context, db, s.data!.id),
-                icon: const Icon(TablerIcons.player_play),
-                label: const Text('Continuar treino'),
-              )
-            : FloatingActionButton.extended(
-                heroTag: null,
-                onPressed: () => _iniciar(context),
-                icon: const Icon(TablerIcons.barbell),
-                label: const Text('Iniciar treino livre'),
-              ),
+            ? BotaoFlutuante(
+                recolhido: recolhido,
+                icone: TablerIcons.player_play,
+                rotulo: 'Continuar treino',
+                aoTocar: () => abrirSessao(context, db, s.data!.id))
+            : BotaoFlutuante(
+                recolhido: recolhido,
+                icone: TablerIcons.barbell,
+                rotulo: 'Iniciar treino livre',
+                aoTocar: () => _iniciar(context)),
       ),
       // Builder: o padding do topo com a barra de vidro só existe abaixo do Scaffold.
       body: Builder(builder: (context) => ListView(
@@ -150,7 +148,7 @@ class TreinoTela extends StatelessWidget {
           ),
         ],
       )),
-    );
+    ));
   }
 }
 
@@ -237,7 +235,7 @@ class _FolhaAtividadeState extends State<FolhaAtividade> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Registrar ${widget.atividade.nome}', style: Theme.of(context).textTheme.titleLarge),
+            Text('Registrar ${widget.atividade.nome}', style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: Espaco.x4),
             TextField(
               controller: _duracao,
@@ -351,6 +349,7 @@ class _SessaoTelaState extends State<SessaoTela> {
   }
 
   Future<void> _marcar(Serie s, Exercicio e) async {
+    HapticFeedback.lightImpact();
     await _salvar(() => treinos.atualizarSerie(s, concluida: !s.concluida));
     if (!s.concluida) {
       final segundos = e.descansoS ?? Treinos.descansoPadraoS;
@@ -436,7 +435,12 @@ class _SessaoTelaState extends State<SessaoTela> {
         content: const Text('Descartar este treino? As séries dele somem do histórico.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Voltar')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Descartar')),
+          FilledButton(
+            style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(c).colorScheme.error, foregroundColor: Theme.of(c).colorScheme.onError),
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Descartar'),
+          ),
         ],
       ),
     );
@@ -525,6 +529,7 @@ class _SessaoTelaState extends State<SessaoTela> {
                 Text(ex.exercicio.nome, style: t.titleMedium),
                 if ((_ultima[ex.exercicio.id] ?? '').isNotEmpty)
                   Text(_ultima[ex.exercicio.id]!, style: t.bodySmall),
+                if (ex.series.isNotEmpty && !porTempo(ex.exercicio.tipo)) _LinhaSerie.cabecalho(context),
                 for (final (i, s) in ex.series.indexed)
                   if (porTempo(ex.exercicio.tipo))
                     _LinhaCardio(
@@ -605,6 +610,31 @@ class _LinhaSerie extends StatelessWidget {
   static const _larguraNumero = 36.0, _larguraCarga = 64.0, _larguraReps = 28.0;
   static const _rotuloTipo = {'aquecimento': 'A', 'trabalho': '', 'falha': 'F'};
 
+  static bool _cabeEmUmaLinha(double largura, double escala) =>
+      largura >= _larguraNumero + 5 * 48 + (_larguraCarga + _larguraReps) * escala;
+
+  /// Rótulos das colunas acima das séries, alinhados com a mesma conta da linha.
+  /// Fora da leitura de tela: cada botão e número da linha já diz o que é.
+  static Widget cabecalho(BuildContext context) {
+    final estilo = Theme.of(context).textTheme.labelMedium;
+    final escala = MediaQuery.textScalerOf(context).scale(16) / 16;
+    Widget rotulo(String texto, double largura) =>
+        SizedBox(width: largura, child: Text(texto, style: estilo, textAlign: TextAlign.center, maxLines: 1));
+    return ExcludeSemantics(
+      child: LayoutBuilder(builder: (context, c) {
+        final umaLinha = _cabeEmUmaLinha(c.maxWidth, escala);
+        return Padding(
+          padding: const EdgeInsets.only(top: Espaco.x2),
+          child: Row(children: [
+            rotulo('Série', _larguraNumero),
+            rotulo('Carga', 96 + _larguraCarga * escala),
+            if (umaLinha) ...[const Spacer(), rotulo('Reps', 96 + _larguraReps * escala), const SizedBox(width: 48)],
+          ]),
+        );
+      }),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
@@ -658,7 +688,7 @@ class _LinhaSerie extends StatelessWidget {
     // estreita (360 dp) ou fonte grande não cabe: as repetições descem para
     // uma segunda linha, na coluna da carga.
     return LayoutBuilder(builder: (context, c) {
-      if (c.maxWidth >= _larguraNumero + 5 * 48 + (_larguraCarga + _larguraReps) * escala) {
+      if (_cabeEmUmaLinha(c.maxWidth, escala)) {
         return Row(children: [celulaNumero, ...carga, const Spacer(), ...repeticoes, feita]);
       }
       return Column(children: [
@@ -1111,7 +1141,11 @@ class _ModeloTelaState extends State<ModeloTela> {
             ),
         ],
       ),
-      body: LaminaDeVidro(child: ListView(
+      body: LaminaComAcao(
+          rotulo: 'Salvar modelo',
+          aoSalvar: _salvar,
+          erro: _erro,
+          campos: ListView(
         padding: const EdgeInsets.all(Espaco.x4),
         children: [
           TextField(controller: _nome, decoration: const InputDecoration(labelText: 'Nome (ex.: Treino A)')),
@@ -1158,13 +1192,6 @@ class _ModeloTelaState extends State<ModeloTela> {
             icon: const Icon(TablerIcons.plus),
             label: const Text('Adicionar exercício'),
           ),
-          if (_erro != null)
-            Padding(
-              padding: const EdgeInsets.only(top: Espaco.x3),
-              child: Text(_erro!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            ),
-          const SizedBox(height: Espaco.x4),
-          FilledButton(onPressed: _salvar, child: const Text('Salvar modelo')),
         ],
       )),
     );

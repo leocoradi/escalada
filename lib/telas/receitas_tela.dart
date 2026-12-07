@@ -152,11 +152,23 @@ class _ReceitasTelaState extends State<ReceitasTela> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => DraggableScrollableSheet(
+      builder: (folha) => DraggableScrollableSheet(
         expand: false,
         initialChildSize: 0.7,
         maxChildSize: 0.95,
-        builder: (c, rolagem) => _Detalhe(db: widget.db, rc: rc, carta: carta, rolagem: rolagem),
+        builder: (c, rolagem) => _Detalhe(
+          db: widget.db,
+          rc: rc,
+          carta: carta,
+          rolagem: rolagem,
+          // Revisão de UX, M9: decidir sem precisar fechar a folha antes.
+          aoDecidir: carta == null
+              ? null
+              : (acao) {
+                  Navigator.pop(folha);
+                  _acao(carta, acao);
+                },
+        ),
       ),
     );
   }
@@ -298,78 +310,141 @@ class _ReceitasTelaState extends State<ReceitasTela> {
   Widget _carta(Carta c, Receita r, Macros alvo) {
     final t = Theme.of(context).textTheme;
     final cores = Theme.of(context).colorScheme;
-    String pct(double? v, double? a) => v == null || a == null ? '—' : formatarPct(v, a);
+    final macros = Theme.of(context).extension<CoresMacros>()!;
     final v = c.valores;
+    // Revisão de UX, M9: a carta ocupa a área livre, com a faixa da refeição no
+    // alto e os números em blocos grandes; o texto miúdo fica para o detalhe.
     final cartao = CartaoVidro(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => _detalhe(r.id, c),
-        child: Padding(
-          padding: const EdgeInsets.all(Espaco.x4),
-          // stretch: dentro do Dismissible (um Stack) a carta encolhia até o texto.
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(r.nome, style: t.headlineSmall),
-            const SizedBox(height: Espaco.x1),
-            Text('${quantidadeReceita(c.quantidade, emGramas: c.receita.porGramas)} · ${seloReceita(r)}',
-                style: t.bodyMedium),
-            const SizedBox(height: Espaco.x4),
-            Text('${formatarKcal(v.kcal ?? 0)} kcal (${pct(v.kcal, alvo.kcal)} do alvo)', style: t.titleMedium),
-            const SizedBox(height: Espaco.x1),
-            Text('P ${formatarGramas(v.proteinaG ?? 0)} g (${pct(v.proteinaG, alvo.proteinaG)}) · '
-                'C ${formatarGramas(v.carboidratoG ?? 0)} g (${pct(v.carboidratoG, alvo.carboidratoG)}) · '
-                'G ${formatarGramas(v.gorduraG ?? 0)} g (${pct(v.gorduraG, alvo.gorduraG)})'),
-            const SizedBox(height: Espaco.x3),
-            Text('Motivo: ${c.motivo}.', style: t.bodyMedium),
-            if (c.acima) ...[
+        // stretch: dentro do Dismissible (um Stack) a carta encolhia até o texto.
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          ColoredBox(
+            color: cores.primaryContainer,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Espaco.x4, vertical: Espaco.x2),
+              child: Row(children: [
+                Icon(_iconeRefeicao[_tipo] ?? TablerIcons.tools_kitchen_2, color: cores.onPrimaryContainer),
+                const SizedBox(width: Espaco.x2),
+                Expanded(
+                  child: Text(nomeRefeicao(_tipo),
+                      style: t.labelLarge!.copyWith(color: cores.onPrimaryContainer), overflow: TextOverflow.ellipsis),
+                ),
+              ]),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(Espaco.x4),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(r.nome, style: t.headlineSmall),
               const SizedBox(height: Espaco.x1),
-              Text('Acima do alvo', style: t.labelLarge?.copyWith(color: cores.error)),
-            ],
-            const SizedBox(height: Espaco.x2),
-            Text('Toque para ver ingredientes e modo de preparo.', style: t.bodySmall),
-          ]),
-        ),
+              Text('${quantidadeReceita(c.quantidade, emGramas: c.receita.porGramas)} · ${seloReceita(r)}',
+                  style: t.bodyMedium),
+              const SizedBox(height: Espaco.x4),
+              // Dois por linha: quatro em 360 dp apertavam "carboidrato".
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: _bloco('kcal', formatarKcal(v.kcal ?? 0), v.kcal, alvo.kcal, macros.calorias)),
+                const SizedBox(width: Espaco.x2),
+                Expanded(
+                    child: _bloco('proteína', '${formatarGramas(v.proteinaG ?? 0)} g', v.proteinaG, alvo.proteinaG,
+                        macros.proteina)),
+              ]),
+              const SizedBox(height: Espaco.x2),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                    child: _bloco('carboidrato', '${formatarGramas(v.carboidratoG ?? 0)} g', v.carboidratoG,
+                        alvo.carboidratoG, macros.carboidrato)),
+                const SizedBox(width: Espaco.x2),
+                Expanded(
+                    child: _bloco('gordura', '${formatarGramas(v.gorduraG ?? 0)} g', v.gorduraG, alvo.gorduraG,
+                        macros.gordura)),
+              ]),
+              if (c.acima) ...[
+                const SizedBox(height: Espaco.x2),
+                Text('Acima do alvo', style: t.labelLarge?.copyWith(color: cores.error)),
+              ],
+              const SizedBox(height: Espaco.x3),
+              Text('Por que esta: ${c.motivo}.', style: t.bodyMedium),
+            ]),
+          ),
+          const Spacer(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Espaco.x4, 0, Espaco.x4, Espaco.x3),
+            child: Row(children: [
+              Expanded(child: Text('Toque para ver ingredientes e preparo', style: t.bodySmall)),
+              const Icon(TablerIcons.chevron_right),
+            ]),
+          ),
+        ]),
       ),
     );
     // Sem animações no sistema: só os botões, a carta troca sem arrasto (doc 03, fluxo 5).
     final semAnimacao = MediaQuery.of(context).disableAnimations;
-    return ListView(padding: EdgeInsets.fromLTRB(Espaco.x4, Espaco.x3, Espaco.x4, Espaco.x6 + MediaQuery.paddingOf(context).bottom), children: [
-      if (semAnimacao)
-        cartao
-      else
-        Dismissible(
-          key: ValueKey('${_tipo}_${r.id}'),
-          onDismissed: (d) => _acao(c, d == DismissDirection.startToEnd ? 'quero' : 'agora_nao'),
-          background: _fundo(TablerIcons.check, 'Quero', Alignment.centerLeft, cores.primaryContainer),
-          secondaryBackground: _fundo(TablerIcons.x, 'Agora não', Alignment.centerRight, cores.surfaceContainerHighest),
-          child: cartao,
-        ),
-      const SizedBox(height: Espaco.x4),
-      Row(children: [
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: () => _acao(c, 'agora_nao'),
-            icon: const Icon(TablerIcons.x),
-            label: const Text('Agora não'),
+    // Carta com a altura que sobra; se o conteúdo passar disso (fonte grande),
+    // rola. A folga das barras fica dentro da altura mínima.
+    return LayoutBuilder(
+      builder: (context, limites) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: limites.maxHeight),
+          child: IntrinsicHeight(
+            child: Padding(
+              padding:
+                  EdgeInsets.fromLTRB(Espaco.x4, Espaco.x3, Espaco.x4, Espaco.x4 + MediaQuery.paddingOf(context).bottom),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(
+              child: semAnimacao
+                  ? cartao
+                  : Dismissible(
+                      key: ValueKey('${_tipo}_${r.id}'),
+                      onDismissed: (d) => _acao(c, d == DismissDirection.startToEnd ? 'quero' : 'agora_nao'),
+                      background: _fundo(TablerIcons.check, 'Quero', Alignment.centerLeft, cores.primaryContainer),
+                      secondaryBackground:
+                          _fundo(TablerIcons.x, 'Agora não', Alignment.centerRight, cores.surfaceContainerHighest),
+                      child: cartao,
+                    ),
+            ),
+            const SizedBox(height: Espaco.x4),
+            _BotoesDecisao(aoAgoraNao: () => _acao(c, 'agora_nao'), aoQuero: () => _acao(c, 'quero')),
+            const SizedBox(height: Espaco.x2),
+            CartaoVidro(
+              child: Wrap(alignment: WrapAlignment.center, spacing: Espaco.x2, children: [
+                TextButton(onPressed: () => _nunca(c), child: const Text('Nunca mostrar')),
+                TextButton(onPressed: () => _detalhe(r.id, c), child: const Text('Excluir ingrediente…')),
+              ]),
+            ),
+          ]),
+            ),
           ),
         ),
-        const SizedBox(width: Espaco.x3),
-        Expanded(
-          child: FilledButton.icon(
-            onPressed: () => _acao(c, 'quero'),
-            icon: const Icon(TablerIcons.check),
-            label: const Text('Quero'),
-          ),
-        ),
-      ]),
-      const SizedBox(height: Espaco.x2),
-      CartaoVidro(
-        child: Wrap(alignment: WrapAlignment.center, spacing: Espaco.x2, children: [
-          TextButton(onPressed: () => _nunca(c), child: const Text('Nunca mostrar')),
-          TextButton(onPressed: () => _detalhe(r.id, c), child: const Text('Excluir ingrediente…')),
+      ),
+    );
+  }
+
+  /// Bloco de um número da carta: valor grande, nome com o ponto da cor do
+  /// macro (doc 14 proíbe a faixa colorida de um lado só) e quanto é do alvo.
+  Widget _bloco(String rotulo, String valor, double? v, double? a, Color cor) {
+    final t = Theme.of(context).textTheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Raio.campo),
+        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(Espaco.x3),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text(valor, style: t.headlineSmall),
+          Row(children: [
+            Container(width: 8, height: 8, decoration: BoxDecoration(color: cor, shape: BoxShape.circle)),
+            const SizedBox(width: Espaco.x1),
+            Flexible(child: Text(rotulo, style: t.bodySmall)),
+          ]),
+          if (v != null && a != null) Text('${formatarPct(v, a)} do alvo', style: t.bodySmall),
         ]),
       ),
-    ]);
+    );
   }
+
 
   Widget _fundo(IconData icone, String texto, Alignment lado, Color cor) => Container(
         color: cor,
@@ -379,14 +454,50 @@ class _ReceitasTelaState extends State<ReceitasTela> {
       );
 }
 
+const _iconeRefeicao = {
+  'cafe': TablerIcons.coffee,
+  'almoco': TablerIcons.tools_kitchen_2,
+  'lanche': TablerIcons.apple,
+  'jantar': TablerIcons.soup,
+  'ceia': TablerIcons.moon_stars,
+};
+
+/// "Agora não" e "Quero", na tela das cartas e no rodapé do detalhe.
+class _BotoesDecisao extends StatelessWidget {
+  const _BotoesDecisao({required this.aoAgoraNao, required this.aoQuero});
+  final VoidCallback aoAgoraNao, aoQuero;
+
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: aoAgoraNao,
+            icon: const Icon(TablerIcons.x),
+            label: const Text('Agora não'),
+          ),
+        ),
+        const SizedBox(width: Espaco.x3),
+        Expanded(
+          child: FilledButton.icon(
+            onPressed: aoQuero,
+            icon: const Icon(TablerIcons.check),
+            label: const Text('Quero'),
+          ),
+        ),
+      ]);
+}
+
 /// Detalhe da receita: porção, ingredientes com atalho para preferências,
 /// alérgenos marcados e modo de preparo.
 class _Detalhe extends StatelessWidget {
-  const _Detalhe({required this.db, required this.rc, required this.carta, required this.rolagem});
+  const _Detalhe({required this.db, required this.rc, required this.carta, required this.rolagem, this.aoDecidir});
   final Banco db;
   final ReceitaCompleta rc;
   final Carta? carta;
   final ScrollController rolagem;
+
+  /// 'quero' ou 'agora_nao'; sem ele (aberto das escolhidas), sem rodapé.
+  final void Function(String acao)? aoDecidir;
 
   @override
   Widget build(BuildContext context) {
@@ -394,8 +505,8 @@ class _Detalhe extends StatelessWidget {
     final r = rc.receita;
     final passos = (r.modoPreparo ?? '').split('\n').where((l) => l.trim().isNotEmpty).toList();
     final porPorcao = rc.dados.valores(rc.dados.porGramas ? 100 : 1);
-    return ListView(controller: rolagem, padding: const EdgeInsets.fromLTRB(Espaco.x4, 0, Espaco.x4, Espaco.x6), children: [
-      Text(r.nome, style: t.titleLarge),
+    final lista = ListView(controller: rolagem, padding: const EdgeInsets.fromLTRB(Espaco.x4, 0, Espaco.x4, Espaco.x6), children: [
+      Text(r.nome, style: t.headlineSmall),
       const SizedBox(height: Espaco.x1),
       Text(seloReceita(r), style: t.bodySmall),
       const SizedBox(height: Espaco.x2),
@@ -450,6 +561,19 @@ class _Detalhe extends StatelessWidget {
         for (var n = 0; n < passos.length; n++)
           Padding(padding: const EdgeInsets.only(bottom: Espaco.x2), child: Text('${n + 1}. ${passos[n]}')),
       ],
+    ]);
+    final decidir = aoDecidir;
+    if (decidir == null) return lista;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Expanded(child: lista),
+      const Divider(height: 1),
+      SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x3, Espaco.x4, Espaco.x3),
+          child: _BotoesDecisao(aoAgoraNao: () => decidir('agora_nao'), aoQuero: () => decidir('quero')),
+        ),
+      ),
     ]);
   }
 }

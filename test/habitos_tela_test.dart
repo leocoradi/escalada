@@ -28,15 +28,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Água').last); // a da folha; a outra é do cartão de modelos
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Salvar'));
+    await tester.tap(find.text('Salvar hábito'));
     await espera();
     expect(find.text('Informe a meta.'), findsOneWidget); // sem meta padrão
     await tester.enterText(find.widgetWithText(TextField, 'Meta'), '2000');
-    await tester.tap(find.text('Salvar'));
+    await tester.tap(find.text('Salvar hábito'));
     await espera();
     expect(find.text('0 / 2.000 ml'), findsOneWidget);
 
-    await tester.tap(find.text('+250'));
+    await tester.tap(find.byTooltip('Somar 250 ml em Água'));
     await espera();
     expect(find.text('250 / 2.000 ml'), findsOneWidget);
 
@@ -45,10 +45,11 @@ void main() {
     await tester.tap(find.text('Do zero'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Nome'), 'Alongar');
-    await tester.tap(find.text('Salvar'));
+    await tester.tap(find.text('Salvar hábito'));
     await espera();
     expect(find.text('Ainda não'), findsOneWidget);
-    await tester.tap(find.byType(Checkbox));
+    expect(find.textContaining('Sequência'), findsNothing); // zerada não aparece
+    await tester.tap(find.byTooltip('Marcar Alongar'));
     await espera();
     expect(find.text('Feito'), findsOneWidget);
     expect(find.text('Sequência: 1 dia · melhor 1 dia'), findsOneWidget);

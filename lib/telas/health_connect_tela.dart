@@ -76,9 +76,14 @@ class _HealthConnectTelaState extends State<HealthConnectTela> {
       null => 'Verificando…',
       EstadoHc.conectado => 'Conectado. A troca roda ao abrir o app e logo depois de cada registro.',
       EstadoHc.semPermissao => 'Nenhuma permissão concedida.',
-      EstadoHc.precisaInstalar => 'O Health Connect precisa ser instalado ou atualizado.',
-      EstadoHc.indisponivel => 'Health Connect indisponível neste aparelho. O app funciona igual.',
+      EstadoHc.precisaInstalar => 'O Health Connect precisa ser instalado ou atualizado. No Android 13 ou anterior '
+          'ele é um app da Play Store: toque em Instalar, abra o Health Connect uma vez e volte para esta tela.',
+      EstadoHc.indisponivel => 'Este aparelho não oferece o Health Connect. No Android 14 ou mais novo ele vem no '
+          'sistema (procure "Health Connect" nas Configurações); no 13 ou anterior, instale pela Play Store. '
+          'Sem ele o app funciona igual: peso, água e sono você registra aqui mesmo.',
     };
+    // Revisão de UX, B3: sem conexão, a tela mostra o que seria trocado.
+    final semConexao = _estado == EstadoHc.indisponivel || _estado == EstadoHc.precisaInstalar;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Health Connect'),
@@ -89,6 +94,18 @@ class _HealthConnectTelaState extends State<HealthConnectTela> {
       ),
       body: LaminaDeVidro(child: ListView(padding: const EdgeInsets.symmetric(vertical: Espaco.x2), children: [
         Padding(padding: const EdgeInsets.fromLTRB(Espaco.x4, 0, Espaco.x4, Espaco.x2), child: Text(texto, style: t.bodyLarge)),
+        if (semConexao) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x2, Espaco.x4, 0),
+            child: Text('O que seria trocado', style: t.titleMedium),
+          ),
+          for (final tipo in tiposHc)
+            ListTile(
+              leading: const Icon(TablerIcons.arrows_exchange),
+              title: Text(tipo.rotulo),
+              subtitle: Text(_direcao(tipo.acesso)),
+            ),
+        ],
         if (_estado == EstadoHc.conectado || _estado == EstadoHc.semPermissao) ...[
           for (final tipo in tiposHc)
             ListTile(

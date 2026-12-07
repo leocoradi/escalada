@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image_picker/image_picker.dart';
@@ -506,6 +507,7 @@ class _FolhaQuantidadeState extends State<FolhaQuantidade> {
       setState(() => _erro = 'Quantidade entre 0 e 10 kg.');
       return;
     }
+    HapticFeedback.lightImpact();
     Navigator.of(context).pop(ResultadoFolha(q, _porcao));
   }
 
@@ -532,7 +534,7 @@ class _FolhaQuantidadeState extends State<FolhaQuantidade> {
           Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(a.exibicao, style: t.titleLarge),
+                Text(a.exibicao, style: t.headlineSmall),
                 // Com nome curto, o da tabela fica embaixo: diz o que foi medido.
                 if (a.nomeCurto != null) Text(a.nome, style: t.bodySmall),
               ]),
@@ -743,7 +745,7 @@ class _FolhaRapidoState extends State<_FolhaRapido> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Registro rápido', style: Theme.of(context).textTheme.titleLarge),
+          Text('Registro rápido', style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: Espaco.x4),
           TextField(controller: _c['nome'], decoration: const InputDecoration(labelText: 'Descrição (opcional)')),
           const SizedBox(height: Espaco.x3),
@@ -878,7 +880,11 @@ class _NovoAlimentoTelaState extends State<NovoAlimentoTela> {
         );
     return Scaffold(
       appBar: AppBar(title: Text(widget.codigoBarras == null ? 'Novo alimento' : 'Cadastro pelo rótulo')),
-      body: LaminaDeVidro(child: ListView(
+      body: LaminaComAcao(
+          rotulo: 'Salvar alimento',
+          aoSalvar: _salvar,
+          erro: _erro,
+          campos: ListView(
         padding: const EdgeInsets.all(Espaco.x4),
         children: [
           if (widget.codigoBarras != null) ...[Text('Código ${widget.codigoBarras}'), const SizedBox(height: Espaco.x2)],
@@ -931,13 +937,6 @@ class _NovoAlimentoTelaState extends State<NovoAlimentoTela> {
           const SizedBox(height: Espaco.x3),
           Text('Campo vazio conta como 0 no total e o alimento fica marcado como incompleto.',
               style: Theme.of(context).textTheme.bodySmall),
-          if (_erro != null)
-            Padding(
-              padding: const EdgeInsets.only(top: Espaco.x2),
-              child: Text(_erro!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            ),
-          const SizedBox(height: Espaco.x4),
-          FilledButton(onPressed: _salvar, child: const Text('Salvar')),
         ],
       )),
     );

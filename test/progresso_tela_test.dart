@@ -55,7 +55,7 @@ void main() {
     await montar(tester, Scaffold(body: ListView(children: [GraficosProgresso(db: db)])));
 
     expect(find.textContaining('Último: 80,5 kg'), findsOneWidget);
-    expect(find.textContaining('Dentro da meta em 0 de 3 dias'), findsOneWidget);
+    expect(find.textContaining('Nenhum dos 3 dias fechados ficou dentro da meta nos últimos 28 dias'), findsOneWidget);
     expect(find.text('Nenhum treino finalizado no período.'), findsOneWidget);
     expect(find.text('Ler'), findsOneWidget);
 

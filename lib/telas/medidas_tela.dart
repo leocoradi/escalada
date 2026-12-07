@@ -90,7 +90,7 @@ class _FolhaMedidaState extends State<FolhaMedida> {
         children: [
           Text(
             _novo ? 'Registrar ${widget.tipo == null ? 'medida' : rotulo.toLowerCase()}' : (_importado ? '$rotulo importado' : 'Editar ${rotulo.toLowerCase()}'),
-            style: Theme.of(context).textTheme.titleLarge,
+            style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: Espaco.x4),
           if (_importado)
@@ -163,13 +163,9 @@ class MedidaTela extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = tiposMedida[tipo]!;
-    return Scaffold(
+    return RecolheAoRolar(builder: (context, recolhido) => Scaffold(
       appBar: AppBar(title: Text(t.rotulo)),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => abrirFolhaMedida(context, db, tipo: tipo),
-        icon: const Icon(TablerIcons.plus),
-        label: const Text('Registrar'),
-      ),
+      floatingActionButton: BotaoFlutuante(recolhido: recolhido, icone: TablerIcons.plus, rotulo: 'Registrar', aoTocar: () => abrirFolhaMedida(context, db, tipo: tipo)),
       body: LaminaDeVidro(child: StreamBuilder<List<Medida>>(
         stream: RepositorioMedidas(db).observar(tipo),
         builder: (context, snap) {
@@ -210,6 +206,6 @@ class MedidaTela extends StatelessWidget {
           );
         },
       )),
-    );
+    ));
   }
 }

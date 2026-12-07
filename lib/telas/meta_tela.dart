@@ -100,7 +100,11 @@ class _MetaTelaState extends State<MetaTela> {
         );
     return Scaffold(
       appBar: AppBar(title: const Text('Meta diária')),
-      body: LaminaDeVidro(child: ListView(
+      body: LaminaComAcao(
+          rotulo: 'Salvar meta',
+          aoSalvar: _salvar,
+          erro: _erro,
+          campos: ListView(
         padding: const EdgeInsets.all(Espaco.x4),
         children: [
           FilledButton.tonalIcon(
@@ -141,13 +145,6 @@ class _MetaTelaState extends State<MetaTela> {
             },
           ),
           Text('Metas anteriores continuam valendo para os dias antes desta data.', style: t.bodySmall),
-          if (_erro != null)
-            Padding(
-              padding: const EdgeInsets.only(top: Espaco.x2),
-              child: Text(_erro!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            ),
-          const SizedBox(height: Espaco.x4),
-          FilledButton(onPressed: _salvar, child: const Text('Salvar meta')),
         ],
       )),
     );

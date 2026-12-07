@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' show max;
 
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -103,8 +104,13 @@ class ResumoDoDia extends StatelessWidget {
         child: ExcludeSemantics(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Wrap(crossAxisAlignment: WrapCrossAlignment.end, spacing: Espaco.x2, children: [
-              Text(formatarKcal(resta.abs()),
-                  style: t.displaySmall!.copyWith(color: acima ? esquema.error : null)),
+              // Conta até o valor novo em 200 ms (revisão de UX, M10).
+              TweenAnimationBuilder<double>(
+                tween: Tween(end: resta.abs()),
+                duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
+                builder: (context, v, _) =>
+                    Text(formatarKcal(v), style: t.displaySmall!.copyWith(color: acima ? esquema.error : null)),
+              ),
               Padding(
                 padding: const EdgeInsets.only(bottom: Espaco.x1),
                 child: Text(frase, style: t.bodyLarge!.copyWith(color: acima ? esquema.error : null)),
@@ -115,9 +121,7 @@ class ResumoDoDia extends StatelessWidget {
             const SizedBox(height: Espaco.x2),
             SizedBox(
               height: 12,
-              child: CustomPaint(
-                painter: _PintorBarra(fracao: kcal / m.kcal, cor: c.calorias, fundo: esquema.surfaceContainerHighest),
-              ),
+              child: _BarraAnimada(fracao: kcal / m.kcal, cor: c.calorias),
             ),
           ]),
         ),
@@ -190,10 +194,7 @@ class _ColunaMacro extends StatelessWidget {
           const SizedBox(height: Espaco.x1),
           SizedBox(
             height: 6,
-            child: CustomPaint(
-              painter: _PintorBarra(
-                  fracao: alvo > 0 ? valor / alvo : 0, cor: cor, fundo: esquema.surfaceContainerHighest),
-            ),
+            child: _BarraAnimada(fracao: alvo > 0 ? valor / alvo : 0, cor: cor),
           ),
           const SizedBox(height: Espaco.x1),
           Text('${formatarGramas(valor)} / ${formatarGramas(alvo)} g', style: t.bodySmall),
@@ -230,12 +231,8 @@ class LinhaDoDia extends StatelessWidget {
       ExcludeSemantics(
         child: SizedBox(
           height: 8,
-          child: CustomPaint(
-            painter: _PintorBarra(
-                fracao: kcal / m.kcal,
-                cor: Theme.of(context).extension<CoresMacros>()!.calorias,
-                fundo: esquema.surfaceContainerHighest),
-          ),
+          child: _BarraAnimada(fracao: kcal / m.kcal,
+                cor: Theme.of(context).extension<CoresMacros>()!.calorias),
         ),
       ),
     ]);
@@ -292,19 +289,32 @@ class _Barra extends StatelessWidget {
                 const SizedBox(height: Espaco.x1),
                 SizedBox(
                   height: 8,
-                  child: CustomPaint(
-                    painter: _PintorBarra(
-                      fracao: valor / a,
-                      cor: cor,
-                      fundo: esquema.surfaceContainerHighest,
-                    ),
-                  ),
+                  child: _BarraAnimada(fracao: valor / a, cor: cor),
                 ),
               ],
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Barra que anda em 200 ms quando o valor muda (revisão de UX, M10); parada
+/// com "Remover animações" ligado no Android.
+class _BarraAnimada extends StatelessWidget {
+  const _BarraAnimada({required this.fracao, required this.cor});
+  final double fracao;
+  final Color cor;
+
+  @override
+  Widget build(BuildContext context) {
+    final fundo = Theme.of(context).colorScheme.surfaceContainerHighest;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: fracao.isFinite ? fracao : 0),
+      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
+      builder: (context, f, _) => CustomPaint(painter: _PintorBarra(fracao: f, cor: cor, fundo: fundo)),
     );
   }
 }
@@ -563,5 +573,112 @@ class LaminaDeVidro extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(Espaco.x2, 0, Espaco.x2, Espaco.x2),
           child: CartaoVidro(clipBehavior: Clip.antiAlias, child: child),
         ),
+      );
+}
+
+/// Formulário com a ação principal fixa embaixo (revisão de UX, M13): a lista
+/// de campos rola na lâmina de vidro e o botão cheio fica no terço de baixo,
+/// perto do polegar (doc 03), com o erro logo acima dele. Fica no corpo da
+/// tela, e não no `bottomNavigationBar`, para subir junto com o teclado.
+/// Ao abrir, fecha o aviso que veio da tela anterior, que cobriria o botão.
+class LaminaComAcao extends StatefulWidget {
+  const LaminaComAcao({super.key, required this.campos, required this.rotulo, required this.aoSalvar, this.erro});
+  final Widget campos;
+  final String rotulo;
+  final VoidCallback aoSalvar;
+  final String? erro;
+
+  @override
+  State<LaminaComAcao> createState() => _LaminaComAcaoState();
+}
+
+class _LaminaComAcaoState extends State<LaminaComAcao> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final erro = widget.erro;
+    return LaminaDeVidro(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Expanded(child: widget.campos),
+        const Divider(height: 1),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Espaco.x4, Espaco.x3, Espaco.x4, Espaco.x3),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (erro != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Espaco.x2),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(erro, style: tema.textTheme.bodyMedium!.copyWith(color: tema.colorScheme.error)),
+                ),
+              ),
+            FilledButton(onPressed: widget.aoSalvar, child: Text(widget.rotulo)),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Revisão de UX, M4: o botão flutuante vira só o ícone enquanto a lista desce
+/// e volta com o rótulo ao subir ou no topo, para não cobrir o texto de baixo.
+/// Envolve o `Scaffold` inteiro: o botão e o corpo são irmãos lá dentro, e a
+/// rolagem do corpo só chega ao botão por aqui. Rolagem lateral (abas da
+/// Dieta) não conta.
+class RecolheAoRolar extends StatefulWidget {
+  const RecolheAoRolar({super.key, required this.builder});
+  final Widget Function(BuildContext context, bool recolhido) builder;
+
+  @override
+  State<RecolheAoRolar> createState() => _RecolheAoRolarState();
+}
+
+class _RecolheAoRolarState extends State<RecolheAoRolar> {
+  var _recolhido = false;
+
+  bool _rolou(UserScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical) return false;
+    final recolher = switch (n.direction) {
+      ScrollDirection.reverse => true,
+      ScrollDirection.forward => false,
+      ScrollDirection.idle => _recolhido && n.metrics.pixels > n.metrics.minScrollExtent,
+    };
+    if (recolher != _recolhido) setState(() => _recolhido = recolher);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) => NotificationListener<UserScrollNotification>(
+        onNotification: _rolou,
+        child: widget.builder(context, _recolhido),
+      );
+}
+
+/// Botão flutuante das abas: com rótulo, ou só o ícone (com dica e o mesmo
+/// nome para o leitor de tela) quando [recolhido].
+class BotaoFlutuante extends StatelessWidget {
+  const BotaoFlutuante(
+      {super.key, required this.recolhido, required this.icone, required this.rotulo, required this.aoTocar});
+  final bool recolhido;
+  final IconData icone;
+  final String rotulo;
+  final VoidCallback? aoTocar;
+
+  @override
+  Widget build(BuildContext context) => FloatingActionButton.extended(
+        heroTag: null, // as abas ficam montadas juntas: tags iguais quebram a navegação
+        onPressed: aoTocar,
+        tooltip: recolhido ? rotulo : null,
+        isExtended: !recolhido,
+        icon: Icon(icone),
+        label: Text(rotulo),
       );
 }
